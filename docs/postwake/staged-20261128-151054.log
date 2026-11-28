@@ -1,0 +1,18 @@
+15:10:54 bisect groups: misc audio bt wifi wm  level platform
+15:10:56 rmmod snd_soc_macaudio refused
+15:10:56 rmmod snd_soc_cs42l84 refused
+15:10:56 rmmod snd_soc_tas2764 refused
+15:10:56 rmmod snd_soc_apple_mca refused
+15:10:56 rmmod apple_admac refused
+15:10:56 rmmod dwc3_apple refused
+15:10:56 rmmod dwc3 refused
+15:10:56 mods:wifi bt audio media usb gpu_unbind:1
+15:10:56 stopped, running
+15:10:59 start 7.3.0-port+ deep=Y untested_commit=N
+15:10:59 wdt keepalive Y
+15:10:59 dead-man 60 s
+15:10:59 dbg_skip=1
+15:10:59 pmu_notes=Y
+15:11:01 gpu unbound
+15:11:01 mem_sleep s2idle [deep]
+15:11:01 BEGIN level=platform
