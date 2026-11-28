@@ -1,0 +1,9 @@
+09:24:38 bisect groups: misc audio bt wifi wm  level platform
+09:24:40 stopped, running
+09:24:43 start 7.3.0-s2r73+ deep= untested_commit=
+09:24:43 wdt keepalive 
+09:24:43 dbg_skip=
+09:24:43 pmu_notes=
+09:24:43 gpu left bound
+09:24:43 mem_sleep s2idle [deep]
+09:24:43 BEGIN level=platform

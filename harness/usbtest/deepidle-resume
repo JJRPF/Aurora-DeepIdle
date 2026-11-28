@@ -74,6 +74,34 @@ elif [ "$ok" = 1 ]; then
 else
     echo "$(date '+%F %T') herdr (default session) launch FAILED after 3 tries; no terminal fallback" >> "$STATE/resume.log"
 fi
+# grove-mobile bridge (127.0.0.1:7341; `tailscale serve` already maps it): its own herdr workspace, only if nothing listens yet
+BRIDGE=$HOME/dev/grove-mobile/main
+start_bridge() {
+    [ -d "$BRIDGE" ] || return 0
+    if ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 '; then
+        echo "$(date '+%F %T') grove-mobile bridge already listening" >> "$STATE/resume.log"; return 0
+    fi
+    local out pane
+    out=$($H workspace create --cwd "$BRIDGE" --label "grove-mobile" --no-focus 2>>"$STATE/resume.log") || return 1
+    pane=$(printf '%s' "$out" | python3 -c 'import sys,json
+d=json.load(sys.stdin)
+def find(o):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if k in ("pane_id","root_pane_id") and isinstance(v,str): return v
+            r=find(v)
+            if r: return r
+    elif isinstance(o,list):
+        for v in o:
+            r=find(v)
+            if r: return r
+print(find(d) or "")' 2>/dev/null)
+    [ -n "$pane" ] || return 1
+    printf '#!/bin/bash\ncd "%s" && GM_ALLOW_USERS=jjrpfister@gmail.com exec bun start\n' "$BRIDGE" > "$STATE/bridge-launch.sh"
+    $H pane run "$pane" bash -l "$STATE/bridge-launch.sh" >>"$STATE/resume.log" 2>&1 || return 1
+    echo "$(date '+%F %T') grove-mobile bridge started in the default herdr session" >> "$STATE/resume.log"
+}
+start_bridge || echo "$(date '+%F %T') grove-mobile bridge start FAILED" >> "$STATE/resume.log"
 # make sure the herdr window itself is on screen (the server alone is headless): attach a client to the default session
 if ! ps -eo args= | grep -qx 'herdr\( --session default\)\?'; then
     for _ in $(seq 1 30); do pgrep -x Hyprland >/dev/null && break; sleep 2; done
