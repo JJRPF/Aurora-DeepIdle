@@ -1,0 +1,8 @@
+17:09:05 start 7.3.0-port+ deep=Y untested_commit=N
+17:09:05 wdt keepalive Y
+17:09:05 dead-man 60 s
+17:09:05 dbg_skip=1
+17:09:05 pmu_notes=Y
+17:09:05 gpu left bound
+17:09:05 mem_sleep s2idle [deep]
+17:09:05 BEGIN level=platform

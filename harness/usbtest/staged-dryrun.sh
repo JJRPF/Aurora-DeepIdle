@@ -13,6 +13,10 @@ say "start $(uname -r) deep=$(cat $P/deep) untested_commit=$(cat $P/untested_com
 [ -n "$KEEPALIVE" ] && { echo 1 > /sys/module/apple_wdt/parameters/suspend_keepalive; say "wdt keepalive $(cat /sys/module/apple_wdt/parameters/suspend_keepalive)"; }
 [ -e $P/deadman_hold_s ] && echo ${HOLD:-0} > $P/deadman_hold_s
 [ -e $P/deadman_s ] && echo ${DEADMAN:-60} > $P/deadman_s && say "dead-man $(cat $P/deadman_s) s"
+# PMU-scratch crumbs (muness patch, pm_crumb=1): maps the registers and proves the off-CPU watch before the sleep
+if [ -e /sys/module/kernel/parameters/pm_crumb_selftest ]; then
+  echo 1 > /sys/module/kernel/parameters/pm_crumb_selftest 2>>"$LOG"; say "pm_crumb selftest rc=$? ($(dmesg | grep 'pm_crumb: self-test' | tail -1 | cut -c1-120))"
+fi
 say "dbg_skip=$(cat $P/dbg_skip 2>/dev/null)"
 say "pmu_notes=$(cat $P/pmu_notes)"
 # Unbinding the GPU takes Hyprland down (its GL framebuffer alloc asserts, and the session with it).
