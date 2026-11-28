@@ -6236,3 +6236,8 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 - The 09:24 run (userspace stopped) was reset after ~65 s (BEGIN 09:24:43, boot 09:25:48), so the dead-man/dog does end this hang within about a minute now (R13's 10 min was not a timely reset by the dog, or a manual cycle).
 - bisect-userspace.sh now takes `MODS="wifi bt audio media usb"` (modprobe -r of those drivers, refusals logged) and `UNBIND_GPU=1`; pass them with `sudo MODS=... UNBIND_GPU=1 bash ... "<groups>" platform`.
 - B1: all userspace groups, MODS=all five, UNBIND_GPU=1, platform. If it still hangs, the hang is in a built-in/core device (pmgr, dart, sio, sart, pcie, spmi, pinctrl); if it ENDs, halve the module groups.
+
+## 2026-11-28 15:08 B1 result, with a kernel caveat
+- B1 (all userspace groups stopped, MODS wifi bt audio media usb with dwc3_apple/dwc3 refused, GPU unbound, platform): `BEGIN level=platform` 15:07:35, no END, back up at 15:08:46 (about 71 s).
+- CAVEAT: the staged log header shows `7.3.0-s2r73+` with `deep=`, `wdt keepalive`, `dbg_skip=`, `pmu_notes=` all blank. That is the normal S2R kernel (Aura's PSCI path), which has none of the sleep.c module parameters. The 09:24 run had the same header. So the 09:24 and 15:07 bisect runs exercised the s2r73+ kernel, not the port kernel (7.3.0-port+) that R10/R13 used; the "platform hangs with userspace stopped" conclusion holds for s2r73+ and says nothing yet about sleep.c. The ~65-71 s resets there are not the sleep.c dead-man or keep-alive (neither exists on that kernel); something else (loader dog) resets it.
+- Next: arm the port kernel (armport, UKI b4d2edfe) and run the same B1 there, so the bisect is on the kernel under test.
