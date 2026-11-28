@@ -78,6 +78,7 @@ fi
 BRIDGE=$HOME/dev/grove-mobile/main
 start_bridge() {
     [ -d "$BRIDGE" ] || return 0
+    for _ in $(seq 1 20); do ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 ' && break; sleep 3; done   # herdr may restore the bridge's own workspace first
     if ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 '; then
         echo "$(date '+%F %T') grove-mobile bridge already listening" >> "$STATE/resume.log"; return 0
     fi
