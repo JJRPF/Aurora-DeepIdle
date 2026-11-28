@@ -8,7 +8,16 @@ DIR=$(head -1 "$STATE/resume"); [ -d "$DIR" ] || exit 0
 # one launch at a time, and never a second S2R Claude: skip if a claude already runs in the worktree
 exec 9>"$STATE/resume.lock"; flock -n 9 || { echo "$(date '+%F %T') resume skipped (another hook run holds the lock)" >> "$STATE/resume.log"; exit 0; }
 echo "$(date '+%F %T') resume launched (S2R-Claude, GPU-AGY, Lichen-AGY)" >> "$STATE/resume.log"
-sleep 20
+# no fixed sleep: go as soon as the herdr server and the compositor are up (they take ~12 s after the kernel)
+for _ in $(seq 1 60); do
+    herdr --session default status server 2>/dev/null | grep -q 'status: running' && pgrep -x Hyprland >/dev/null && break
+    sleep 1
+done
+# the herdr window first, so the screen is useful while the rest settles
+if ! ps -eo args= | grep -qx 'herdr\( --session default\)\?'; then
+    xdg-terminal-exec --title="herdr" -- herdr --session default >/dev/null 2>&1 &
+    echo "$(date '+%F %T') herdr client window opened" >> "$STATE/resume.log"
+fi
 
 launch_agy() {
     local title="$1" dir="$2" conv="$3" prompt_file="$4"
@@ -61,6 +70,7 @@ s2r_running() {
     return 1
 }
 ok=0
+for _ in $(seq 1 30); do s2r_running && break; sleep 1; done   # herdr restores old panes by itself
 if s2r_running; then ok=2; fi
 for try in 1 2 3; do
     [ "$ok" = 2 ] && break
@@ -70,12 +80,17 @@ done
 if [ "$ok" = 2 ]; then
     echo "$(date '+%F %T') S2R Claude already running in $DIR; not starting another" >> "$STATE/resume.log"
     # herdr restores the old pane by itself, idle and with no prompt: hand the first idle one the resume prompt as typed input
-    ipane=$($H pane list 2>/dev/null | DIR="$DIR" python3 -c 'import sys,json,os
+    ipane=
+    for _ in $(seq 1 40); do   # wait until the restored claude is idle (many panes restore at once and load the machine)
+        ipane=$($H pane list 2>/dev/null | DIR="$DIR" python3 -c 'import sys,json,os
 try: ps=json.load(sys.stdin)["result"]["panes"]
 except Exception: ps=[]
 for p in ps:
     if p.get("agent")=="claude" and p.get("cwd")==os.environ["DIR"] and p.get("agent_status")=="idle":
         print(p["pane_id"]); break' 2>/dev/null)
+        [ -n "$ipane" ] && break
+        sleep 1
+    done
     if [ -n "$ipane" ]; then
         $H pane send-text "$ipane" "Boot resume: read $STATE/prompt-claude.txt and follow it." >>"$STATE/resume.log" 2>&1 \
             && sleep 1 && $H pane send-keys "$ipane" enter >>"$STATE/resume.log" 2>&1
@@ -92,7 +107,7 @@ fi
 BRIDGE=$HOME/dev/grove-mobile/main
 start_bridge() {
     [ -d "$BRIDGE" ] || return 0
-    for _ in $(seq 1 20); do ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 ' && break; sleep 3; done   # herdr may restore the bridge's own workspace first
+    for _ in $(seq 1 10); do ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 ' && break; sleep 2; done   # herdr may restore the bridge's own workspace first
     if ss -ltn 2>/dev/null | grep -q '127.0.0.1:7341 '; then
         echo "$(date '+%F %T') grove-mobile bridge already listening" >> "$STATE/resume.log"; return 0
     fi
@@ -116,13 +131,7 @@ print(find(d) or "")' 2>/dev/null)
     $H pane run "$pane" bash -l "$STATE/bridge-launch.sh" >>"$STATE/resume.log" 2>&1 || return 1
     echo "$(date '+%F %T') grove-mobile bridge started in the default herdr session" >> "$STATE/resume.log"
 }
-start_bridge || echo "$(date '+%F %T') grove-mobile bridge start FAILED" >> "$STATE/resume.log"
-# make sure the herdr window itself is on screen (the server alone is headless): attach a client to the default session
-if ! ps -eo args= | grep -qx 'herdr\( --session default\)\?'; then
-    for _ in $(seq 1 30); do pgrep -x Hyprland >/dev/null && break; sleep 2; done
-    xdg-terminal-exec --title="herdr" -- herdr --session default >/dev/null 2>&1 &
-    echo "$(date '+%F %T') herdr client window opened" >> "$STATE/resume.log"
-fi
+( start_bridge || echo "$(date '+%F %T') grove-mobile bridge start FAILED" >> "$STATE/resume.log" ) &
 sleep 2
 # paused while S2R is the sole focus: launch_agy "GPU-AGY" "$HOME/dev/Aurora-GPUParity" "6703655e-f34e-4a18-aaa1-8e0fc9935c43" "$STATE/prompt-gpu.txt"
 sleep 2

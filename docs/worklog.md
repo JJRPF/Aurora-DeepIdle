@@ -6254,3 +6254,7 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 
 ## 2026-11-28 17:00 screen-capture run (pinned dead-man, HOLD=60, display bound, compositor up)
 - Port kernel 7.3.0-port+ UKI 0ea6c522, `deadman_s=60`, `deadman_hold_s=60`, keepalive Y. `BEGIN level=platform` 16:59:14, no END. The next kernel started at 17:01:22: back by itself in about 2 minutes (before: 84 min), so the pinned dead-man (60 s + 60 s hold) reset the machine this time, or something else did; the in-flight device list printed on the console is the evidence and was read by the owner (text to be added below).
+
+## 2026-11-28 boot hook speed-up
+- Measured: kernel up 17:01:22, herdr server 17:01:33, but the hook slept 20 s, then waited up to 60 s for the bridge before opening the herdr window (17:02:55, ~93 s after boot). Now: no fixed sleep (poll for the herdr server + Hyprland), the herdr window opens first, the restored S2R pane is awaited until idle (not decided at once), the bridge starts in the background after a shorter wait. herdr itself resumes 14 claude panes at once at boot, which loads the machine; not changed.
+- The 17:00 screen-capture run is void: the owner was not on a text console. Redoing it.
