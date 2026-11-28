@@ -69,6 +69,20 @@ for try in 1 2 3; do
 done
 if [ "$ok" = 2 ]; then
     echo "$(date '+%F %T') S2R Claude already running in $DIR; not starting another" >> "$STATE/resume.log"
+    # herdr restores the old pane by itself, idle and with no prompt: hand the first idle one the resume prompt as typed input
+    ipane=$($H pane list 2>/dev/null | DIR="$DIR" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+for p in ps:
+    if p.get("agent")=="claude" and p.get("cwd")==os.environ["DIR"] and p.get("agent_status")=="idle":
+        print(p["pane_id"]); break' 2>/dev/null)
+    if [ -n "$ipane" ]; then
+        $H pane send-text "$ipane" "Boot resume: read $STATE/prompt-claude.txt and follow it." >>"$STATE/resume.log" 2>&1 \
+            && sleep 1 && $H pane send-keys "$ipane" enter >>"$STATE/resume.log" 2>&1
+        echo "$(date '+%F %T') resume prompt sent to the restored pane $ipane" >> "$STATE/resume.log"
+    else
+        echo "$(date '+%F %T') no idle restored S2R pane to prompt (it is working or absent)" >> "$STATE/resume.log"
+    fi
 elif [ "$ok" = 1 ]; then
     echo "$(date '+%F %T') S2R-Claude started in the default herdr session" >> "$STATE/resume.log"
 else

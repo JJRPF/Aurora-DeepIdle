@@ -6227,3 +6227,7 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 - bisect-userspace.sh now re-execs itself as a transient system unit (`s2r-bisect`) so stopping the session cannot kill it.
 - 09:24 bisect run as the `s2r-bisect` unit (misc audio bt wifi wm stopped, level platform, keep-alive): BEGIN with no END, machine reset at 09:25:48. Stopping userspace does not avoid the platform-level hang.
 - The resume hook now also starts the grove-mobile bridge (`bun start`, 127.0.0.1:7341) in its own herdr workspace after boot, if nothing listens yet.
+
+## 2026-11-28 14:19 test reboot of the post-boot hook
+- Boot 14:19:13. herdr restored the old S2R workspaces by itself (two idle claude panes in this worktree: wV from an earlier hook run, w19), so the hook logged "already running; not starting another" and nobody gave the restored pane a prompt: the session sat idle until the owner wrote. The grove-mobile bridge was not restored by herdr (the `grove-mobile-flat` workspace is a claude, not the bridge); the hook started it at 14:20:45 (one bun on 127.0.0.1:7341, workspace w1A), after waiting 60 s for a listener.
+- Fix: when a claude already runs in the worktree, the hook sends the first idle one a typed line (send-text + enter) telling it to read prompt-claude.txt. Not yet exercised on a boot. The extra idle S2R-Claude workspace (wV) is a herdr restore of an older hook run; left open.
