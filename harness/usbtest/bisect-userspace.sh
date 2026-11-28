@@ -3,9 +3,10 @@
 #   sudo bash bisect-userspace.sh "<groups>" [level]      groups: wm audio bt wifi misc (space separated)
 # A hang is logged by staged-dryrun.sh (BEGIN with no END); the dog / owner resets it.
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+# env: MODS="wifi bt audio media usb" unloads those drivers too; UNBIND_GPU=1 unbinds the GPU (needs wm stopped)
 U="sudo -u jjr XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user"
 if [ -z "$BISECT_UNIT" ]; then   # re-run as a transient system service: stopping the graphical session must not kill this script
-    exec systemd-run --unit=s2r-bisect --collect -E BISECT_UNIT=1 /bin/bash "$(readlink -f "$0")" "$@"
+    exec systemd-run --unit=s2r-bisect --collect -E BISECT_UNIT=1 -E "MODS=$MODS" -E "UNBIND_GPU=$UNBIND_GPU" /bin/bash "$(readlink -f "$0")" "$@"
 fi
 G=" $1 "; LEVEL=${2:-platform}
 H=$(cd "$(dirname "$0")" && pwd)
@@ -17,9 +18,13 @@ echo "$(date +%T) bisect groups:$G level $LEVEL" >> "$LOG"; sync -f "$LOG"
 [[ $G == *" bt "* ]]    && systemctl stop bluetooth.service
 [[ $G == *" wifi "* ]]  && systemctl stop NetworkManager.service iwd.service
 [[ $G == *" wm "* ]]    && $U stop wayland-wm@hyprland.desktop.service
+# kernel-side groups (MODS="wifi bt audio media usb"): unload the drivers, log what refused
+declare -A M=( [wifi]="brcmfmac_wcc brcmfmac brcmutil" [bt]="hci_bcm4377" [audio]="snd_soc_macaudio snd_soc_cs42l84 snd_soc_tas2764 snd_soc_aop snd_soc_apple_mca apple_admac" [media]="apple_isp apple_avd ane_t6021 ane_h16_preload ane_h16_program ane_h16_load ane_h16_hwx" [usb]="xhci_plat_hcd dwc3_apple dwc3" )
+for g in $MODS; do for m in ${M[$g]}; do modprobe -r $m 2>/dev/null || echo "$(date +%T) rmmod $m refused" >> "$LOG"; done; done
+echo "$(date +%T) mods:$MODS gpu_unbind:${UNBIND_GPU:-0}" >> "$LOG"
 echo "$(date +%T) stopped, running" >> "$LOG"; sync -f "$LOG"
 sleep 3
-KEEPALIVE=1 SKIP=1 DEADMAN=60 bash $H/staged-dryrun.sh "$LEVEL"
+KEEPALIVE=1 SKIP=1 DEADMAN=60 UNBIND_GPU=${UNBIND_GPU:-} bash $H/staged-dryrun.sh "$LEVEL"
 echo "$(date +%T) returned, restarting services" >> "$LOG"
 [[ $G == *" wifi "* ]]  && systemctl start iwd.service NetworkManager.service
 [[ $G == *" bt "* ]]    && systemctl start bluetooth.service

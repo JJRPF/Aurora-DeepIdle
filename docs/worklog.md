@@ -6231,3 +6231,8 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 ## 2026-11-28 14:19 test reboot of the post-boot hook
 - Boot 14:19:13. herdr restored the old S2R workspaces by itself (two idle claude panes in this worktree: wV from an earlier hook run, w19), so the hook logged "already running; not starting another" and nobody gave the restored pane a prompt: the session sat idle until the owner wrote. The grove-mobile bridge was not restored by herdr (the `grove-mobile-flat` workspace is a claude, not the bridge); the hook started it at 14:20:45 (one bun on 127.0.0.1:7341, workspace w1A), after waiting 60 s for a listener.
 - Fix: when a claude already runs in the worktree, the hook sends the first idle one a typed line (send-text + enter) telling it to read prompt-claude.txt. Not yet exercised on a boot. The extra idle S2R-Claude workspace (wV) is a herdr restore of an older hook run; left open.
+
+## 2026-11-28 bisect B1: userspace stopped + all driver groups unloaded + GPU unbound
+- The 09:24 run (userspace stopped) was reset after ~65 s (BEGIN 09:24:43, boot 09:25:48), so the dead-man/dog does end this hang within about a minute now (R13's 10 min was not a timely reset by the dog, or a manual cycle).
+- bisect-userspace.sh now takes `MODS="wifi bt audio media usb"` (modprobe -r of those drivers, refusals logged) and `UNBIND_GPU=1`; pass them with `sudo MODS=... UNBIND_GPU=1 bash ... "<groups>" platform`.
+- B1: all userspace groups, MODS=all five, UNBIND_GPU=1, platform. If it still hangs, the hang is in a built-in/core device (pmgr, dart, sio, sart, pcie, spmi, pinctrl); if it ENDs, halve the module groups.
