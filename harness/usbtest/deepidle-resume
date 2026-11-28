@@ -80,24 +80,30 @@ done
 if [ "$ok" = 2 ]; then
     echo "$(date '+%F %T') S2R Claude already running in $DIR; not starting another" >> "$STATE/resume.log"
     # herdr restores the old pane by itself, idle and with no prompt: hand the first idle one the resume prompt as typed input
-    ipane=
-    for _ in $(seq 1 40); do   # wait until the restored claude is idle (many panes restore at once and load the machine)
-        ipane=$($H pane list 2>/dev/null | DIR="$DIR" python3 -c 'import sys,json,os
+    # target the pane that holds THIS conversation (claude-session file), not just any claude in the worktree: herdr restores
+    # several, and a stale one answers "pane not found". Send only when that pane is idle, and check herdr's reply.
+    SID=$(head -1 "$STATE/claude-session" 2>/dev/null)
+    sent=0
+    for _ in $(seq 1 120); do
+        ipane=$($H pane list 2>/dev/null | DIR="$DIR" SID="$SID" python3 -c 'import sys,json,os
 try: ps=json.load(sys.stdin)["result"]["panes"]
 except Exception: ps=[]
+sid=os.environ.get("SID","")
 for p in ps:
-    if p.get("agent")=="claude" and p.get("cwd")==os.environ["DIR"] and p.get("agent_status")=="idle":
-        print(p["pane_id"]); break' 2>/dev/null)
-        [ -n "$ipane" ] && break
+    if p.get("agent")!="claude" or p.get("cwd")!=os.environ["DIR"] or p.get("agent_status")!="idle": continue
+    if sid and (p.get("agent_session") or {}).get("value")!=sid: continue
+    print(p["pane_id"]); break' 2>/dev/null)
+        if [ -n "$ipane" ]; then
+            r=$($H pane send-text "$ipane" "Boot resume: read $STATE/prompt-claude.txt and follow it." 2>&1)
+            case "$r" in *error*) sleep 1; continue ;; esac
+            sleep 1; r=$($H pane send-keys "$ipane" enter 2>&1)
+            case "$r" in *error*) sleep 1; continue ;; esac
+            sent=1; break
+        fi
         sleep 1
     done
-    if [ -n "$ipane" ]; then
-        $H pane send-text "$ipane" "Boot resume: read $STATE/prompt-claude.txt and follow it." >>"$STATE/resume.log" 2>&1 \
-            && sleep 1 && $H pane send-keys "$ipane" enter >>"$STATE/resume.log" 2>&1
-        echo "$(date '+%F %T') resume prompt sent to the restored pane $ipane" >> "$STATE/resume.log"
-    else
-        echo "$(date '+%F %T') no idle restored S2R pane to prompt (it is working or absent)" >> "$STATE/resume.log"
-    fi
+    if [ "$sent" = 1 ]; then echo "$(date '+%F %T') resume prompt sent to $ipane (session ${SID:-any})" >> "$STATE/resume.log"
+    else echo "$(date '+%F %T') could not deliver the resume prompt (no idle pane for session ${SID:-any} within 120 s)" >> "$STATE/resume.log"; fi
 elif [ "$ok" = 1 ]; then
     echo "$(date '+%F %T') S2R-Claude started in the default herdr session" >> "$STATE/resume.log"
 else

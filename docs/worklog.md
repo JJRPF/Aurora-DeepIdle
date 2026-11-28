@@ -6258,3 +6258,5 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 ## 2026-11-28 boot hook speed-up
 - Measured: kernel up 17:01:22, herdr server 17:01:33, but the hook slept 20 s, then waited up to 60 s for the bridge before opening the herdr window (17:02:55, ~93 s after boot). Now: no fixed sleep (poll for the herdr server + Hyprland), the herdr window opens first, the restored S2R pane is awaited until idle (not decided at once), the bridge starts in the background after a shorter wait. herdr itself resumes 14 claude panes at once at boot, which loads the machine; not changed.
 - The 17:00 screen-capture run is void: the owner was not on a text console. Redoing it.
+
+- Hook fix: at 17:05 the prompt went to a stale restored pane (w19, "pane not found") while the real session (wV) was not idle yet. The hook now targets the pane whose agent_session equals ~/.local/state/deepidle/claude-session, sends only when idle, checks herdr's reply and retries for up to 120 s.
