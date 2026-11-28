@@ -16,6 +16,13 @@ say "start $(uname -r) deep=$(cat $P/deep) untested_commit=$(cat $P/untested_com
 # PMU-scratch crumbs (muness patch, pm_crumb=1): maps the registers and proves the off-CPU watch before the sleep
 if [ -e /sys/module/kernel/parameters/pm_crumb_selftest ]; then
   echo 1 > /sys/module/kernel/parameters/pm_crumb_selftest 2>>"$LOG"; say "pm_crumb selftest rc=$? ($(dmesg | grep 'pm_crumb: self-test' | tail -1 | cut -c1-120))"
+  # the self-test's stack record fills the scratch: clear it so the run's own crumbs are what a later dump shows
+  python3 - <<'PYE' 2>>"$LOG"
+import glob
+n = sorted(glob.glob("/sys/bus/nvmem/devices/spmi_nvmem*"))[0] + "/nvmem"
+f = open(n, "r+b", buffering=0); f.seek(0x6004); f.write(bytes(36))
+PYE
+  say "pm_crumb scratch cleared"
 fi
 say "dbg_skip=$(cat $P/dbg_skip 2>/dev/null)"
 say "pmu_notes=$(cat $P/pmu_notes)"
