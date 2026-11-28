@@ -6,7 +6,7 @@
 # env: MODS="wifi bt audio media usb" unloads those drivers too; UNBIND_GPU=1 unbinds the GPU (needs wm stopped)
 U="sudo -u jjr XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user"
 if [ -z "$BISECT_UNIT" ]; then   # re-run as a transient system service: stopping the graphical session must not kill this script
-    exec systemd-run --unit=s2r-bisect --collect -E BISECT_UNIT=1 -E "MODS=$MODS" -E "UNBIND_GPU=$UNBIND_GPU" /bin/bash "$(readlink -f "$0")" "$@"
+    exec systemd-run --unit=s2r-bisect --collect -E BISECT_UNIT=1 -E "MODS=$MODS" -E "UNBIND_GPU=$UNBIND_GPU" -E "HOLD=$HOLD" /bin/bash "$(readlink -f "$0")" "$@"
 fi
 G=" $1 "; LEVEL=${2:-platform}
 H=$(cd "$(dirname "$0")" && pwd)
@@ -24,7 +24,7 @@ for g in $MODS; do for m in ${M[$g]}; do modprobe -r $m 2>/dev/null || echo "$(d
 echo "$(date +%T) mods:$MODS gpu_unbind:${UNBIND_GPU:-0}" >> "$LOG"
 echo "$(date +%T) stopped, running" >> "$LOG"; sync -f "$LOG"
 sleep 3
-KEEPALIVE=1 SKIP=1 DEADMAN=60 UNBIND_GPU=${UNBIND_GPU:-} bash $H/staged-dryrun.sh "$LEVEL"
+HOLD=${HOLD:-0} KEEPALIVE=1 SKIP=1 DEADMAN=60 UNBIND_GPU=${UNBIND_GPU:-} bash $H/staged-dryrun.sh "$LEVEL"
 echo "$(date +%T) returned, restarting services" >> "$LOG"
 [[ $G == *" wifi "* ]]  && systemctl start iwd.service NetworkManager.service
 [[ $G == *" bt "* ]]    && systemctl start bluetooth.service
