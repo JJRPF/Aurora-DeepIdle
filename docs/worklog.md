@@ -6521,3 +6521,9 @@ C22 (DIAGNOSTIC): sleep_cpu_off sets a bit per core (cluster*4+core). The boot c
 
 ### C22 (2026-11-29 18:49): mask 0, marker 0x5a: the instrumentation was in the wrong function
 T6020 has cpu_prepare, so its held cores use sleep_cpu_prepared_power_ops, whose cpu_off is sleep_cpu_down_off; sleep_cpu_off never runs there. That explains C21's silent observer too. C23 puts the mask and the observer (E core 1) in sleep_cpu_down_off. The layout is unchanged: 0x8308+5/+6 mask, +7 0x5a; +2/+3/+4 the observer's flags with step 0x6a.
+
+### C23 (2026-11-29 18:54): every secondary reaches its CPU-off; the P complexes go down
+0x8308 = `a5 6a 88 88 88 7e 07 5a`.
+- Mask 0x77e: E cores 1-3, P0 cores 0-2 and P1 cores 0-2 all ran their CPU-off.
+- The observer (E core 1) read 0x88 at +20 ms, +300 ms and +3 s: the boot core reached its WFI (bit 7), both P complexes are off and not busy, and the E complex has target off but stays BUSY (bit 3). The commit word reads 0 (bit 0).
+- But the observer runs in the E cluster, so it may be what keeps E busy. C24 moves it to P1 core 0 (mpidr 0x10200) to watch E. Its P bits will then show P1 busy, which is the observer itself.
