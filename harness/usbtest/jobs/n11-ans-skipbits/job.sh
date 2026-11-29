@@ -49,17 +49,20 @@ A=$(SEL); log "S> ${A:0:1400}"
 echo deep > $PM/mem_sleep; dmesg -C
 
 echo deep > $PM/mem_sleep
+echo 0 > $PM/pm_print_times; echo 0 > $PM/pm_debug_messages 2>/dev/null   # the ring must not wrap over the ANS lines
+nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 for sk in 0 1 2 4 8 16 31; do
     echo $sk > $P/dbg_skip
+    [ -e /sys/bus/platform/devices/34bcc0000.nvme/driver ] && { echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/unbind; sleep 1; }
     dmesg -C
-    echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/unbind; sleep 1; echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind; sleep 3
-    pre=$(dmesg | grep -c 'ANS booted successfully')
+    echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind 2>/dev/null; sleep 3
+    pre="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"
     echo platform > $PM/pm_test; echo mem > $PM/state; rc=$?
     sleep 4
-    post=$(dmesg | grep -c 'ANS booted successfully'); bad=$(dmesg | grep -c 'ANS did not boot')
-    log "SKIP=$sk: ANS up before $pre, boots after the deep platform level $((post-pre)), 'did not boot' $bad, rc=$rc"
+    post="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"; bad=$(dmesg | grep -c 'ANS did not boot'); ack=$(dmesg | grep -c 'IOP power acknowledgment failed')
+    log "SKIP=$sk: after rebind booted/ctrl=$pre; after deep platform level booted/ctrl=$post, did-not-boot=$bad ack-fail=$ack rc=$rc"
 done
-log "RESULT> $(grep -E '^[0-9: -]+ SKIP=' $LOG | sed -E 's/^[0-9: -]+//' | cut -c1-70 | tr '\n' '|')"
+log "RESULT> $(grep -E '^[0-9: -]+ SKIP=' $LOG | sed -E 's/^[0-9: -]+//; s/after rebind booted.ctrl=//; s/after deep platform level booted.ctrl=//' | cut -c1-80 | tr '\n' '|')"
 sleep 6
 B=$(dmesg | grep -E '^\[ *[0-9]\.' | grep -E 'nvme-apple 34bcc|apple-sart 34bc' | sed -E 's/nvme-apple 34bcc0000.nvme: /N /; s/apple-sart 34bc50000.sart: /S /; s/RTKit: //; s/^\[ *([0-9.]+)\]/\1/' | grep -vE 'Starting system endpoint|Discovered endpoint' | cut -c1-100 | tr '\n' '|')
 log "BOOT> ${B:0:3000}"
