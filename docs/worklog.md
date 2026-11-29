@@ -6493,3 +6493,8 @@ C15 samples GPIO's and AFNC1_IOA's low bytes at the commit's start, after AFR/SI
 GPIO is 0x00 at the commit's start: genpd powered it off in the noirq suspend. The old route kept `afr,gpio,sep` (s2r_sleep_keep), so Aura 130 committed with GPIO on.
 AFNC1_IOA is 0xff at the start and after AFR/SIO (0x93), and 0x00 after ATC/PCIe/AON/PMP (0x96): the hardware dropped it once its children went down.
 C16 keeps GPIO on through S2R with `apple,always-on` on ps_gpio (t602x-pmgr.dtsi). The new DTB is in boot-test.bin.port5 (sha 03369fb152261a05); the kernel is unchanged.
+
+### C16 (2026-11-29 18:19): GPIO kept on; WD2 at 60 s, notes end 0xb9
+GPIO is 0xff at the commit's start now, but it goes to 0x00 with AFNC1_IOA between 0x93 and 0x96 (ATC/PCIe/AON/PMP). That step is Aura's own, so the drop is probably expected there too.
+Reading psci130.c again: Aura's boot core also takes the ACC deep, DISABLE_WFI_RET WFI (cpu_sleep_counted), so that part is not a difference. What differs: Aura's cpu_sleep_deep_extra disables the EL1 (EL02) timers as well ("a pending timer, even a masked one, aborts the power down"), sets IRQ/FIQ_MODE 2 on the secondaries with 0 on the boot core, and waits 520 us between the AIC mask and the second timer write.
+C17: t6020_deep_wfi_arm does all three (kernel 6fa0302a7ca7, boot-test.bin.port5).
