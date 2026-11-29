@@ -6453,3 +6453,7 @@ Proposed order before the port's first committed sleep: (1) SPMI notify ack (map
 
 ## 2026-11-29 18:00 C6: void, the GPU unbind failed early in the boot; C7
 - C6 (`20261129-173856`, away 93 s): `unbind: Permission denied` (the job ran at 19 s, earlier than C2 to C5), so the GPU stayed bound and refused prepare (`rc=1` after 12 s, only slpw), as in C1; the replay change was not exercised. The job's "not bound" message hid the failure. Now it retries for 30 s, checks the device has no driver, and stops if it still has one. C7 = C6 again.
+
+## 2026-11-29 18:05 C7: still ends at 0x9d, before the replay's own note; C8 places it
+- C7 (`20261129-174143`, away 129 s, GPU unbound on try 1, UKI `8a4e25455d1bd6b7`): notes end at 0x9d again; 0xb8 (start of `t6020_pre_commit`, before the replay) never came, so the replay was not what held the boot core. Between 0x9d and 0xb8: WD2 re-armed, the AIC mask and ack, then the shared commit's HID4 unblock and PoC cleans (driver state, `_text`.._end, the save stash), the mailbox clean, the PAC words and stack clean.
+- linux-port `cf7099e1b80f`: notes 0xbd (before the AIC mask), 0xbe (after it), 0xbf (back from commit_regs), 0xc0 to 0xc4 around the HID4 write and each clean, 0xc5 after the mailbox. C8 armed.
