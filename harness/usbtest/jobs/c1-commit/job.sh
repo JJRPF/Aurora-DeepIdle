@@ -16,6 +16,7 @@ K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
 echo none > $PM/pm_test
+[ -n "${OBSERVER_MS:-}" ] && w $P/observer_ms $OBSERVER_MS
 for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
     d=/sys/bus/platform/drivers/${dev%%/*}; dv=/sys/bus/platform/devices/${dev#*/}
     # C13: unbound before its probe had run, it bound later and refused the sleep. An override no driver

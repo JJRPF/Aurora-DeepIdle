@@ -6509,3 +6509,7 @@ C19 is diagnostic: t8142_wfi_returned now also runs on T6020. If the boot core's
 The notes still end at 0xb9 and WD2 resets at 60 s. The boot core's WFI did not keep returning, so the entry is held on the SoC side.
 Aura's first RVBAR wake (R56A, status.md) came once all 110 macOS-off domains really read off (`0x6014 = 00`, key mask `0x601f = 00`).
 C20 records the port's count right before the commit: 0x6022 = count, 0x6023 = key mask (ANE_SYS, ANE_CPU, ISP_SYS, GFX, ATC3_USB, APCIE_GE_SYS, APCIE_ST_SYS, ANS2), 0x6009/0x600a = the first index still on.
+
+### C20 (2026-11-29 18:40): every macOS-off word is off at the commit (0x6022 = 0, key mask 0)
+So R56A's condition holds, but WD2 still resets at 60 s with the notes at 0xb9.
+C21 (DIAGNOSTIC): the T8142 observer, now on T6020's E core 1 (`OBSERVER_MS=3000` in the job env). It waits for the boot core's last WFI, then samples at +20 ms, +300 ms and +3 s into 0x8308+2/+3/+4 and writes step 0x6a. Flag bits: 0 commit word nonzero, 1 E complex on, 2 a P complex on, 3 E busy, 4 P busy, 5 boot WFI came back, 6 an armed wake source pending, 7 the boot core reached its WFI.
