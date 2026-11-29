@@ -1,0 +1,35 @@
+#!/bin/bash
+# C1 (GH-5 step 3): the sleep.c port's first committed deep sleep on T6020, in the RAM root: apple_sleep.untested_commit=1,
+# pm_test none, the RTC alarm WAKE_S seconds out, wdt keepalive. A line is pushed BEFORE the sleep, so a reset still leaves it.
+# A hang in the commit ends in WD1/WD2's reset; a hang outside it in the dead-man's.
+J=/run/usbtest/job; P=/sys/module/apple_sleep/parameters; PM=/sys/power
+[ -f $J/env ] && . $J/env
+w() { echo "$2" > "$1" 2>/dev/null || log "write of $2 to $1 FAILED"; }
+grep -q deep $PM/mem_sleep || { log "no deep in mem_sleep, stopping"; return 0; }
+w $PM/mem_sleep deep
+w $P/pmu_notes 0
+w $P/untested_commit 1
+K=/sys/module/apple_wdt/parameters/suspend_keepalive
+[ -n "${KEEPALIVE:-}" ] && [ -e $K ] && w $K 1
+[ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
+WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
+echo none > $PM/pm_test
+echo 1 > $PM/pm_print_times
+nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
+log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
+RTC=/sys/class/rtc/rtc0
+dmesg -C
+t0=$(date +%s.%N); m0=$(cut -d' ' -f1 /proc/uptime)
+echo 0 > $RTC/wakealarm; echo +${WAKE_S:-30} > $RTC/wakealarm
+push "C1 BEGIN commit" "alarm $(cat $RTC/wakealarm) now $(date +%s); $(tail -1 $LOG)"
+echo mem > $PM/state; rc=$?
+t1=$(date +%s.%N); m1=$(cut -d' ' -f1 /proc/uptime)
+log "C1 END rc=$rc wall=$(awk "BEGIN{print $t1 - $t0}") s, monotonic=$(awk "BEGIN{print $m1 - $m0}") s; online $(cat /sys/devices/system/cpu/online)"
+push "C1 END rc=$rc" "$(tail -1 $LOG)"
+sleep 8
+log "SLP> $(dmesg | grep -E 'apple-sleep|T6020|dry run|refused|committed|woke|wake status|S2RTEST|SMC|PM: suspend|PM: resume|Suspended for|timekeeping' | sed -E 's/^\[ *([0-9.]+)\] /\1 /' | cut -c1-150 | tr '\n' '|' | cut -c1-3500)"
+log "DEV> nvme=$(nv); ANS booted=$(dmesg | grep -c 'ANS booted successfully'); sio: $(dmesg | grep -E 'apple-sio' | cut -c1-120 | tail -3 | tr '\n' '|'); aic/irq: $(dmesg | grep -iE 'irq.*(nobody|disabl)|aic' | tail -3 | cut -c1-120 | tr '\n' '|')"
+log "ERR> $(dmesg -l err,crit,alert,emerg | wc -l): $(dmesg -l err,crit,alert,emerg | cut -c1-130 | head -12 | tr '\n' '|')"
+log "WARN> $(dmesg | grep -cE 'WARNING:|BUG:|Oops|Call trace'): $(dmesg | grep -E 'WARNING:|BUG:|Oops' | cut -c1-140 | head -4 | tr '\n' '|')"
+dd if=/dev/nvme0n1 of=/dev/null bs=1M count=64 iflag=direct 2>&1 | tail -1 | while read l; do log "NVME read> $l"; done
+log "C1 done"
