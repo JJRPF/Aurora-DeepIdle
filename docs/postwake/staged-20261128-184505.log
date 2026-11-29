@@ -1,0 +1,10 @@
+18:45:05 start 7.3.0-port+ deep=Y untested_commit=N
+18:45:05 wdt keepalive Y
+18:45:05 dead-man 60 s
+18:45:06 pm_crumb selftest rc=0 ([   50.272119] PM: pm_crumb: self-test: the watch fired on another CPU and recorded the stack)
+18:45:06 pm_crumb scratch cleared
+18:45:06 dbg_skip=1
+18:45:06 pmu_notes=N
+18:45:06 gpu left bound
+18:45:06 mem_sleep s2idle [deep]
+18:45:06 BEGIN level=platform

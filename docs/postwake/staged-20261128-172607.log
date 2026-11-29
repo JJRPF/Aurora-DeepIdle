@@ -1,0 +1,20 @@
+17:26:07 start 7.3.0-port+ deep=Y untested_commit=N
+17:26:07 wdt keepalive Y
+17:26:07 dead-man 60 s
+17:26:08 pm_crumb selftest rc=0 ([  177.952971] PM: pm_crumb: self-test: the watch fired on another CPU and recorded the stack)
+17:26:08 pm_crumb scratch cleared
+17:26:08 dbg_skip=1
+17:26:08 pmu_notes=N
+17:26:08 gpu left bound
+17:26:08 mem_sleep [s2idle]
+17:26:08 BEGIN level=platform
+17:27:06 END level=platform rc=0
+17:27:09 BEGIN level=processors
+/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths/harness/usbtest/staged-dryrun.sh: line 43: echo: write error: Resource temporarily unavailable
+17:27:09 END level=processors rc=1
+17:27:12 BEGIN level=core
+/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths/harness/usbtest/staged-dryrun.sh: line 43: echo: write error: Resource temporarily unavailable
+17:27:12 END level=core rc=1
+17:27:15 BEGIN level=none
+17:27:37 END level=none rc=0
+17:27:40 done

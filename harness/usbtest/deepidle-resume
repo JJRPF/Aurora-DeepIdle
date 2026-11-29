@@ -26,10 +26,36 @@ launch_agy() {
         bash -lc "agy --conversation '$conv' --remote-control --dangerously-skip-permissions -i \"\$(cat '$prompt_file')\"; echo 'agy exited: \$?'; exec bash" >/dev/null 2>&1 &
 }
 
+# S2R agent: if $STATE/agy-session is set, resume that agy pane in herdr instead of Claude.
+H="herdr --session default"
+AGY_SID=$(head -1 "$STATE/agy-session" 2>/dev/null)
+if [ -n "$AGY_SID" ]; then
+    echo "$(date '+%F %T') resuming agy session $AGY_SID in herdr" >> "$STATE/resume.log"
+    sent=0
+    for _ in $(seq 1 120); do
+        ipane=$($H pane list 2>/dev/null | AGY_SID="$AGY_SID" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+sid=os.environ.get("AGY_SID","")
+for p in ps:
+    if p.get("agent")!="agy" or p.get("agent_status")!="idle": continue
+    if sid and (p.get("agent_session") or {}).get("value")!=sid: continue
+    print(p["pane_id"]); break' 2>/dev/null)
+        if [ -n "$ipane" ]; then
+            r=$($H pane send-text "$ipane" "Boot resume: read $STATE/prompt-agy.txt and follow it." 2>&1)
+            case "$r" in *error*) sleep 1; continue ;; esac
+            sleep 1; r=$($H pane send-keys "$ipane" enter 2>&1)
+            case "$r" in *error*) sleep 1; continue ;; esac
+            sent=1; break
+        fi
+        sleep 1
+    done
+    if [ "$sent" = 1 ]; then echo "$(date '+%F %T') agy resume prompt sent to $ipane (session $AGY_SID)" >> "$STATE/resume.log"
+    else echo "$(date '+%F %T') could not deliver agy resume prompt (no idle pane for $AGY_SID within 120 s)" >> "$STATE/resume.log"; fi
+else
 # S2R agent: Claude Code, resumes the most recent conversation in the worktree, inside herdr
 # (a workspace in the default herdr session; no direct terminal fallback).
 CLAUDE_CMD="claude --continue --dangerously-skip-permissions \"\$(cat '$STATE/prompt-claude.txt')\"; echo \"claude exited: \$?\"; exec bash"
-H="herdr --session default"
 launch_in_herdr() {
     command -v herdr >/dev/null || return 1
     if ! $H status server 2>/dev/null | grep -q 'status: running'; then
@@ -108,6 +134,7 @@ elif [ "$ok" = 1 ]; then
     echo "$(date '+%F %T') S2R-Claude started in the default herdr session" >> "$STATE/resume.log"
 else
     echo "$(date '+%F %T') herdr (default session) launch FAILED after 3 tries; no terminal fallback" >> "$STATE/resume.log"
+fi
 fi
 # grove-mobile bridge (127.0.0.1:7341; `tailscale serve` already maps it): its own herdr workspace, only if nothing listens yet
 BRIDGE=$HOME/dev/grove-mobile/main
