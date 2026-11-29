@@ -40,6 +40,8 @@ for m in apple_sart nvme_apple apple_rtkit; do echo "module $m +p" > $D 2>/dev/n
 log "dyndbg: $(grep -cE 'sart|nvme_apple|rtkit' $D 2>&1) sites"
 run_levels
 sleep 6
+B=$(dmesg | grep -E '^\[ *[0-9]\.' | grep -E 'nvme-apple 34bcc|apple-sart 34bc' | sed -E 's/nvme-apple 34bcc0000.nvme: /N /; s/apple-sart 34bc50000.sart: /S /; s/RTKit: //; s/^\[ *([0-9.]+)\]/\1/' | grep -vE 'Starting system endpoint|Discovered endpoint' | cut -c1-100 | tr '\n' '|')
+log "BOOT> ${B:0:3000}"
 A=$(dmesg | grep -E '^\[ *(1[5-9]|[2-9][0-9])\.' | grep -E 'nvme-apple 34bcc|apple-sart 34bc' | sed -E 's/nvme-apple 34bcc0000.nvme: /N /; s/apple-sart 34bc50000.sart: /S /; s/RTKit: //; s/^\[ *([0-9.]+)\]/\1/' | grep -vE 'Starting system endpoint|Discovered endpoint' | cut -c1-110 | tr '\n' '|')
 log "ANS> ${A:0:3300}"
 dmesg | grep -cE 'apple-sart 34bc.*(will remove|cleared)' | while read n; do log "ANS> sart remove/clear lines: $n"; done
