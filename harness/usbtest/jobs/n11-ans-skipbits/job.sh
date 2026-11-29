@@ -65,7 +65,7 @@ for sk in ${SWEEP:-0}; do   # one value per boot: ANS stays dead after a failed 
     sleep 4
     [ -n "${NVME_OFF:-}" ] && { dmesg -C; echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind; sleep 4; }
     post="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"; bad=$(dmesg | grep -c 'ANS did not boot'); ack=$(dmesg | grep -c 'IOP power acknowledgment failed')
-    log "SMC> $(dmesg | grep -E 'S2RTEST|SMC did not|ANS did not boot|IOP power ack|ANS booted|waiting for IOP' | sed -E 's/^\[ *([0-9.]+)\] [^:]*: /\1 /' | cut -c1-90 | tr '\n' '|')"
+    log "SMC> $(dmesg | grep -E 'S2RTEST|SMC did not|SMC notice|refused|BUG: using|ANS did not boot|IOP power ack|ANS booted|waiting for IOP' | sed -E 's/^\[ *([0-9.]+)\] [^:]*: /\1 /' | cut -c1-90 | tr '\n' '|')"
     log "SKIP=$sk: after rebind booted/ctrl=$pre; after deep platform level booted/ctrl=$post, did-not-boot=$bad ack-fail=$ack rc=$rc"
 done
 log "RESULT> $(grep -E '^[0-9: -]+ SKIP=' $LOG | sed -E 's/^[0-9: -]+//; s/after rebind booted.ctrl=//; s/after deep platform level booted.ctrl=//' | cut -c1-80 | tr '\n' '|')"
