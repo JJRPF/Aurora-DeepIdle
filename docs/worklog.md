@@ -6475,3 +6475,9 @@ Proposed order before the port's first committed sleep: (1) SPMI notify ack (map
 ## 2026-11-29 18:30 C11: refused before the commit (reason not captured); job retries; C12
 - C11 (`20261129-180132`, away 93 s): GPU unbound on try 1, then `rc=1` after 12 s with only slpw sent: a refusal before the commit, so no comparison was written (0x600f = 0). The job's grep did not keep the refusal's reason. C2 to C10 got past this point with the same job and image, so it is not every time.
 - The job now logs every `PM:`/refused/failed line of a refused try and tries the sleep up to three times, each with a fresh alarm. C12 armed (same UKI and root as C11).
+
+### C12 (2026-11-29 18:02): same as C11, entry incomplete again
+No refusal this time. Notes end at 0xb9 (the last note before the commit) and WD2 resets at 60 s: the same as C10.
+The macOS comparison flags GPIO, PMGR_SOC_OCLA, AFNC1_IOA, AFNC1_LW1, ATC0_COMMON, AFNC2_IOA/LS/LW1 as differing from macOS in the low byte. But the count byte reads 2, which doesn't match, and two index slots read 0.
+The old route kept `afr,gpio,sep` on through S2R (`s2r_sleep_keep` in pmgr-pwrstate); the port has no such keep.
+C13 records each differing word's own low byte (index u16 + value, six entries at 0x6010) to show which way they differ.
