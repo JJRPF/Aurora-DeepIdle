@@ -6410,3 +6410,13 @@ Port: linux-port 76a2496a, `drivers/soc/apple/sleep-t6020.h` (commit_regs, wake)
 | Refused sleep: coprocessors restartable (new, F series) | SIO not back after a refused sleep (-19, no engine-reset domain found) | **defect** |
 
 Proposed order before the port's first committed sleep: (1) SPMI notify ack (map +0x80, ack before/after NOTIFY_SLEEP), (2) AIC2 restore, (3) a read-only check at the commit of how many macOS-off domains still have actual != 0 (Aura image 102's 0x6014 crumb, from `qs_macos_ps.h`), then the lowering it shows is needed, ANS2/APCIe first, with the PCIe RC teardown before it, (4) AMCC error enables off, (5) the SIO refused-sleep restart. Then one committed sleep in the RAM root with the 60 s WD2 and the keep-alive watchdog.
+
+## F series result: with slpa deferred to the commit, ANS survives the refused deep sleep 3/3
+| run | SMC lines | level | ANS after it | other |
+|---|---|---|---|---|
+| F1 20261129-162505 | slpw only | rc=0 | booted, nvme1 | SIO not back (-19) |
+| F2 20261129-162815 | slpw only | rc=0 | booted, nvme1 | SIO not back (-19) |
+| F3 20261129-163046 | slpw only | rc=0 | booted, nvme1 | SIO not back (-19) |
+- Observed: on linux-port 76a2496aa792 the notices stay at their default (on) and only slpw reaches the SMC in a pm_test run; ANS cold-starts 3/3 (controls M1/M3/M5, same settings without the change: 0/3). The smp_processor_id BUG line is gone (0 errors).
+- New, separate: apple-sio idles its firmware at suspend_late in every deep attempt (`0x20 -> 0x201`) and, after a refused sleep, its restart through `apple_sleep_engine_reset()` fails with -ENODEV, so SIO (audio and SPI DMA) stays down until the next real sleep. Seen in F1-F3; the path does not involve the SMC, so it very likely predates the change (the M logs did not capture warnings).
+- Still not done on the port: a single committed sleep on T6020 (every run so far is a dry run), Gemini's item 4 (R56A-R56C audit of sleep-t6020.h), the SIO refused-sleep restart.
