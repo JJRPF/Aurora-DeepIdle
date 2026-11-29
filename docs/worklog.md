@@ -6386,3 +6386,27 @@ Kernel linux-port 76a2496aa792 (T6020 `smc_gen1_keys`, APSC on powered clusters 
 - Observed: no slpa and no AP idle notice in a pm_test run (they are now sent only from the commit), the sleep is not refused, ANS cold-starts 3/3 (controls M1/M3/M5, same settings without the change: 3/3 failed), and the `smp_processor_id()` BUG line at .begin is gone (0 kernel errors in all three).
 - Not tested: the commit path itself (WKTP, slpa and AP idle through the saved lane after the peers stop, the APSC change). That needs the first committed sleep on the port.
 - New defect, separate from ANS: after a refused deep sleep `apple-sio` logs "sleep refused: firmware not back after a reset (-19), stopped until a real sleep". SIO is idled in its suspend_late (`0x20 -> 0x201`) whenever the commit would stop coprocessors, and on a refusal `apple_sleep_engine_reset()` returns -ENODEV, i.e. it finds no SIO power domain it knows. SIO (audio/SPI DMA) then stays down until the next real sleep. Not caused by the SMC change (that path does not use it); whether it was in the M/N runs is not shown (their logs kept only err-level lines and ANS/SMC lines). The PMP line "sleep refused before the commit: firmware never stopped" is informational.
+
+## Audit (read-only): the port's T6020 entry against what the old route needed (R55A-R62P)
+Port: linux-port 76a2496a, `drivers/soc/apple/sleep-t6020.h` (commit_regs, wake), the shared `sleep.c` entry, `irq-apple-aic.c`. "Missing" = not found for T6020 in the code; nothing here was run.
+
+| old-route requirement (run) | port, T6020 | status |
+|---|---|---|
+| SEP quiesced/gated first (R18K, R55A) | commit_regs gates SEP first, waits for actual 0 | present |
+| Coprocessors (ASC) stopped before the domains (R56A item 1) | `apple_sleep_coprocs_stop()` before `commit_regs` | present |
+| Held display/USB domains lowered, children first | 6 ps + 3 east + 3 mini words | present |
+| **Every macOS-off PMGR domain lowered, AUTO_ENABLE cleared (R55B audit: ANE_SYS/CPU, ISP_SYS, GFX, ATC3_USB, SIO_ADMA, SIO_SPMI0-2, I2C0-7, FPWM, MCA2, TRACE_FAB, MTP_*; R55A: APCIE_GP_SYS, APCIE_GPSHR_SYS, APCIE_GP, ATC1_USB_AON, ANS2)** | only the 12 held words; the rest is left to genpd/drivers; T6020 has no `.ps` domain table, so sleep.c's generic ANS/APCIe lowering (`apple_sleep_lower_apcie`, `ps.ans`) is only in other SoCs' entries | **missing; state at the commit unknown** |
+| **PCIe root-complex teardown before the PCIe power-off (R56A item 2; 0x59e008000/004, 0x59c000400)** | none for T6020 | **missing** |
+| **AMCC error enables off / AMCC-SLC-DCS drain, PMP DVFS idle, AOP GPIO IRQ clear (R56A item 4; DJ: a pending enabled AMCC error wakes the SoC within 20 ms)** | the file's header lists AMCC, the code has none; T6020 sets no `namcc`, so sleep.c's AMCC step skips it | **missing** |
+| Fabric auto-PM floor, clusters P1/P0/E to 0, ClkGen muxes parked, PLL off | present | present |
+| Clusters' DVFS APSC only on a powered cluster (R20b/R20c) | fixed today (76a2496a) | present (untested) |
+| **SPMI_IRQ_NOTIFY W1C-acked (+0x80) before and after NOTIFY_EN on spmi0/spmi1 (R56B: an unacked notify woke the SoC the instant it slept; R56C fixed it)** | commit writes NOTIFY_SLEEP at +0x40 with no ack; "spmi" is mapped only to +0x44, so +0x80 cannot be written (pm_crumb acks its own writes, the other SPMI users do not) | **missing** |
+| WD2 60 s at the commit | `apple_sleep_set_wd2(s, 60)` first in commit_regs | present |
+| SMC slpw/WKTP/slpa/AP idle, slpa only at a real commit (2026-10-22 step 7; R62K WKTP) | fixed today (`smc_gen1_keys`) | present (commit path untested) |
+| Wake: clusters, clocks, fabric, SIO, SEP, held domains back; SPMI notify and wake mask restored | present | present |
+| **Wake: AIC2 per-IRQ config restored (R62N: `aic2_info` lacked `.fw_suspend`, every coprocessor lost its IRQs after the wake)** | port's `aic2_info` still has no `.fw_suspend`, so `aic_syscore` (IRQ_CFG save/restore) is not registered; sleep.c's `aic_sleep_restore()` restores masks, and targets/globals only when `target_cpu` is set (AIC1) | **likely missing; verify** |
+| Wake: macsmc mailbox RECV_ENABLE after the wake (R62L) | rtkit warm restart sets it; macsmc's resume path not checked | unverified |
+| Wake: PCIe re-init before the DART resume (R57AI), SEP power before its DART (R57AJ) | SEP power restored by the wake; PCIe re-init for T6020 not found | PCIe unverified |
+| Refused sleep: coprocessors restartable (new, F series) | SIO not back after a refused sleep (-19, no engine-reset domain found) | **defect** |
+
+Proposed order before the port's first committed sleep: (1) SPMI notify ack (map +0x80, ack before/after NOTIFY_SLEEP), (2) AIC2 restore, (3) a read-only check at the commit of how many macOS-off domains still have actual != 0 (Aura image 102's 0x6014 crumb, from `qs_macos_ps.h`), then the lowering it shows is needed, ANS2/APCIe first, with the PCIe RC teardown before it, (4) AMCC error enables off, (5) the SIO refused-sleep restart. Then one committed sleep in the RAM root with the 60 s WD2 and the keep-alive watchdog.
