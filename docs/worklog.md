@@ -6504,3 +6504,8 @@ C18: every Aura core runs `dcsw_op_all(DCSW_OP_DCCISW)` before its cpu_sleep(tru
 
 ### C18 (2026-11-29 18:30): set/way cleans; WD2 at 60 s, notes end 0xb9
 C19 is diagnostic: t8142_wfi_returned now also runs on T6020. If the boot core's last WFI keeps returning, note 0x6c lands 100 ms in, with +2 = 0x80|ISR A/I/F and +4 = the core's own FIQ sources (01 CNTP/EL2, 02 CNTV/EL2, 04 CNTP_EL02, 08 CNTV_EL02, 10 PMC, 20 IPI, 40 UPMC). If it stays at 0xb9, the boot core sat in its WFI and something else holds the entry.
+
+### C19 (2026-11-29 18:35): no 0x6c; the boot core stayed in its last WFI
+The notes still end at 0xb9 and WD2 resets at 60 s. The boot core's WFI did not keep returning, so the entry is held on the SoC side.
+Aura's first RVBAR wake (R56A, status.md) came once all 110 macOS-off domains really read off (`0x6014 = 00`, key mask `0x601f = 00`).
+C20 records the port's count right before the commit: 0x6022 = count, 0x6023 = key mask (ANE_SYS, ANE_CPU, ISP_SYS, GFX, ATC3_USB, APCIE_GE_SYS, APCIE_ST_SYS, ANS2), 0x6009/0x600a = the first index still on.
