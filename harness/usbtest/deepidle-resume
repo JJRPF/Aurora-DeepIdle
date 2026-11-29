@@ -122,13 +122,25 @@ for p in ps:
         if [ -n "$ipane" ]; then
             r=$($H pane send-text "$ipane" "Boot resume: read $STATE/prompt-claude.txt and follow it." 2>&1)
             case "$r" in *error*) sleep 1; continue ;; esac
-            sleep 1; r=$($H pane send-keys "$ipane" enter 2>&1)
-            case "$r" in *error*) sleep 1; continue ;; esac
-            sent=1; break
+            # the Enter can be lost while Claude Code is still starting (the text then sits in the box):
+            # press it until the pane leaves idle, up to 10 times
+            for _k in $(seq 1 10); do
+                sleep 2; $H pane send-keys "$ipane" enter >/dev/null 2>&1
+                sleep 3
+                st=$($H pane list 2>/dev/null | P="$ipane" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+print(next((p.get("agent_status","") for p in ps if p.get("pane_id")==os.environ["P"]),""))' 2>/dev/null)
+                [ "$st" != idle ] && { sent=1; break; }
+                echo "$(date '+%F %T') resume prompt: pane $ipane still idle after Enter $_k, pressing again" >> "$STATE/resume.log"
+            done
+            [ "$sent" = 1 ] || sent=2
+            break
         fi
         sleep 1
     done
     if [ "$sent" = 1 ]; then echo "$(date '+%F %T') resume prompt sent to $ipane (session ${SID:-any})" >> "$STATE/resume.log"
+    elif [ "$sent" = 2 ]; then echo "$(date '+%F %T') resume prompt typed into $ipane but the pane never left idle (10 Enters)" >> "$STATE/resume.log"
     else echo "$(date '+%F %T') could not deliver the resume prompt (no idle pane for session ${SID:-any} within 120 s)" >> "$STATE/resume.log"; fi
 elif [ "$ok" = 1 ]; then
     echo "$(date '+%F %T') S2R-Claude started in the default herdr session" >> "$STATE/resume.log"
