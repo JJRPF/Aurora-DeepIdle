@@ -57,8 +57,10 @@ for sk in ${SWEEP:-0}; do   # one value per boot: ANS stays dead after a failed 
     dmesg -C
     echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind 2>/dev/null; sleep 3
     pre="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"
+    [ -n "${NVME_OFF:-}" ] && { echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/unbind; sleep 1; log "nvme-apple unbound for the deep level"; }
     echo platform > $PM/pm_test; echo mem > $PM/state; rc=$?
     sleep 4
+    [ -n "${NVME_OFF:-}" ] && { dmesg -C; echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind; sleep 4; }
     post="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"; bad=$(dmesg | grep -c 'ANS did not boot'); ack=$(dmesg | grep -c 'IOP power acknowledgment failed')
     log "SKIP=$sk: after rebind booted/ctrl=$pre; after deep platform level booted/ctrl=$post, did-not-boot=$bad ack-fail=$ack rc=$rc"
 done
