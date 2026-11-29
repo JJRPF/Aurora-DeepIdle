@@ -3,4 +3,4 @@ SKIP=0
 DEADMAN=60
 KEEPALIVE=1
 SWEEP=0
-NVME_OFF=1
+UNBIND="apple-sio apple-dcp apple_aop apple_sep apple-isp apple-spmi apple-mca apple-admac apple_pmp rtkit-helper"
