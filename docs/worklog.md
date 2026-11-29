@@ -6471,3 +6471,7 @@ Proposed order before the port's first committed sleep: (1) SPMI notify ack (map
 - C10 (`20261129-175633`, away 129 s, UKI `d856dff4170d457b`, cores released after the timer): notes end at 0xb9 (the last before the timer, the post-timer notes being gone), reset at WD2's 60 s again: the entry still does not complete.
 - Checked and not the cause: the SMC's deferred notice runs after the peers stop (`apple_smc_sleep_after_peers`: WKTP=2, MBSE=slpa, AP power off), and would panic if it failed.
 - Rather than guess: linux-port, `t6020_compare_macos()` just before the timer counts the PMGR words (374, macOS's at its timer write, indexes 15 up) whose bits 0-7 differ, and leaves the count at 0x600f and the first ten indexes (two bytes each) from 0x6010. C11 armed.
+
+## 2026-11-29 18:30 C11: refused before the commit (reason not captured); job retries; C12
+- C11 (`20261129-180132`, away 93 s): GPU unbound on try 1, then `rc=1` after 12 s with only slpw sent: a refusal before the commit, so no comparison was written (0x600f = 0). The job's grep did not keep the refusal's reason. C2 to C10 got past this point with the same job and image, so it is not every time.
+- The job now logs every `PM:`/refused/failed line of a refused try and tries the sleep up to three times, each with a fresh alarm. C12 armed (same UKI and root as C11).

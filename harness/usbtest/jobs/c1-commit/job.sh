@@ -33,9 +33,15 @@ RTC=/sys/class/rtc/rtc0
 [ -e $RTC/wakealarm ] || { log "no wakealarm on $(cat $RTC/name 2>&1): stopping, nothing would wake the sleep"; push "C1 no wakealarm" "$(dmesg | grep -iE 'rtc|spmi' | tail -5 | cut -c1-120)"; return 0; }
 dmesg -C
 t0=$(date +%s.%N); m0=$(cut -d' ' -f1 /proc/uptime)
-echo 0 > $RTC/wakealarm; echo +${WAKE_S:-30} > $RTC/wakealarm
-push "C1 BEGIN commit" "alarm $(cat $RTC/wakealarm) now $(date +%s); $(tail -1 $LOG)"
-echo mem > $PM/state; rc=$?
+for try in 1 2 3; do   # a sleep refused before the commit (a wakeup event, a device) is tried again, its reason kept
+    echo 0 > $RTC/wakealarm; echo +${WAKE_S:-30} > $RTC/wakealarm
+    push "C1 BEGIN commit (try $try)" "alarm $(cat $RTC/wakealarm) now $(date +%s); $(tail -1 $LOG)"
+    echo mem > $PM/state; rc=$?
+    [ $rc = 0 ] && break
+    log "REFUSED try $try rc=$rc: $(dmesg | grep -E 'PM: |refused|failed|returns -|wakeup|abort|apple-sleep' | grep -v 'calling\|returned 0' | tail -12 | sed -E 's/^\[ *([0-9.]+)\] /\1 /' | cut -c1-150 | tr '\n' '|')"
+    push "C1 refused (try $try)" "$(tail -1 $LOG | cut -c1-1500)"
+    dmesg -C; sleep 5
+done
 t1=$(date +%s.%N); m1=$(cut -d' ' -f1 /proc/uptime)
 log "C1 END rc=$rc wall=$(awk "BEGIN{print $t1 - $t0}") s, monotonic=$(awk "BEGIN{print $m1 - $m0}") s; online $(cat /sys/devices/system/cpu/online)"
 push "C1 END rc=$rc" "$(tail -1 $LOG)"
