@@ -6457,3 +6457,7 @@ Proposed order before the port's first committed sleep: (1) SPMI notify ack (map
 ## 2026-11-29 18:05 C7: still ends at 0x9d, before the replay's own note; C8 places it
 - C7 (`20261129-174143`, away 129 s, GPU unbound on try 1, UKI `8a4e25455d1bd6b7`): notes end at 0x9d again; 0xb8 (start of `t6020_pre_commit`, before the replay) never came, so the replay was not what held the boot core. Between 0x9d and 0xb8: WD2 re-armed, the AIC mask and ack, then the shared commit's HID4 unblock and PoC cleans (driver state, `_text`.._end, the save stash), the mailbox clean, the PAC words and stack clean.
 - linux-port `cf7099e1b80f`: notes 0xbd (before the AIC mask), 0xbe (after it), 0xbf (back from commit_regs), 0xc0 to 0xc4 around the HID4 write and each clean, 0xc5 after the mailbox. C8 armed.
+
+## 2026-11-29 18:10 C8: the stall is the image clean over the freed init section; fixed; C9
+- C8 (`20261129-174624`, away 128 s, UKI `f1000e8656168922`): notes end at **0xc2**: the driver state's PoC clean done, `dcache_clean_poc(_text, _end)` never returned. arm64's `free_initmem()` `vunmap_range(__init_begin, __init_end)`, so the clean reached unmapped addresses and faulted with interrupts off and no console; the boot core stopped there and WD2 reset the SoC 60 s later. Every C4 to C7 reset was this. T6020 is the only profile with `hid4_unblock`, so the path had never run anywhere.
+- linux-port `396e0b767ffd`: the image clean is `_text`..`__init_begin` and `__init_end`..`_end`. C9 armed (same job, image port4).
