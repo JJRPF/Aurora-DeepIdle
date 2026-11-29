@@ -14,6 +14,9 @@ K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
 echo none > $PM/pm_test
+for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
+    d=/sys/bus/platform/drivers/${dev%%/*}; [ -e $d/${dev#*/} ] && echo ${dev#*/} > $d/unbind && log "unbound $dev" || log "unbind $dev: not bound"
+done
 echo 1 > $PM/pm_print_times
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
