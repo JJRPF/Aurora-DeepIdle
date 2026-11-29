@@ -6350,3 +6350,20 @@ Next (N18): log the ANS power-domain state (pmgr pwrstate reg for ANS) and the m
 - Hypothesis (from the code, not observed): with via-firmware set, macsmc sends the SMC `slpw` (.prepare) and `slpa` + the AP idle notice (`apple_smc_sleep_commit`, suspend_noirq) even in a pm_test run; the SoC never sleeps. ANS's cold start stalls exactly before its PMU power-up step (`apcie.c power up done PMU=Ocarina`, NAND 1p0v rail), and macsmc's own comments record ANS depending on the SMC (AP ON / topology). macsmc was never unbound in any run. It fits N10 (s2idle: no notice) and N14 (nvme unbound: still fails).
 - Instrument (linux-port, macsmc): `macsmc.sleep_notices` (default 1; 0 skips slpw/slpa/AP idle on the plain path) and `S2RTEST:` info lines at slpw, slpa + idle answer, AP ON answer. Image unchanged; macsmc.ko rebuilt, port UKI 07c50a3f, root.sfs aa18d641, deeptest.efi ba8daf4d.
 - M series: one trial per boot, `SMC_NOTICES` alternating 1,0,1,0,1,0. Certain only if: the notices are seen going out with =1, and ANS fails 3/3 with =1 and boots 3/3 with =0. Anything else refutes or leaves it open.
+
+## M series result: the SMC sleep notices cause the ANS failure after a refused deep sleep (6/6)
+Same kernel, root image (aa18d641) and UKI (ba8daf4d) in all six runs; one variable, `macsmc.sleep_notices`, alternated per boot.
+
+| run | notices | SMC lines (kernel time) | ANS after the deep platform level |
+|---|---|---|---|
+| M1 | on  | slpw 40.78, slpa + AP idle answered 41.54, AP ON answered 46.69 | IOP ack -62, did not boot |
+| M2 | off | skipped 40.76 | booted 47.13, nvme1 present |
+| M3 | on  | slpw 40.57, slpa 41.34, AP ON 46.50 | IOP ack -62, did not boot |
+| M4 | off | skipped 40.63 | booted 46.95, nvme1 present |
+| M5 | on  | slpw 40.60, slpa 41.37, AP ON 46.50 | IOP ack -62, did not boot |
+| M6 | off | skipped 40.68 | booted 47.02, nvme1 present |
+
+Observed: with the notices sent, the SMC answers both the AP idle and the AP ON notice (0), and ANS's cold start ~0.4 s after AP ON fails 3/3; without them ANS boots 3/3. Every earlier deep-level run (N1-N17) failed the same way; M2/M4/M6 are the first passes on the port kernel.
+Established: the SMC sleep notices macsmc sends during a deep attempt that does not commit (pm_test platform here) are what stops ANS's next cold start.
+Not established: which notice does it (slpw alone, or slpa + AP idle); why AP ON (answered) does not undo it; whether a committed sleep with a real wake has the problem (the old 7.3.0-s2r73 kernel's real S2R brings NVMe back, R62P+); what the SMC state is afterwards (MBSE/WKTP not read yet).
+Next: split slpw from slpa (one more toggle series), read MBSE/WKTP after a failed run, then the fix for the refused-sleep path (send the SMC whatever undoes slpa, or send slpa only at the commit).
