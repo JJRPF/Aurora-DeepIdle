@@ -6334,3 +6334,6 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 ## N14 result (nvme-apple unbound across the deep platform level)
 - With nvme-apple unbound before `echo mem > state` and rebound after: ANS still "IOP power acknowledgment failed: -62", "ANS did not boot". So nvme-apple's own suspend/resume callbacks are not the cause either, and N13 cleared sleep.c's dbg_skip hooks 1-16.
 - What is left: something else in the deep path leaves ANS's power domain / IOP / SART / mailbox unusable (other drivers' via-firmware suspend, pmgr power-domain handling, apple-spmi, pcie-apple). Next: N15 bisect by unbinding groups of platform drivers (UNBIND env: apple-sart, apple-mailbox, apple-pmgr-pwrstate, spmi, pcie-apple) before the deep level, with ANS unbound too.
+
+## N15 (unbind 10 non-ANS drivers before the deep level): job hung
+UNBIND="apple-sio apple-dcp apple_aop apple_sep apple-isp apple-spmi apple-mca apple-admac apple_pmp rtkit-helper": only "P1 setup" reached the log, then a watchdog reset (~136 s away, no END). Unbinding one of these hangs the RAM root. N16 halves the list (A: sio dcp aop sep isp).
