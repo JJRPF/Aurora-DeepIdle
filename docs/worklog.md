@@ -6518,3 +6518,6 @@ C21 (DIAGNOSTIC): the T8142 observer, now on T6020's E core 1 (`OBSERVER_MS=3000
 0x8308 still reads `a5 b9 02 01 00..`, the same bytes as every run since C12. E core 1 never got to sleep_cpu_off, or observer_ms was not set.
 Possible cause: a secondary takes the stop (CPU_START_STOP) and then waits in `wfe` for the release (smp_rvbar_spin_table_hold). If the PMGR powers it down in that WFE, it never runs its deep-WFI setup (t6020_deep_wfi_arm), and none of C17/C18's changes reached the secondaries.
 C22 (DIAGNOSTIC): sleep_cpu_off sets a bit per core (cluster*4+core). The boot core, 20 ms after the release, writes the mask to 0x8308+5/+6 and 0x5a to +7 (observer_ms set).
+
+### C22 (2026-11-29 18:49): mask 0, marker 0x5a: the instrumentation was in the wrong function
+T6020 has cpu_prepare, so its held cores use sleep_cpu_prepared_power_ops, whose cpu_off is sleep_cpu_down_off; sleep_cpu_off never runs there. That explains C21's silent observer too. C23 puts the mask and the observer (E core 1) in sleep_cpu_down_off. The layout is unchanged: 0x8308+5/+6 mask, +7 0x5a; +2/+3/+4 the observer's flags with step 0x6a.
