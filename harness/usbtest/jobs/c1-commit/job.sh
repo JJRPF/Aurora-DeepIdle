@@ -17,7 +17,14 @@ K=/sys/module/apple_wdt/parameters/suspend_keepalive
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
 echo none > $PM/pm_test
 for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
-    d=/sys/bus/platform/drivers/${dev%%/*}; [ -e $d/${dev#*/} ] && echo ${dev#*/} > $d/unbind && log "unbound $dev" || log "unbind $dev: not bound"
+    d=/sys/bus/platform/drivers/${dev%%/*}; dv=/sys/bus/platform/devices/${dev#*/}
+    for i in $(seq 1 30); do   # the driver may still be probing this early in the boot: wait for it, then unbind
+        [ -e $dv/driver ] && echo ${dev#*/} > $d/unbind 2>/dev/null
+        [ -e $dv/driver ] || break
+        sleep 1
+    done
+    if [ -e $dv/driver ]; then log "unbind $dev FAILED after 30 s: stopping"; push "C1 unbind failed" "$dev still bound"; return 0; fi
+    log "unbound $dev (try $i)"
 done
 echo 1 > $PM/pm_print_times
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
