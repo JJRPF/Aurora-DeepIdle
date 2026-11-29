@@ -6481,3 +6481,6 @@ No refusal this time. Notes end at 0xb9 (the last note before the commit) and WD
 The macOS comparison flags GPIO, PMGR_SOC_OCLA, AFNC1_IOA, AFNC1_LW1, ATC0_COMMON, AFNC2_IOA/LS/LW1 as differing from macOS in the low byte. But the count byte reads 2, which doesn't match, and two index slots read 0.
 The old route kept `afr,gpio,sep` on through S2R (`s2r_sleep_keep` in pmgr-pwrstate); the port has no such keep.
 C13 records each differing word's own low byte (index u16 + value, six entries at 0x6010) to show which way they differ.
+
+### C13 (2026-11-29 18:08): refused 3x, the GPU bound after the unbind
+All three tries were refused by `aurora 406400000.gpu: genpd_prepare returns -16`. The unbind loop left as soon as no driver was bound, which happened before the probe had run; the GPU then probed and bound. The job now sets `driver_override` first, so it stays unbound, and logs if it is bound before the sleep. C14 = C13 rerun.

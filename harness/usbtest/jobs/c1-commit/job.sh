@@ -18,7 +18,10 @@ WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 12
 echo none > $PM/pm_test
 for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
     d=/sys/bus/platform/drivers/${dev%%/*}; dv=/sys/bus/platform/devices/${dev#*/}
-    for i in $(seq 1 30); do   # the driver may still be probing this early in the boot: wait for it, then unbind
+    # C13: unbound before its probe had run, it bound later and refused the sleep. An override no driver
+    # matches keeps it unbound whenever the probe comes; then it is unbound if it already was bound.
+    echo usbtest-none > $dv/driver_override 2>/dev/null || log "driver_override of $dev FAILED"
+    for i in $(seq 1 30); do
         [ -e $dv/driver ] && echo ${dev#*/} > $d/unbind 2>/dev/null
         [ -e $dv/driver ] || break
         sleep 1
@@ -31,6 +34,7 @@ nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
 RTC=/sys/class/rtc/rtc0
 [ -e $RTC/wakealarm ] || { log "no wakealarm on $(cat $RTC/name 2>&1): stopping, nothing would wake the sleep"; push "C1 no wakealarm" "$(dmesg | grep -iE 'rtc|spmi' | tail -5 | cut -c1-120)"; return 0; }
+for dev in ${UNBIND_DEVS:-}; do [ -e /sys/bus/platform/devices/${dev#*/}/driver ] && log "$dev bound again before the sleep"; done
 dmesg -C
 t0=$(date +%s.%N); m0=$(cut -d' ' -f1 /proc/uptime)
 for try in 1 2 3; do   # a sleep refused before the commit (a wakeup event, a device) is tried again, its reason kept
