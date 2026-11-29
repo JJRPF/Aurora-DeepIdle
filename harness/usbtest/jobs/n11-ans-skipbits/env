@@ -3,4 +3,4 @@ SKIP=0
 DEADMAN=60
 KEEPALIVE=1
 SWEEP=0
-UNBIND="apple-mca apple-admac apple_pmp rtkit-helper"
+SMC_NOTICES=1

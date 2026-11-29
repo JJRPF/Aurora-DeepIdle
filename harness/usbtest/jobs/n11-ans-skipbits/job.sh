@@ -10,6 +10,9 @@ grep -q deep $PM/mem_sleep || { log "no deep in mem_sleep, stopping"; return 0; 
 w() { echo "$2" > "$1" 2>/dev/null || log "write of $2 to $1 FAILED"; }
 w $PM/mem_sleep deep
 w $P/pmu_notes 0
+SN=/sys/module/macsmc/parameters/sleep_notices
+[ -n "${SMC_NOTICES:-}" ] && w $SN $SMC_NOTICES
+log "macsmc sleep_notices: $(cat $SN 2>&1)"
 [ -n "${SKIP:-}" ] && w $P/dbg_skip $SKIP
 K=/sys/module/apple_wdt/parameters/suspend_keepalive
 if [ -n "${KEEPALIVE:-}" ]; then [ -e $K ] && w $K 1; log "wdt keepalive: $(cat $K 2>&1)"; push "P1 setup" "wdt keepalive: $(cat $K 2>&1); dbg_skip $(cat $P/dbg_skip); $(tail -2 $LOG | tr '
@@ -62,6 +65,7 @@ for sk in ${SWEEP:-0}; do   # one value per boot: ANS stays dead after a failed 
     sleep 4
     [ -n "${NVME_OFF:-}" ] && { dmesg -C; echo 34bcc0000.nvme > /sys/bus/platform/drivers/$DRV/bind; sleep 4; }
     post="$(dmesg | grep -c 'ANS booted successfully')/nvme$(nv)"; bad=$(dmesg | grep -c 'ANS did not boot'); ack=$(dmesg | grep -c 'IOP power acknowledgment failed')
+    log "SMC> $(dmesg | grep -E 'S2RTEST|SMC did not|ANS did not boot|IOP power ack|ANS booted|waiting for IOP' | sed -E 's/^\[ *([0-9.]+)\] [^:]*: /\1 /' | cut -c1-90 | tr '\n' '|')"
     log "SKIP=$sk: after rebind booted/ctrl=$pre; after deep platform level booted/ctrl=$post, did-not-boot=$bad ack-fail=$ack rc=$rc"
 done
 log "RESULT> $(grep -E '^[0-9: -]+ SKIP=' $LOG | sed -E 's/^[0-9: -]+//; s/after rebind booted.ctrl=//; s/after deep platform level booted.ctrl=//' | cut -c1-80 | tr '\n' '|')"
