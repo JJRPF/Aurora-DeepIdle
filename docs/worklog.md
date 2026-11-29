@@ -6340,3 +6340,7 @@ UNBIND="apple-sio apple-dcp apple_aop apple_sep apple-isp apple-spmi apple-mca a
 
 ## N16 result (unbind sio dcp aop sep isp)
 Ran to the end; ANS still fails after the deep platform level (-62 ack). Those five are not the cause. The N15 hang is therefore in the other half (spmi mca admac pmp rtkit-helper). N17: that half without apple-spmi.
+
+## N17 result (unbind apple-mca apple-admac apple_pmp rtkit-helper)
+Ran to the end; ANS still fails (-62 ack, "ANS did not boot"). Across N14-N17 nothing unbound (nvme-apple itself, sio, dcp, aop, sep, isp, mca, admac, pmp, rtkit-helper) changes the outcome. The only driver not yet tried is apple-spmi, whose unbind hangs the RAM root (N15). Remaining suspects: apple-spmi's via-firmware suspend (parks its IRQ), apple-pmgr-pwrstate (ANS power domain), pcie-apple (L1SS #3494), apple-sart/apple-mailbox (cannot be unbound without taking ANS with them), and the deep entry sequence itself (PMU/SMC state set before WFI that persists past the pm_test=platform return).
+Next (N18): log the ANS power-domain state (pmgr pwrstate reg for ANS) and the mailbox/SART state right before and after the deep level, and try rebinding with the ANS pmgr domain forced off/on (genpd) before the nvme bind.
