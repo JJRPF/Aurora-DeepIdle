@@ -6498,3 +6498,6 @@ C16 keeps GPIO on through S2R with `apple,always-on` on ps_gpio (t602x-pmgr.dtsi
 GPIO is 0xff at the commit's start now, but it goes to 0x00 with AFNC1_IOA between 0x93 and 0x96 (ATC/PCIe/AON/PMP). That step is Aura's own, so the drop is probably expected there too.
 Reading psci130.c again: Aura's boot core also takes the ACC deep, DISABLE_WFI_RET WFI (cpu_sleep_counted), so that part is not a difference. What differs: Aura's cpu_sleep_deep_extra disables the EL1 (EL02) timers as well ("a pending timer, even a masked one, aborts the power down"), sets IRQ/FIQ_MODE 2 on the secondaries with 0 on the boot core, and waits 520 us between the AIC mask and the second timer write.
 C17: t6020_deep_wfi_arm does all three (kernel 6fa0302a7ca7, boot-test.bin.port5).
+
+### C17 (2026-11-29 18:26): Aura's last-WFI setup; WD2 at 60 s again, notes end 0xb9
+C18: every Aura core runs `dcsw_op_all(DCSW_OP_DCCISW)` before its cpu_sleep(true) (smp130.c 1369/1513/1536, psci130.c before cpu_sleep_counted). The port never cleaned by set/way. t6020_deep_wfi_arm now clears HID4/EHID4 DISABLE_DC_SW_L2 on each core and cleans and invalidates every level by set/way just before t8103_cpu_off.
