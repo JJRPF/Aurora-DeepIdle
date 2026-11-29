@@ -6337,3 +6337,6 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 
 ## N15 (unbind 10 non-ANS drivers before the deep level): job hung
 UNBIND="apple-sio apple-dcp apple_aop apple_sep apple-isp apple-spmi apple-mca apple-admac apple_pmp rtkit-helper": only "P1 setup" reached the log, then a watchdog reset (~136 s away, no END). Unbinding one of these hangs the RAM root. N16 halves the list (A: sio dcp aop sep isp).
+
+## N16 result (unbind sio dcp aop sep isp)
+Ran to the end; ANS still fails after the deep platform level (-62 ack). Those five are not the cause. The N15 hang is therefore in the other half (spmi mca admac pmp rtkit-helper). N17: that half without apple-spmi.
