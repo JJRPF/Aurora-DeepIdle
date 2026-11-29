@@ -6325,3 +6325,8 @@ Platform level hung again (log ends at BEGIN level=platform). pstore was empty a
 ## 2026-11-29 N11 void (dmesg ring wrapped), N12 reruns it
 - N11's counts were all zero: with pm_print_times and pm_debug_messages on, the suspend's own prints wrap the dmesg ring and erase the ANS lines (same reason the boot-time lines were missing in N8). One write error `No such device` when rebinding after a failed ANS. Not evidence either way.
 - N12 (same job): print times and debug messages off for the sweep, the controller's presence in /sys/class/nvme read as well, bind only when unbound.
+
+## N12/N13 result (dbg_skip vs ANS bring-up after the deep platform level)
+- N12 (sweep 0,1,2,4,8,16,31 in one boot) void: after SKIP=0 breaks ANS ("IOP power acknowledgment failed -62", "ANS did not boot"), unbind/rebind does not revive it, so every later value failed at rebind already. Job now takes one value per boot (`SWEEP` in env).
+- N13 SWEEP=31 (skip ans close, wd re-arm, gate prepare, late scope, prepare entirely): ANS still fails after the deep platform level, same -62 ACK failure. So none of sleep.c's dbg_skip hooks (1-16) causes it; the cause is in the generic deep path itself: nvme-apple's own suspend/resume under pm_suspend_via_firmware, or another driver's via-firmware suspend (SART, rtkit-helper, spmi, pcie-apple L1SS #3494).
+- Next: N14 UNBIND other candidate drivers before the deep level (apple-spmi/pcie) and try nvme-apple unbound before suspend, rebind after, to see if ANS survives without its own PM callbacks.
