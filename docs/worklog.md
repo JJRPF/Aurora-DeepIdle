@@ -6501,3 +6501,6 @@ C17: t6020_deep_wfi_arm does all three (kernel 6fa0302a7ca7, boot-test.bin.port5
 
 ### C17 (2026-11-29 18:26): Aura's last-WFI setup; WD2 at 60 s again, notes end 0xb9
 C18: every Aura core runs `dcsw_op_all(DCSW_OP_DCCISW)` before its cpu_sleep(true) (smp130.c 1369/1513/1536, psci130.c before cpu_sleep_counted). The port never cleaned by set/way. t6020_deep_wfi_arm now clears HID4/EHID4 DISABLE_DC_SW_L2 on each core and cleans and invalidates every level by set/way just before t8103_cpu_off.
+
+### C18 (2026-11-29 18:30): set/way cleans; WD2 at 60 s, notes end 0xb9
+C19 is diagnostic: t8142_wfi_returned now also runs on T6020. If the boot core's last WFI keeps returning, note 0x6c lands 100 ms in, with +2 = 0x80|ISR A/I/F and +4 = the core's own FIQ sources (01 CNTP/EL2, 02 CNTV/EL2, 04 CNTP_EL02, 08 CNTV_EL02, 10 PMC, 20 IPI, 40 UPMC). If it stays at 0xb9, the boot core sat in its WFI and something else holds the entry.
