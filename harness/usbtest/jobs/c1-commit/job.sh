@@ -7,7 +7,9 @@ J=/run/usbtest/job; P=/sys/module/apple_sleep/parameters; PM=/sys/power
 w() { echo "$2" > "$1" 2>/dev/null || log "write of $2 to $1 FAILED"; }
 grep -q deep $PM/mem_sleep || { log "no deep in mem_sleep, stopping"; return 0; }
 w $PM/mem_sleep deep
-w $P/pmu_notes 0
+w $P/pmu_notes 1
+# the scratch the notes and crumbs use, cleared so a later dump shows this run only
+python3 -c 'import glob;n=sorted(glob.glob("/sys/bus/nvmem/devices/spmi_nvmem*"))[0]+"/nvmem";f=open(n,"r+b",buffering=0);f.seek(0x6004);f.write(bytes(36));f.seek(0x8308);f.write(bytes(8))' 2>&1 | head -2
 w $P/untested_commit 1
 K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -n "${KEEPALIVE:-}" ] && [ -e $K ] && w $K 1
@@ -21,6 +23,7 @@ echo 1 > $PM/pm_print_times
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
 RTC=/sys/class/rtc/rtc0
+[ -e $RTC/wakealarm ] || { log "no wakealarm on $(cat $RTC/name 2>&1): stopping, nothing would wake the sleep"; push "C1 no wakealarm" "$(dmesg | grep -iE 'rtc|spmi' | tail -5 | cut -c1-120)"; return 0; }
 dmesg -C
 t0=$(date +%s.%N); m0=$(cut -d' ' -f1 /proc/uptime)
 echo 0 > $RTC/wakealarm; echo +${WAKE_S:-30} > $RTC/wakealarm
