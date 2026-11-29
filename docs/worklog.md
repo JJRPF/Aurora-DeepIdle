@@ -6373,3 +6373,16 @@ Next: split slpw from slpa (one more toggle series), read MBSE/WKTP after a fail
 - Gemini's changes, now done (linux-port commit below): (1) no slpw/slpa split; (2) T6020 joins the existing deferred SMC notice (`smc_gen1_keys`: `apple_sleep_smc_defer_notice()` true, so macsmc's suspend_noirq does not send slpa, and the commit sends WKTP=2, slpa and AP idle through the saved lane after the peers stop; the T6020 SMC is `apple,t8103-smc` compatible, so macsmc already uses that transport); (3) the T6020 entry wrote DVFS APSC_DIS to all three clusters after gating P0/P1, which R20b showed hangs: now only on clusters whose PS actual state is on, restored only where written; (5) `sleep_deadman_start()` used smp_processor_id() preemptible (the BUG line at .begin in every M log): get_cpu()/put_cpu(). Item (4), the R56A-R56C audit of sleep-t6020.h, is read-only and comes next.
 - Builds: port UKI f0d5299b, root.sfs 734f51b5, deeptest.efi d8835417.
 - F series: 3 boots, macsmc.sleep_notices=1 (default), same job. Controls are M1/M3/M5 (same settings, without the fix: ANS failed 3/3). Pass = slpw only, no slpa, ANS boots, the sleep not refused, no BUG line.
+
+## F series result: with slpa deferred to the commit, ANS survives the refused deep sleep (3/3)
+Kernel linux-port 76a2496aa792 (T6020 `smc_gen1_keys`, APSC on powered clusters only, deadman CPU held), root 734f51b5, deeptest.efi d8835417, `macsmc.sleep_notices=1` (the default) in all three.
+
+| run | SMC lines | level | ANS after the deep platform level | other |
+|---|---|---|---|---|
+| F1 20261129-162505 | slpw 42.52 only | rc=0 | booted 48.88, nvme1 | SIO not back (-19) |
+| F2 20261129-162815 | slpw 40.66 only | rc=0 | booted 47.03, nvme1 | SIO idled 41.35, not back (-19) |
+| F3 20261129-163046 | slpw 40.74 only | rc=0 | booted 47.09, nvme1 | SIO idled 41.41, not back (-19) |
+
+- Observed: no slpa and no AP idle notice in a pm_test run (they are now sent only from the commit), the sleep is not refused, ANS cold-starts 3/3 (controls M1/M3/M5, same settings without the change: 3/3 failed), and the `smp_processor_id()` BUG line at .begin is gone (0 kernel errors in all three).
+- Not tested: the commit path itself (WKTP, slpa and AP idle through the saved lane after the peers stop, the APSC change). That needs the first committed sleep on the port.
+- New defect, separate from ANS: after a refused deep sleep `apple-sio` logs "sleep refused: firmware not back after a reset (-19), stopped until a real sleep". SIO is idled in its suspend_late (`0x20 -> 0x201`) whenever the commit would stop coprocessors, and on a refusal `apple_sleep_engine_reset()` returns -ENODEV, i.e. it finds no SIO power domain it knows. SIO (audio/SPI DMA) then stays down until the next real sleep. Not caused by the SMC change (that path does not use it); whether it was in the M/N runs is not shown (their logs kept only err-level lines and ANS/SMC lines). The PMP line "sleep refused before the commit: firmware never stopped" is informational.
