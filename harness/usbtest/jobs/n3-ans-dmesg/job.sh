@@ -40,7 +40,8 @@ for m in apple_sart nvme_apple apple_rtkit; do echo "module $m +p" > $D 2>/dev/n
 log "dyndbg: $(grep -cE 'sart|nvme_apple|rtkit' $D 2>&1) sites"
 run_levels
 sleep 6
-dmesg | grep -E 'nvme-apple|apple-sart|RTKit|ANS|apple_sart|ps_ans|suspend entry|suspend exit' | tail -90 | cut -c1-220 | while IFS= read -r l; do log "ANS> $l"; done
+dmesg | sed -n '/PM: suspend entry/,$p' | grep -E 'nvme-apple 34bcc|apple-sart 34bc' | sed -E 's/nvme-apple 34bcc0000.nvme: /N /; s/apple-sart 34bc50000.sart: /S /; s/^\[ *([0-9.]+)\]/\1/' | grep -vE 'cleared entry|will remove' | head -26 | cut -c1-120 | while IFS= read -r l; do log "ANS> $l"; done
+dmesg | grep -cE 'apple-sart 34bc.*(will remove|cleared)' | while read n; do log "ANS> sart remove/clear lines: $n"; done
 for m in ${MODULES:-}; do
     had=no; grep -q "^${m//-/_} " /proc/modules && had=yes
     modprobe $m && log "loaded $m (was already loaded: $had; $(lsmod | wc -l) modules; $(awk '{print $1}' /proc/modules | sort | comm -13 <(echo $MODS_BEFORE | tr ' ' '\n' | sort) - | tr '\n' ' '))" || { log "modprobe $m failed"; continue; }
