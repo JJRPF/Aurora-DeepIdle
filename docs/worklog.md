@@ -6484,3 +6484,7 @@ C13 records each differing word's own low byte (index u16 + value, six entries a
 
 ### C13 (2026-11-29 18:08): refused 3x, the GPU bound after the unbind
 All three tries were refused by `aurora 406400000.gpu: genpd_prepare returns -16`. The unbind loop left as soon as no driver was bound, which happened before the probe had run; the GPU then probed and bound. The job now sets `driver_override` first, so it stays unbound, and logs if it is bound before the sleep. C14 = C13 rerun.
+
+### C14 (2026-11-29 18:11): not refused (driver_override fix works); WD2 at 60 s, notes end 0xb9
+The macOS comparison with values: GPIO 0x00, PMGR_SOC_OCLA 0x00, AFNC1_IOA 0x00 (always-on in the DT!), AFNC1_LS 0x0f, AFNC1_LW1 0x0f; macOS has all of them at 0xff. The ATC0_COMMON entry is our own lowering (Aura's ATC step). The count byte is still unreliable (it reads 2), and the first slot's index reads 0.
+C15 samples GPIO's and AFNC1_IOA's low bytes at the commit's start, after AFR/SIO (0x93) and after AON/PMP (0x96), at 0x6009..0x600e.
