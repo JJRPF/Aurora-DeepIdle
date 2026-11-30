@@ -59,13 +59,45 @@ static int psd_n;
 
 /* B25: more than PMGR: mailbox A2I/I2A control, each ASC's CPU_CONTROL (mailbox - 0x8000 + 0x44), DART words. */
 #define MSD_MAX 2048
-static struct { const char *name; void __iomem *reg; u32 pre, core; } *msd;
+static struct { const char *name; void __iomem *reg, *ps; u32 pre, core; } *msd;
 static int msd_n;
+
+/* The PS register of @np's first power domain (NULL: none, read always), as psd_map() finds it. */
+static void __iomem *msd_ps(struct device_node *np)
+{
+	struct device_node *pd = of_parse_phandle(np, "power-domains", 0), *pp;
+	struct resource r, pr;
+	void __iomem *ps = NULL;
+	u32 off;
+
+	if (!pd)
+		return NULL;
+	if (!of_address_to_resource(pd, 0, &r)) {
+		ps = ioremap_np(r.start, 4);
+	} else {
+		pp = of_get_parent(pd);
+		if (pp && !of_address_to_resource(pp, 0, &pr) &&
+		    !of_property_read_u32_index(pd, "reg", 0, &off))
+			ps = ioremap_np(pr.start + off, 4);
+		of_node_put(pp);
+	}
+	of_node_put(pd);
+	return ps ?: ERR_PTR(-ENODEV);
+}
+
+/* Reading a block whose domain is off is an SError: only when its PS reads fully on. */
+static u32 msd_read(int i)
+{
+	if (msd[i].ps && (IS_ERR(msd[i].ps) || ((readl(msd[i].ps) >> 4) & 0xf) != 0xf))
+		return 0xdeadd00d;
+	return readl(msd[i].reg);
+}
 
 static void msd_add(const char *what, struct device_node *np, phys_addr_t pa)
 {
 	if (msd_n >= MSD_MAX)
 		return;
+	msd[msd_n].ps = msd_ps(np);
 	msd[msd_n].reg = ioremap_np(pa, 4);
 	if (!msd[msd_n].reg)
 		return;
@@ -149,7 +181,7 @@ void ps_dump_pre(void)
 	for (i = 0; i < psd_n; i++)
 		psd[i].pre = readl(psd[i].reg);
 	for (i = 0; i < msd_n; i++)
-		msd[i].pre = readl(msd[i].reg);
+		msd[i].pre = msd_read(i);
 }
 
 void ps_dump_plat(void)
@@ -181,7 +213,7 @@ void ps_dump_core(void)
 	for (i = 0; i < psd_n; i++)
 		psd[i].core = readl(psd[i].reg);
 	for (i = 0; i < msd_n; i++)
-		msd[i].core = readl(msd[i].reg);
+		msd[i].core = msd_read(i);
 }
 
 void ps_dump_print(void)
