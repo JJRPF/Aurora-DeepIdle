@@ -17,7 +17,7 @@ static bool ps_dump;
 core_param(ps_dump, ps_dump, bool, 0644);
 
 #define PSD_MAX 512
-static struct { const char *name; void __iomem *reg; u32 pre, core; } *psd;
+static struct { const char *name; void __iomem *reg; u32 pre, plat, core; } *psd;
 static int psd_n;
 
 static void psd_map(void)
@@ -65,6 +65,16 @@ void ps_dump_pre(void)
 		psd[i].pre = readl(psd[i].reg);
 }
 
+void ps_dump_plat(void)
+{
+	int i;
+
+	if (!ps_dump)
+		return;
+	for (i = 0; i < psd_n; i++)
+		psd[i].plat = readl(psd[i].reg);
+}
+
 void ps_dump_core(void)
 {
 	int i;
@@ -81,7 +91,7 @@ void ps_dump_print(void)
 
 	if (!ps_dump)
 		return;
-	pr_info("PSD n=%d (name pre core)\n", psd_n);
+	pr_info("PSD n=%d (name pre plat core)\n", psd_n);
 	for (i = 0; i < psd_n; i++)
-		pr_info("PSD %s %08x %08x\n", psd[i].name, psd[i].pre, psd[i].core);
+		pr_info("PSD %s %08x %08x %08x\n", psd[i].name, psd[i].pre, psd[i].plat, psd[i].core);
 }

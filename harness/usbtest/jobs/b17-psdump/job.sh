@@ -99,8 +99,8 @@ RTC=/sys/class/rtc/rtc0
 [ -e $RTC/wakealarm ] || { log "no wakealarm on $(cat $RTC/name 2>&1): stopping, nothing would wake the sleep"; push "B17 no wakealarm" "$(dmesg | grep -iE 'rtc|spmi' | tail -5 | cut -c1-120)"; return 0; }
 for dev in ${UNBIND_DEVS:-}; do [ -e /sys/bus/platform/devices/${dev#*/}/driver ] && log "$dev bound again before the sleep"; done
 dmesg -C
-echo core > $PM/pm_test
-push "B17 BEGIN pm_test=core" "$(uname -r) ps_dump=$(cat /sys/module/kernel/parameters/ps_dump 2>&1)"
+echo ${PMTEST:-platform} > $PM/pm_test
+push "B17 BEGIN pm_test=${PMTEST:-platform}" "$(uname -r) ps_dump=$(cat /sys/module/kernel/parameters/ps_dump 2>&1)"
 echo mem > $PM/state; rc=$?
 echo none > $PM/pm_test
 log "B17 END rc=$rc; PSD lines $(dmesg | grep -c ' PSD ')"
