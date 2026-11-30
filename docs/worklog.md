@@ -6626,3 +6626,4 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 
 ### C34 rerun (2026-11-30): same kernel, UKI with `apple_sleep.deep=1`
 - `gh5/port-step2` `771e9a87cf07` rebuilt; root `17a69836`, UKI `df6cd405dc099e71` (cmdline `apple_sleep.deep=1 pm_crumb=1 no_console_suspend`), `boot-test.bin.port5` (`03369fb152261a05`), job `jobs/c1-commit` (env unchanged). The port UKI on the ESP (`00d22698`) is rebuilt from the same tree, replacing the bisect kernel there. Resume hook back to Claude (`agy-session` -> `.off`).
+- Result (`20261130-074454`, away 160 s): the engine's WD2 again. Committed clean (0x600b..e = `00 7c 00 00`); the last note is 0xb8, the last one the commit now writes (the 0xb9 note went with the post-replay SPMI writes). AGY's parity changes (no AIC mask/ack before the commit, the compare before the replay, boot core IRQ/FIQ_MODE 0, PMP SRAM backup) change nothing.
