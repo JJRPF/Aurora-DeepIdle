@@ -6723,3 +6723,4 @@ Everything else (180 domains) matches. **The port keeps the display coprocessors
 - B21 (`20261130-172543`): **the old kernel woke on boot-test.bin.130b8** (END rc=0; PMU 0x6004 = 0x50 wake record). The image and DT are ruled out for good: the difference is the port kernel.
 - The old run's dmesg (saved to /boot/deeptest/postwake/20261130-222448-b17-7.3.0-s2r73+) had wrapped. Its noirq tail: mailboxes, two DARTs, gpio pinctrl, macsmc noirq (39 ms: its SMC sleep notices), spmi, pmgr-misc, nco, then CPUs off.
 - B22: the full suspend callback sequence of both kernels (log_buf_len=8M; the job pushes the `PM: calling` lines as "B17 PMSEQ"). B22a port (bisect-psci 32eeaf8c7c88, pm_test=core, UKI seq-port), B22b old (real sleep, seq-old). Diff which callbacks run and in what order.
+- B22a (`20261130-173059`, port, pm_test=core): 1772 callback lines, saved as ~/Work/audit-t6020/b17/seq-port.txt. B22b (old kernel, real sleep) armed.
