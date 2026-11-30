@@ -76,6 +76,20 @@ if [ -n "${USB_NOWAKE:-}" ]; then
         done
     done
 fi
+# Bisect by driver: every device bound to each driver in UNBIND_DRV, in that order (users before providers)
+if [ -n "${UNBIND_DRV:-}" ]; then
+    UL=
+    for drv in $UNBIND_DRV; do
+        dd=/sys/bus/platform/drivers/$drv; [ -d $dd ] || { UL="$UL $drv:none"; continue; }
+        for dv in $dd/*.*; do
+            [ -e "$dv" ] || continue
+            n=$(basename $dv); echo usbtest-none > /sys/bus/platform/devices/$n/driver_override 2>/dev/null
+            timeout 20 sh -c "echo $n > $dd/unbind" 2>/dev/null; UL="$UL $drv/$n:$([ -e /sys/bus/platform/devices/$n/driver ] && echo STILL || echo off)"
+        done
+    done
+    log "DRV> unbound:$UL"
+    push "unbind" "$(tail -1 $LOG | cut -c1-1500)"
+fi
 echo 1 > $PM/pm_print_times
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
