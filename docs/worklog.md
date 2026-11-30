@@ -6535,3 +6535,8 @@ The port set ACC deep on every core and kept IRQ/FIQ_MODE 0 on the boot core. C2
 
 ### C25 (2026-11-29 19:04): edge-hold WFI, no change: E still BUSY (flags 0x98)
 C26 (DIAGNOSTIC): the observer's +2 now holds which power words still read actual on at +3 s (bits 0-3 ECPU0_0-3, 4 ECPM, 5 PCPM0, 6 PCPM1; PCPM1 is the observer's own). +3 holds E's cluster word low byte, and +4 the flags at +3 s.
+
+### C26 (2026-11-29 19:08): at +3 s every E core, the ECPM and PCPM0 read off
+0x8308 = `a5 6a 40 50 98 ..`. Only PCPM1 is on, and it is the observer's own. E's cluster word is 0x50 (target 0, bit 4 set). So the cores and complexes go down; what holds the entry is on the SoC side.
+Rereading R55B/R56A (2026-11-18): each working old-route run first loaded apple_sep, waited for the SEP's idle word and slept it ("sep asleep", 0x6011 = 50). In this RAM root nothing loads apple-sep: its DT node is enabled by the module itself, so nothing triggers an autoload. The port's commit-time SEP stop (pm_shim, apple_sleep_enclave) therefore never registered, and t6020's SEP step was skipped in every C run.
+C27: the job loads apple-sep, waits for the bind and 30 s, and logs and pushes "C1 SEP". The observer is off (OBSERVER_MS empty) so the entry can complete. The kernel and root are unchanged since C26.

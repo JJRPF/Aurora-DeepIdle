@@ -16,6 +16,16 @@ K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
 echo none > $PM/pm_test
+# C27: the enclave. Nothing loads apple-sep in this root (its node is enabled by the module), so the port's
+# commit-time SEP stop (pm_shim) never registered and the SEP stayed up through every commit. The old route's
+# working runs bound it and waited for its idle word (0x1000030f) first.
+if [ -n "${SEP:-}" ]; then
+    [ -d /sys/module/apple_sep ] || modprobe apple-sep 2>&1 | tail -1 | while read l; do log "modprobe apple-sep: $l"; done
+    SB=; for i in $(seq 1 30); do SB=$(ls -d /sys/bus/platform/drivers/apple_sep/*.sep 2>/dev/null | head -1); [ -n "$SB" ] && break; sleep 1; done
+    sleep ${SEP_SETTLE:-30}
+    log "SEP> module=$([ -d /sys/module/apple_sep ] && echo y || echo n) bound=${SB:-none}; $(dmesg | grep -iE 'apple_sep|sep:|enclave' | tail -4 | cut -c1-140 | tr '\n' '|')"
+    push "C1 SEP" "$(tail -1 $LOG | cut -c1-900)"
+fi
 [ -n "${OBSERVER_MS:-}" ] && w $P/observer_ms $OBSERVER_MS
 for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
     d=/sys/bus/platform/drivers/${dev%%/*}; dv=/sys/bus/platform/devices/${dev#*/}
