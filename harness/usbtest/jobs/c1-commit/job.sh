@@ -61,6 +61,21 @@ for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unboun
     if [ -e $dv/driver ]; then log "unbind $dev FAILED after 30 s: stopping"; push "C1 unbind failed" "$dev still bound"; return 0; fi
     log "unbound $dev (try $i)"
 done
+# The old route's working jobs (R61R..R62X): PCIe endpoint drivers unbound (the wake rescans them) and the
+# USB-C controllers' wakeup off, so genpd powers them down
+if [ -n "${PCI_UNBIND:-}" ]; then
+    for b in 0000:01:00.0 0000:01:00.1 0000:02:00.0; do
+        [ -e /sys/bus/pci/devices/$b/driver ] && echo $b > /sys/bus/pci/devices/$b/driver/unbind 2>/dev/null
+    done
+    log "PCI> unbound: $(for b in 0000:01:00.0 0000:01:00.1 0000:02:00.0; do [ -e /sys/bus/pci/devices/$b ] && printf '%s=%s ' $b $([ -e /sys/bus/pci/devices/$b/driver ] && echo bound || echo free); done)"
+fi
+if [ -n "${USB_NOWAKE:-}" ]; then
+    for dev in 702280000.usb b02280000.usb f02280000.usb; do
+        for f in /sys/bus/platform/devices/$dev/power/wakeup /sys/bus/platform/devices/$dev/xhci-hcd.*/power/wakeup; do
+            [ -e "$f" ] && echo disabled > "$f"
+        done
+    done
+fi
 echo 1 > $PM/pm_print_times
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
 log "C1 kernel $(uname -r); untested_commit=$(cat $P/untested_commit) deadman=$(cat $P/deadman_s 2>&1) keepalive=$(cat $K 2>&1); nvme=$(nv); online $(cat /sys/devices/system/cpu/online)"
