@@ -6611,3 +6611,8 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 ### B6 (2026-11-29 22:15): `bisect-psci` `ebfb2dd90e4e` (SEP outbox left on after SLEEP, as R62J)
 - Root `69279c2f1f1deb88`, UKI `441dabeef0e8a246`, `boot-test.bin.130b1`, job `jobs/b1-psci`.
 - Fixes B5's `arm64_serror_panic` (`0x6004=0x51`) by keeping the SEP outbox enabled after its SLEEP for Aura (old route R62J). Arming and rebooting now.
+- Result (`20261129-221731`, away 140 s, UKI `441dabeef0e8a246`, `bisect-psci` `ebfb2dd90e4e`): reached `B1 BEGIN commit (try 1)` at `22:16:23`, then hit the same `arm64_serror_panic` (`ESR=0xbc000000`, `0x6004=0x51`, 8 frames `emergency_restart+0x34` ← `vpanic+0x294` ← `...` ← `arm64_serror_panic+0x6c` ← `...` ← `el1h_64_error+0x6c`); `0x8308` was all zeros. (Note: `ebfb2dd90e4e`'s `sleep-t6020.h` P-cluster core count change does not match J414s's 3+3 P-clusters `0x10100..2` / `0x10200..2`, not exercised by `b1-psci`.)
+
+### B7 (2026-11-29 22:26): `bisect-psci` `77397bc22011` (SError PC/LR/CPU crumb to `0x8308`)
+- UKI `4299d51d36522138`, `boot-test.bin.130b1`, job `jobs/b1-psci`, cmdline `+pm_crumb=1`.
+- Records `arm64_serror_panic` `regs->pc`, `regs->regs[30]`, CPU, and `0x5e` into PMU scratch `0x8308` before `nmi_panic()`. Arming and rebooting now.
