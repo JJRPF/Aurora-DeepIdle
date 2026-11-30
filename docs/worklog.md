@@ -6566,3 +6566,9 @@ WD2 at 60 s, notes at 0xb9. 0x600e = 0: no armed wake source was latched at the 
 
 ### C31: the old route's Linux-side state, part 1: SIO axi2af tunables and the SEP settle
 The job applies the 22 axi2af tunables (from R56A's job, with its mmio-read/mmio-write) and waits 30 s for the SEP before the sleep (SEP=1). Kernel, root and boot.bin unchanged since C30; the wake mask is still left alone.
+
+### C31 (2026-11-29 19:33): axi2af + SEP settle: no change
+The SEP gated (0x600c = 0x7c). WD2 at 60 s, notes at 0xb9.
+
+### Step 4 prep: R62X ported to the port's asahi driver
+Old-route commit 3492c1bb1298 (G14S/legacy `Gpu::sleep_prepare`: RTKit idle; `sleep_complete`: warm restart, start_cpu, boot, kick) cherry-picked onto linux-port with the conflicts resolved. The g14_v27_2 backend and the dry-run fallback are kept. It builds. Once it is tested, UNBIND_DEVS can go from the job: a refused sleep then tests the GPU's own idle path, which needs only the dry level, no commit.
