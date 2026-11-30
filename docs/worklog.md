@@ -6532,3 +6532,6 @@ T6020 has cpu_prepare, so its held cores use sleep_cpu_prepared_power_ops, whose
 Flags 0x98 at every sample. The boot core reached its WFI. P is busy only because the observer runs on P1. The E complex has target off but stays BUSY, so the observer was not what held it.
 Aura 130's edge hold (smp130.c; ctl5 bit 6 is on in 241): only the last core of each cluster runs cpu_sleep(true), with the ACC deep bits after a 3 ms wait for the others; the others run cpu_sleep_no_acc. The boot core is E's last core and sleeps through cpu_sleep(true), so it has IRQ/FIQ_MODE 2 (status.md's R56A note says the same).
 The port set ACC deep on every core and kept IRQ/FIQ_MODE 0 on the boot core. C25: t6020_deep_wfi_arm sets ACC deep only on the boot core and on core 2 of each P cluster (after 3 ms), and IRQ/FIQ_MODE 2 on every core. The observer stays on P1 core 0; it sleeps after 3 s, so the entry can still complete.
+
+### C25 (2026-11-29 19:04): edge-hold WFI, no change: E still BUSY (flags 0x98)
+C26 (DIAGNOSTIC): the observer's +2 now holds which power words still read actual on at +3 s (bits 0-3 ECPU0_0-3, 4 ECPM, 5 PCPM0, 6 PCPM1; PCPM1 is the observer's own). +3 holds E's cluster word low byte, and +4 the flags at +3 s.
