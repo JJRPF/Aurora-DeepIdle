@@ -6,4 +6,4 @@ SEP_SETTLE=60
 AXI2AF=1
 PCI_UNBIND=
 USB_NOWAKE=1
-UNBIND_DRV="iio_aop_als iio_aop_las snd_soc_apple_aop apple_aop apple-isp avd dcp-dp-audio apple-dcp dockchannel-hid dockchannel thunderbolt-apple-acio dwc3-apple apple-mca apple-sio apple-admac nvme-apple apple-sart aurora apple-spi i2c-apple apple-pwm"
+UNBIND_DRV=
