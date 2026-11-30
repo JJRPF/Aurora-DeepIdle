@@ -6576,3 +6576,11 @@ Old-route commit 3492c1bb1298 (G14S/legacy `Gpu::sleep_prepare`: RTKit idle; `sl
 ### D2 (2026-11-29 19:40): the GPU's R62X path on a dry level
 The legacy GPU idled ("s2r: GPU firmware idled for sleep"), but the dry level's wake failed ("wake failed: ETIME", RTKit IOP power ack -62). The old route only ever proved the real-S2R warm restart. The port now skips the legacy idle on a dry run, as it did before (e3aa4679c56e).
 C32 = C31 with the GPU bound (UNBIND_DEVS empty): a real commit idles it the R62X way.
+
+### C32 (2026-11-29 19:47): GPU bound and idled at the real commit: no change
+Away 164 s, notes at 0xb9, counters 0x600b..e = `00 7c 00 00` (clean, SEP gated). The GPU is ruled out: bound or unbound, the engine's WD2 fires 60 s after the commit.
+
+### B1: bisect, the port's Linux state with Aura 130's entry
+The port's entry code now matches Aura's in every way compared so far, so the next step splits the two halves. linux-port branch `bisect-psci` (not for the PR) is the port plus the old route's EFI PSCI conduit (99d1a3990f4e, e274ba89f174, b804f900ccf9, 4306a5563017, 549b5dc1b387 and the `t6020-j414s-psci` DT, d1d3176225b4). Booted on boot-test.bin.130 with that DT swapped in: there is no sleep node, so apple-sleep stays unbound and psci's SYSTEM_SUSPEND is the suspend op, served by Aura. Job `jobs/b1-psci` (C1 without the apple_sleep parameters; SEP settle, axi2af, keepalive, RTC alarm 30 s).
+- If it wakes, the port's entry code is at fault, and the next step bisects it against psci130.c.
+- If WD2 fires 60 s after the sleep, the Linux state is at fault: what the old route's drivers did that the port's do not, e.g. `s2r_sleep_keep`, the SEP's sep_pm_ops.
