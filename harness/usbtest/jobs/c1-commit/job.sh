@@ -26,6 +26,7 @@ if [ -n "${SEP:-}" ]; then
     log "SEP> module=$([ -d /sys/module/apple_sep ] && echo y || echo n) bound=${SB:-none}; $(dmesg | grep -iE 'apple_sep|sep:|enclave' | tail -4 | cut -c1-140 | tr '\n' '|')"
     push "C1 SEP" "$(tail -1 $LOG | cut -c1-900)"
 fi
+[ -n "${WAKE_MASK:-}" ] && w $P/t6020_wake_mask $WAKE_MASK
 [ -n "${OBSERVER_MS:-}" ] && w $P/observer_ms $OBSERVER_MS
 for dev in ${UNBIND_DEVS:-}; do   # "aurora/406400000.gpu": driver/device unbound before the sleep (C2: the G14X GPU refuses a real sleep)
     d=/sys/bus/platform/drivers/${dev%%/*}; dv=/sys/bus/platform/devices/${dev#*/}

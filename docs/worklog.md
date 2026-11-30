@@ -6549,3 +6549,8 @@ C28 (DIAGNOSTIC): pre_commit writes the commit's counters: 0x600b poll timeouts;
 0x600b..e = `00 7c 00 00`: no poll timeouts; the SEP gated, with the enclave stop registered; AFR lowered; the PCIe RC torn down; the SIO and PMP coprocessors halted (GFX unbound, ANS already down); 0 macOS-off words on; 0 lowered, because genpd had them all off already. WD2 at 60 s, notes at 0xb9.
 Found while reading: T6020 has `.wdt_wd1`, so apple_sleep_set_wd2() arms **WD1** (60 s) at the commit's start. The reset 60 s after the commit may be our own WD1 rather than the engine's WD2. If it is ours, the engine never loaded WD2, which would mean the timer write never started the engine at all.
 C29: T6020_WDT_COMMIT_SECS 90 with the same job (C28 was away 147 s). Away ~177 s means our WD1 fired; ~147 s means the engine's WD2.
+
+### C29 (2026-11-29 19:23): the reset is the engine's WD2
+Our WD1 was at 90 s, and away was still 146 s (C28: 147). So the reset 60 s after the commit is the WD2 the engine loads: the engine starts, then never completes the entry.
+Comparing Aura's quiet path (psci130.c 1960-2030) with the port's commit: Aura never writes the wake mask or clears the latched wake status; it keeps iBoot's mask.
+C30: new parameter `apple_sleep.t6020_wake_mask` (job env WAKE_MASK=0) leaves both alone. 0x600e now counts armed wake sources already latched at the commit. The SEP wait is off again (SEP= empty).
