@@ -6588,3 +6588,8 @@ The port's entry code now matches Aura's in every way compared so far, so the ne
 ### B1 (2026-11-29 20:06): refused 3x by the SEP: its DART has no sleep list
 `apple_sep: sleep refused: its DART could not be saved (EOPNOTSUPP)`. With no sleep commit, the port's SEP saves its DART at device suspend, and pm_shim refuses a DART with no `apple,sleep-restore` list. T6020's DT has none; only T6041 and T8140 have one. (On the first try's abort, the legacy GPU's wake from idle failed with ETIME, as in D2.) For a PR this is a gap only on a firmware-suspend path, which T6020 does not take.
 B2: bisect-psci f06c50d8ae7b lets pm_shim sleep the SEP with an unlisted DART unsaved (warning only). It is a module, so only the root changes (204b808a). Otherwise as B1.
+
+### B2 (2026-11-29 20:10): hung in the SEP DART's noirq suspend, before Aura
+Away 159 s, no END. pm_crumb left 0x6004 = 0xd2 (a noirq suspend callback begun, not done) on `394ac00` = sep_dart. Under a firmware suspend, the DART's noirq callback force-suspends it, reading its registers after the SEP has slept. The sleep never reached the PSCI call, so B2 says nothing about the entry. Aura's own markers (0x6011, 0x6023) stayed 0.
+Two notes: pm_crumb (0x6004 = 0xd0 | phase, with the device's first 7 characters at 0x6006) survives the reset. In the C runs it read 0xda, the noirq phase done: every C run got through device suspend.
+B3: bisect-psci adcf5fc3b939: pm_shim force-suspends (saves) the unlisted DART before the SEP's SLEEP, so its noirq callback finds it already suspended. Root 1dc7a3ab.
