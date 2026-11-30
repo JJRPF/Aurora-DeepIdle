@@ -6622,3 +6622,7 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 ### C34 (2026-11-29 22:46): `gh5/port-step2` `771e9a87cf07` (`pmp.rs` `sram_backup` + Aura 130 commit parity)
 - Root `24fba296a3f4bf28`, UKI `db3caac88587121b`, `boot-test.bin.port5`, job `jobs/c1-commit`.
 - Adds `HW_CFG_T6020` (`sram_backup: Some((0, 0x100000))`) to `pmp.rs`; in `sleep-t6020.h`: removes premature `t8103_aic_mask_all()`/`aic_sleep_ack()` from `t6020_sleep_commit_regs()`, moves `t6020_compare_macos()` before `t6020_replay_mem()` with no post-replay SPMI writes, and keeps `IRQ/FIQ_MODE=0` on the boot core in `t6020_deep_wfi_arm()`. Arming and rebooting now.
+- Result (`20261129-224618`, away 84 s): void. `no deep in mem_sleep, stopping`: UKI `db3caac8` had been built without `apple_sleep.deep=1` (the B runs leave it out so psci keeps the suspend op), so T6020's untested deep sleep was not offered. Nothing slept; PMU scratch still holds B7's record.
+
+### C34 rerun (2026-11-30): same kernel, UKI with `apple_sleep.deep=1`
+- `gh5/port-step2` `771e9a87cf07` rebuilt; root `17a69836`, UKI `df6cd405dc099e71` (cmdline `apple_sleep.deep=1 pm_crumb=1 no_console_suspend`), `boot-test.bin.port5` (`03369fb152261a05`), job `jobs/c1-commit` (env unchanged). The port UKI on the ESP (`00d22698`) is rebuilt from the same tree, replacing the bisect kernel there. Resume hook back to Claude (`agy-session` -> `.off`).
