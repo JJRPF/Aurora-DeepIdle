@@ -6671,3 +6671,9 @@ Fix on `gh5/port-step2` (34490ad81544, for the PR too). C35: C34 (`771e9a87cf07`
 - B14b: the old DT with `apple,always-on` added to ps_gpio and ps_afr only (boot-test.bin.130old-keep, sha256 16cf7d82673fce92; source ~/Work/psci-test/old-j414s-keep.dts). It now differs from B10's port DT only in the SEP node's status (enabled statically) and the ANE DART's domain. Same kernel and job as B14.
 - **B14b (`20261130-161214`): the same as B9.** Aura's commit was reached, then a reset. The old route's own DT, with GPIO and AFR kept on, changes nothing: **the DT is ruled out; the cause is in the port's driver code.** Bound in every B run and differing from the old route: apple-dart, rtkit, macsmc, pmp.rs, sart.
 - B15 (`bisect-psci` e0b4854adfdf): the old route's `macsmc.c` whole, dropped into the port kernel (one renamed RTKit call). It brings the old route's own slpw/WKTP/wake-mask path (the mask from Aura's /chosen list) and its slpa and AP idle notice. Image boot-test.bin.130b8 (port DT + AFR on), as B10.
+
+## 2026-11-30 B15 result: macsmc ruled out; B16 = old pmp.rs
+
+- B15 (`20261130-161700`, away 196 s, flag 00, no reports from the test boot): the same reset as B9. 0x6004 = 16 (Aura's commit), 077e parked, 0x6011 = 50, clusters 10 10 10, 0x601e = 00 (SYSTEM_SUSPEND never returned), 0x8308 clear. The old route's macsmc.c (slpw/WKTP/mask from /chosen, slpa, AP idle) does not change it, so macsmc is not the cause.
+- Left: apple-dart, rtkit, pmp.rs, sart. bisect-psci has no T6020 entry in pmp.rs (AGY's 771e9a87 HW_CFG_T6020 sits only on gh5/port-step2), so PMP SRAM is not kept. The old route kept all 1 MiB (`sram_backup: Some((0, 0x100000))`).
+- B16 (`bisect-psci` ad54b0991aa5): B15 + the old route's `pmp.rs` whole (from gh5/s2r-7.3-gating). It builds with no other change. apple-pmp.ko only: UKI unchanged (f5834682b3a5802a, no deep), root 208f1e452cb25ed7, image boot-test.bin.130b8, job b1-psci.
