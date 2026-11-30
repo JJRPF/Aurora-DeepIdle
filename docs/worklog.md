@@ -6554,3 +6554,12 @@ C29: T6020_WDT_COMMIT_SECS 90 with the same job (C28 was away 147 s). Away ~177 
 Our WD1 was at 90 s, and away was still 146 s (C28: 147). So the reset 60 s after the commit is the WD2 the engine loads: the engine starts, then never completes the entry.
 Comparing Aura's quiet path (psci130.c 1960-2030) with the port's commit: Aura never writes the wake mask or clears the latched wake status; it keeps iBoot's mask.
 C30: new parameter `apple_sleep.t6020_wake_mask` (job env WAKE_MASK=0) leaves both alone. 0x600e now counts armed wake sources already latched at the commit. The SEP wait is off again (SEP= empty).
+
+### C30 (2026-11-29 19:30): iBoot's wake mask kept: no change
+WD2 at 60 s, notes at 0xb9. 0x600e = 0: no armed wake source was latched at the commit. 0x600c = 0xbc: without C27's 30 s SEP settle, the SEP gate timed out this time (bit 7); in C28 it had gated.
+
+### Where step 3 stands after C1 to C30
+- Proven: the commit runs to the end with nothing left on that macOS has off. The secondaries reach their CPU-off and every core and complex goes down (with the observer: E cores, ECPM and PCPM0 off). The boot core stays in its last WFI. The engine starts (the reset is its WD2, C29) and never completes the entry.
+- Matched to Aura 130, with no change: its commit order, edge-hold last WFIs (ACC deep on each cluster's last core), IRQ/FIQ_MODE, EL1 timers off, set/way cleans, 0.52 ms between the timer writes, GPIO kept on, the wake mask left alone, the SEP loaded and gated.
+- Not yet compared: the Linux-side state the old route had before PSCI (axi2af SIO tunables, the DCP's test_sleep_off, the SEP's SLEEP in a freezer pass before the commit); and what macOS's SYS_SLP_DDR waits on, which no readable register has shown (R36A).
+- Next ideas: put the SEP to sleep the old route's way (SLEEP before the commit, then idle checked); add the axi2af tunables; bisect by running Aura 130's own PSCI entry from the port's suspend path (if the kernel can still call it) to split "Linux state" from "entry code".
