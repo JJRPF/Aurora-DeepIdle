@@ -101,6 +101,7 @@ for dev in ${UNBIND_DEVS:-}; do [ -e /sys/bus/platform/devices/${dev#*/}/driver 
 dmesg -C
 echo ${PMTEST:-platform} > $PM/pm_test
 push "B17 BEGIN pm_test=${PMTEST:-platform}" "$(uname -r) ps_dump=$(cat /sys/module/kernel/parameters/ps_dump 2>&1)"
+[ "${PMTEST:-platform}" = none ] && { echo 0 > $RTC/wakealarm; echo +${WAKE_S:-30} > $RTC/wakealarm; }
 echo mem > $PM/state; rc=$?
 echo none > $PM/pm_test
 log "B17 END rc=$rc; PSD lines $(dmesg | grep -c ' PSD ')"
