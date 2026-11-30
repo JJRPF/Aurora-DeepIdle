@@ -6597,3 +6597,8 @@ B3: bisect-psci adcf5fc3b939: pm_shim force-suspends (saves) the unlisted DART b
 ### B3 (2026-11-29 20:15): through device suspend, but Aura never entered
 Away 159 s, no END. pm_crumb 0x6004 = 0xda: every noirq callback is done. Aura 130's SYSTEM_SUSPEND writes crumb 0x31 to 0x6004 before anything else, and it is not there. So the hang is after noirq but before the PSCI call: disabling the secondaries (PSCI CPU_OFF through EFI), syscore, or the enter.
 B4: bisect-psci gets pm_crumb marks (0xc0 | step, tag at 0x6006): 1 cpusoff, 2 cpusdn, 3 syscore, 4 enter, 5 psci, 6 `die <n>` (a secondary calling CPU_OFF), 7 `kil <n>` (its AFFINITY_INFO poll saw it off).
+
+### B4 (2026-11-29 20:21): Linux called SYSTEM_SUSPEND; Aura never ran
+pm_crumb 0x6004 = 0xc5 `psci`: the last mark before the EFI PSCI call, and no Aura 0x31 after it. R58O showed 0x31 reliably on the old route.
+The cause: the port lacks the old route's 27347e0760ea + e607f3ede8df (EFI MMIO regions mapped with the firmware's own attribute, Device-nGnRnE). The port maps them all nGnRE, so Aura's first MMIO access inside the handler (its watchdog arm, then the SPMI crumb) cannot complete on Apple's fabric. The secondaries' CPU_OFF works over the same conduit because it touches no such region first.
+B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
