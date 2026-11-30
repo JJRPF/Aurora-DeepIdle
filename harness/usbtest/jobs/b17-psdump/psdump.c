@@ -57,6 +57,48 @@ core_param(ps_dump, ps_dump, bool, 0644);
 static struct { const char *name; void __iomem *reg; u32 pre, plat, core; } *psd;
 static int psd_n;
 
+/* B25: more than PMGR: mailbox A2I/I2A control, each ASC's CPU_CONTROL (mailbox - 0x8000 + 0x44), DART words. */
+#define MSD_MAX 2048
+static struct { const char *name; void __iomem *reg; u32 pre, core; } *msd;
+static int msd_n;
+
+static void msd_add(const char *what, struct device_node *np, phys_addr_t pa)
+{
+	if (msd_n >= MSD_MAX)
+		return;
+	msd[msd_n].reg = ioremap_np(pa, 4);
+	if (!msd[msd_n].reg)
+		return;
+	msd[msd_n].name = kasprintf(GFP_KERNEL, "%s:%pOFn@%llx", what, np, (u64)pa);
+	msd_n++;
+}
+
+static void msd_map(void)
+{
+	struct device_node *np;
+	struct resource r;
+	int i;
+
+	msd = kcalloc(MSD_MAX, sizeof(*msd), GFP_KERNEL);
+	if (!msd)
+		return;
+	for_each_compatible_node(np, NULL, "apple,asc-mailbox-v4") {
+		if (of_address_to_resource(np, 0, &r))
+			continue;
+		msd_add("a2i", np, r.start + 0x8110);
+		msd_add("i2a", np, r.start + 0x8114);
+		msd_add("cpu", np, r.start - 0x8000 + 0x44);
+	}
+	for_each_node_with_property(np, "#iommu-cells") {
+		if (!of_device_is_available(np) || of_address_to_resource(np, 0, &r))
+			continue;
+		for (i = 0; i < 0x40; i += 4)
+			msd_add("dart", np, r.start + i);
+		for (i = 0x100; i < 0x110; i += 4)
+			msd_add("dart", np, r.start + i);
+	}
+}
+
 static void psd_map(void)
 {
 	struct device_node *np;
@@ -67,6 +109,7 @@ static void psd_map(void)
 		psd_spmi = of_iomap(np, 0);
 	of_node_put(np);
 
+	msd_map();
 	psd = kcalloc(PSD_MAX, sizeof(*psd), GFP_KERNEL);
 	if (!psd)
 		return;
@@ -105,6 +148,8 @@ void ps_dump_pre(void)
 		psd_map();
 	for (i = 0; i < psd_n; i++)
 		psd[i].pre = readl(psd[i].reg);
+	for (i = 0; i < msd_n; i++)
+		msd[i].pre = readl(msd[i].reg);
 }
 
 void ps_dump_plat(void)
@@ -135,6 +180,8 @@ void ps_dump_core(void)
 		return;
 	for (i = 0; i < psd_n; i++)
 		psd[i].core = readl(psd[i].reg);
+	for (i = 0; i < msd_n; i++)
+		msd[i].core = readl(msd[i].reg);
 }
 
 void ps_dump_print(void)
@@ -146,4 +193,6 @@ void ps_dump_print(void)
 	pr_info("PSD n=%d (name pre plat core)\n", psd_n);
 	for (i = 0; i < psd_n; i++)
 		pr_info("PSD %s %08x %08x %08x\n", psd[i].name, psd[i].pre, psd[i].plat, psd[i].core);
+	for (i = 0; i < msd_n; i++)
+		pr_info("MSD %s %08x %08x\n", msd[i].name, msd[i].pre, msd[i].core);
 }
