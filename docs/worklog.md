@@ -6563,3 +6563,6 @@ WD2 at 60 s, notes at 0xb9. 0x600e = 0: no armed wake source was latched at the 
 - Matched to Aura 130, with no change: its commit order, edge-hold last WFIs (ACC deep on each cluster's last core), IRQ/FIQ_MODE, EL1 timers off, set/way cleans, 0.52 ms between the timer writes, GPIO kept on, the wake mask left alone, the SEP loaded and gated.
 - Not yet compared: the Linux-side state the old route had before PSCI (axi2af SIO tunables, the DCP's test_sleep_off, the SEP's SLEEP in a freezer pass before the commit); and what macOS's SYS_SLP_DDR waits on, which no readable register has shown (R36A).
 - Next ideas: put the SEP to sleep the old route's way (SLEEP before the commit, then idle checked); add the axi2af tunables; bisect by running Aura 130's own PSCI entry from the port's suspend path (if the kernel can still call it) to split "Linux state" from "entry code".
+
+### C31: the old route's Linux-side state, part 1: SIO axi2af tunables and the SEP settle
+The job applies the 22 axi2af tunables (from R56A's job, with its mmio-read/mmio-write) and waits 30 s for the SEP before the sleep (SEP=1). Kernel, root and boot.bin unchanged since C30; the wake mask is still left alone.

@@ -16,6 +16,26 @@ K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
 echo none > $PM/pm_test
+# C31: the SIO axi2af tunables (macOS figs_1), applied by the old route's working runs (R52B..R56C) before the sleep
+if [ -n "${AXI2AF:-}" ]; then
+w() { $J/mmio-read $1 1 2>/dev/null | awk '{print $2}'; }
+AX=0x39a000000
+AXB="afnc2 words before: $(for a in 0x290280160 0x290280168 0x290280170 0x290280178; do printf '%s ' "$(w $a)"; done)"
+AXL=
+for t in "0x0 0x3 0x1" "0xc 0xfffff 0xd" "0x10 0xfffff 0xc" "0x14 0xfff 0x1" "0x18 0xfff 0x1" "0x1c 0xfff 0x3" "0x20 0xfff 0x3" "0x24 0xfff 0x3" "0x28 0xfff 0x3" "0x2c 0xfff 0x3" \
+         "0x108 0x3 0x1" "0x10c 0xfffff 0xd" "0x110 0xfffff 0xc" "0x114 0xfff 0x1" "0x118 0xfff 0x1" "0x11c 0xfff 0x3" "0x120 0xfff 0x3" "0x124 0xfff 0x3" "0x128 0xfff 0x3" "0x12c 0xfff 0x3" \
+         "0x400 0xc00103ff 0xc0010010" "0xa00 0x1ffffff 0x1ffffff"; do
+    set -- $t; a=$(printf '0x%x' $((AX+$1))); old=$(w $a)
+    [ -n "$old" ] || { AXL="$AXL read-failed:$a"; continue; }
+    new=$(printf '0x%x' $(( ((old & ~$2) | $3) & 0xffffffff )))
+    $J/mmio-write $a $new >/dev/null 2>&1 || AXL="$AXL write-failed:$a"
+    AXL="$AXL $1:$old>$(w $a)"
+done
+log "AXI> $AXL"
+log "AXI> $AXB; after: $(for a in 0x290280160 0x290280168 0x290280170 0x290280178; do printf '%s ' "$(w $a)"; done)"
+push "C1 axi2af" "$(tail -2 $LOG | head -1 | cut -c1-900)"
+w() { echo "$2" > "$1" 2>/dev/null || log "write of $2 to $1 FAILED"; }
+fi
 # C27: the enclave. Nothing loads apple-sep in this root (its node is enabled by the module), so the port's
 # commit-time SEP stop (pm_shim) never registered and the SEP stayed up through every commit. The old route's
 # working runs bound it and waited for its idle word (0x1000030f) first.
