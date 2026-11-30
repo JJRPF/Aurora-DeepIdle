@@ -26,32 +26,110 @@ launch_agy() {
         bash -lc "agy --conversation '$conv' --remote-control --dangerously-skip-permissions -i \"\$(cat '$prompt_file')\"; echo 'agy exited: \$?'; exec bash" >/dev/null 2>&1 &
 }
 
-# S2R agent: if $STATE/agy-session is set, resume that agy pane in herdr instead of Claude.
+# S2R agent: if $STATE/agy-session is set, resume that agy pane in herdr instead of Claude,
+# and guarantee it runs with --dangerously-skip-permissions so overnight runs never stall.
 H="herdr --session default"
 AGY_SID=$(head -1 "$STATE/agy-session" 2>/dev/null)
 if [ -n "$AGY_SID" ]; then
     echo "$(date '+%F %T') resuming agy session $AGY_SID in herdr" >> "$STATE/resume.log"
-    sent=0
-    for _ in $(seq 1 120); do
+    cat > "$STATE/agy-launch.sh" <<EOF
+#!/bin/bash
+cd "$DIR" || exit 1
+agy --conversation "$AGY_SID" --remote-control --dangerously-skip-permissions -i "Boot resume: read $STATE/prompt-agy.txt and follow it."
+echo "agy exited: \$?"
+exec bash
+EOF
+    chmod +x "$STATE/agy-launch.sh"
+
+    ipane=""
+    for _ in $(seq 1 30); do
         ipane=$($H pane list 2>/dev/null | AGY_SID="$AGY_SID" python3 -c 'import sys,json,os
 try: ps=json.load(sys.stdin)["result"]["panes"]
 except Exception: ps=[]
 sid=os.environ.get("AGY_SID","")
 for p in ps:
-    if p.get("agent")!="agy" or p.get("agent_status")!="idle": continue
+    if p.get("agent")!="agy": continue
     if sid and (p.get("agent_session") or {}).get("value")!=sid: continue
     print(p["pane_id"]); break' 2>/dev/null)
-        if [ -n "$ipane" ]; then
-            r=$($H pane send-text "$ipane" "Boot resume: read $STATE/prompt-agy.txt and follow it." 2>&1)
-            case "$r" in *error*) sleep 1; continue ;; esac
-            sleep 1; r=$($H pane send-keys "$ipane" enter 2>&1)
-            case "$r" in *error*) sleep 1; continue ;; esac
-            sent=1; break
-        fi
+        [ -n "$ipane" ] && break
         sleep 1
     done
-    if [ "$sent" = 1 ]; then echo "$(date '+%F %T') agy resume prompt sent to $ipane (session $AGY_SID)" >> "$STATE/resume.log"
-    else echo "$(date '+%F %T') could not deliver agy resume prompt (no idle pane for $AGY_SID within 120 s)" >> "$STATE/resume.log"; fi
+
+    if [ -n "$ipane" ]; then
+        read -r agy_pid has_skip <<< "$($H pane process-info --pane "$ipane" 2>/dev/null | python3 -c 'import sys,json
+try: procs=json.load(sys.stdin)["result"]["process_info"]["foreground_processes"]
+except Exception: procs=[]
+for pr in procs:
+    argv=pr.get("argv") or []
+    cmd=pr.get("cmdline") or ""
+    if pr.get("name")=="agy" or (argv and "agy" in argv[0]):
+        skip = "--dangerously-skip-permissions" in argv or "--dangerously-skip-permissions" in cmd
+        print(pr.get("pid",""), "1" if skip else "0")
+        break' 2>/dev/null)"
+        if [ "$has_skip" = 1 ]; then
+            sent=0
+            for _ in $(seq 1 90); do
+                st=$($H pane list 2>/dev/null | P="$ipane" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+print(next((p.get("agent_status","") for p in ps if p.get("pane_id")==os.environ["P"]),""))' 2>/dev/null)
+                if [ "$st" = "idle" ]; then
+                    r=$($H pane send-text "$ipane" "Boot resume: read $STATE/prompt-agy.txt and follow it." 2>&1)
+                    case "$r" in *error*) sleep 1; continue ;; esac
+                    for _k in $(seq 1 10); do
+                        sleep 2; $H pane send-keys "$ipane" enter >/dev/null 2>&1
+                        sleep 3
+                        st2=$($H pane list 2>/dev/null | P="$ipane" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+print(next((p.get("agent_status","") for p in ps if p.get("pane_id")==os.environ["P"]),""))' 2>/dev/null)
+                        [ "$st2" != "idle" ] && { sent=1; break; }
+                        echo "$(date '+%F %T') agy resume prompt: pane $ipane still idle after Enter $_k, pressing again" >> "$STATE/resume.log"
+                    done
+                    [ "$sent" = 1 ] || sent=2
+                    break
+                fi
+                sleep 1
+            done
+            if [ "$sent" = 1 ]; then echo "$(date '+%F %T') agy resume prompt sent to $ipane (session $AGY_SID, skip-permissions OK)" >> "$STATE/resume.log"
+            elif [ "$sent" = 2 ]; then echo "$(date '+%F %T') agy resume prompt typed into $ipane but pane never left idle (10 Enters)" >> "$STATE/resume.log"
+            else echo "$(date '+%F %T') could not deliver agy resume prompt (pane $ipane not idle within 90 s)" >> "$STATE/resume.log"; fi
+        else
+            echo "$(date '+%F %T') agy in $ipane (pid ${agy_pid:-?}) missing --dangerously-skip-permissions; restarting" >> "$STATE/resume.log"
+            if [ -n "$agy_pid" ]; then
+                kill -TERM "$agy_pid" 2>/dev/null
+                for _ in $(seq 1 10); do
+                    kill -0 "$agy_pid" 2>/dev/null || break
+                    sleep 0.5
+                done
+                kill -0 "$agy_pid" 2>/dev/null && kill -KILL "$agy_pid" 2>/dev/null
+            fi
+            sleep 1
+            $H pane run "$ipane" bash -l "$STATE/agy-launch.sh" >>"$STATE/resume.log" 2>&1
+            echo "$(date '+%F %T') agy restarted with --dangerously-skip-permissions in $ipane (session $AGY_SID)" >> "$STATE/resume.log"
+        fi
+    else
+        out=$($H workspace create --cwd "$DIR" --label "S2R-AGY" --no-focus 2>>"$STATE/resume.log")
+        pane=$(printf '%s' "$out" | python3 -c 'import sys,json
+d=json.load(sys.stdin)
+def find(o):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if k in ("pane_id","root_pane_id") and isinstance(v,str): return v
+            r=find(v)
+            if r: return r
+    elif isinstance(o,list):
+        for v in o:
+            r=find(v)
+            if r: return r
+print(find(d) or "")' 2>/dev/null)
+        if [ -n "$pane" ]; then
+            $H pane run "$pane" bash -l "$STATE/agy-launch.sh" >>"$STATE/resume.log" 2>&1
+            echo "$(date '+%F %T') created S2R-AGY workspace ($pane) and started agy with --dangerously-skip-permissions ($AGY_SID)" >> "$STATE/resume.log"
+        else
+            echo "$(date '+%F %T') FAILED to create S2R-AGY workspace for $AGY_SID" >> "$STATE/resume.log"
+        fi
+    fi
 else
 # S2R agent: Claude Code, resumes the most recent conversation in the worktree, inside herdr
 # (a workspace in the default herdr session; no direct terminal fallback).
