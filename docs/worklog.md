@@ -6627,3 +6627,10 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 ### C34 rerun (2026-11-30): same kernel, UKI with `apple_sleep.deep=1`
 - `gh5/port-step2` `771e9a87cf07` rebuilt; root `17a69836`, UKI `df6cd405dc099e71` (cmdline `apple_sleep.deep=1 pm_crumb=1 no_console_suspend`), `boot-test.bin.port5` (`03369fb152261a05`), job `jobs/c1-commit` (env unchanged). The port UKI on the ESP (`00d22698`) is rebuilt from the same tree, replacing the bisect kernel there. Resume hook back to Claude (`agy-session` -> `.off`).
 - Result (`20261130-074454`, away 160 s): the engine's WD2 again. Committed clean (0x600b..e = `00 7c 00 00`); the last note is 0xb8, the last one the commit now writes (the 0xb9 note went with the post-replay SPMI writes). AGY's parity changes (no AIC mask/ack before the commit, the compare before the replay, boot core IRQ/FIQ_MODE 0, PMP SRAM backup) change nothing.
+
+### B8 (2026-11-30): bisect with ps_afr kept on
+- Checked first: WKTP = 2 does go out on T6020 (macsmc.c, the gen-1 key path in `apple_smc_sleep_after_peers`). macOS's late writes (docs/hv-late-writes-sleep-20261112.txt) are in `t6020_replay_mem`. So the R62J -> R62K fix has no gap to fill in the C runs.
+- The old route's fix for this SError had two parts (R62I/J): leave the SEP outbox on (B6 has that) and keep `afr,gpio,sep` out of genpd's sleep power-off (`s2r_sleep_keep`). In the port's DT, ps_sep is already always-on and GPIO is always-on since port5, but ps_afr has `apple,min-state = <4>` and genpd lowers it. B8 (`bisect-psci` cb318c1be367) marks it always-on.
+- Also: mark 8 `ret <n>` after the SYSTEM_SUSPEND call returns, and 0x601e = a8 (returned 0) or a9 (an error), which Aura's 0x51 reset record does not overwrite.
+- boot-test.bin.130b8 (Aura 130 + that DT), UKI `58bda9b0` (no apple_sleep.deep), root `49ac3133`, job `jobs/b1-psci`. The port UKI on the ESP holds the bisect kernel again; rebuild it from gh5/port-step2 before any C run or desktop run.
+- If 0x601e is still 0 at the next boot, the reset came before Aura returned.
