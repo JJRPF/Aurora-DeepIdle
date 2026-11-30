@@ -6572,3 +6572,7 @@ The SEP gated (0x600c = 0x7c). WD2 at 60 s, notes at 0xb9.
 
 ### Step 4 prep: R62X ported to the port's asahi driver
 Old-route commit 3492c1bb1298 (G14S/legacy `Gpu::sleep_prepare`: RTKit idle; `sleep_complete`: warm restart, start_cpu, boot, kick) cherry-picked onto linux-port with the conflicts resolved. The g14_v27_2 backend and the dry-run fallback are kept. It builds. Once it is tested, UNBIND_DEVS can go from the job: a refused sleep then tests the GPU's own idle path, which needs only the dry level, no commit.
+
+### D2 (2026-11-29 19:40): the GPU's R62X path on a dry level
+The legacy GPU idled ("s2r: GPU firmware idled for sleep"), but the dry level's wake failed ("wake failed: ETIME", RTKit IOP power ack -62). The old route only ever proved the real-S2R warm restart. The port now skips the legacy idle on a dry run, as it did before (e3aa4679c56e).
+C32 = C31 with the GPU bound (UNBIND_DEVS empty): a real commit idles it the R62X way.
