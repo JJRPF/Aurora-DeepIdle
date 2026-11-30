@@ -6593,3 +6593,7 @@ B2: bisect-psci f06c50d8ae7b lets pm_shim sleep the SEP with an unlisted DART un
 Away 159 s, no END. pm_crumb left 0x6004 = 0xd2 (a noirq suspend callback begun, not done) on `394ac00` = sep_dart. Under a firmware suspend, the DART's noirq callback force-suspends it, reading its registers after the SEP has slept. The sleep never reached the PSCI call, so B2 says nothing about the entry. Aura's own markers (0x6011, 0x6023) stayed 0.
 Two notes: pm_crumb (0x6004 = 0xd0 | phase, with the device's first 7 characters at 0x6006) survives the reset. In the C runs it read 0xda, the noirq phase done: every C run got through device suspend.
 B3: bisect-psci adcf5fc3b939: pm_shim force-suspends (saves) the unlisted DART before the SEP's SLEEP, so its noirq callback finds it already suspended. Root 1dc7a3ab.
+
+### B3 (2026-11-29 20:15): through device suspend, but Aura never entered
+Away 159 s, no END. pm_crumb 0x6004 = 0xda: every noirq callback is done. Aura 130's SYSTEM_SUSPEND writes crumb 0x31 to 0x6004 before anything else, and it is not there. So the hang is after noirq but before the PSCI call: disabling the secondaries (PSCI CPU_OFF through EFI), syscore, or the enter.
+B4: bisect-psci gets pm_crumb marks (0xc0 | step, tag at 0x6006): 1 cpusoff, 2 cpusdn, 3 syscore, 4 enter, 5 psci, 6 `die <n>` (a secondary calling CPU_OFF), 7 `kil <n>` (its AFFINITY_INFO poll saw it off).
