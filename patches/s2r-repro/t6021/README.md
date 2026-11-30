@@ -10,6 +10,7 @@ Diffs that go on top of the M2 Pro diffs in the parent folder. With them, the R6
 | `kernel-commit-late.diff` | any of the above | Not Max-specific. Stops a wake event from cancelling a firmware suspend once its late stage has begun, which avoids a panic in the SEP driver; see below. |
 | `kernel-rtc-rearm.diff` | `kernel-commit-late.diff` | Re-fires an RTC alarm that arrives after the commit point, 15 s later, so it wakes the machine after the cut instead of being lost; see below. |
 | `kernel-bcm4377-probe.diff` | any kernel | Not Max- or sleep-specific. Fixes a Bluetooth probe failure and the use-after-free behind it, reached when a suspend is cancelled at the freeze stage; see below. |
+| `kernel-dcpext-sleep.diff` | `kernel-cancelled-sleep.diff` | Not Max-specific. Gives the external DCPs the internal DCP's A500, idle and warm restart, so external displays come back after a sleep; see below. |
 
 **Base:** all six diffs were made and tested on the parent diffs at `c2b1eac`. The kernel diffs below were last tested as a kernel built from exactly the parent diffs at `c2b1eac` plus the five kernel diffs here, with no other changes.
 
@@ -92,6 +93,21 @@ Repro without a sleep: `bt-rebind-frozen.sh` here pauses `bluetoothd` and `obexd
 
 The fix checks `ret < 0`. With it: the same repro gave a working `hci1` with no probe failure, and a real sleep right after came back with Bluetooth re-probed as `hci0`, 1 of 1.
 
+## External displays across a sleep (`kernel-dcpext-sleep.diff`)
+
+The parent diff stops and warm-restarts only the internal DCP. The external DCPs (`apple,dcpext`) are shut down at suspend and marked dead, so an external display stays dark after any sleep until a reboot. On the desktop with a dock, all four external DCPs ignored the idle at a sleep (`AP idle not acknowledged: -62`) and were shut down; after the wake every DP command from the dock timed out.
+
+The diff gives every DCP the same path: A500, idle, stop, then after the wake the power cycle of its own display blocks, warm restart, run and boot. An external DCP then takes its usual resume (Type-C work, audio). The A500 is what lets an external DCP idle. Stopping one that refused the idle and restarting it after the sleep failed instead: all four external DCPs logged `warm boot failed: -62`, 1 of 1.
+
+A dock behind Thunderbolt also needs its port torn down before the sleep and restarted after it: aurora-silicon/linux#3569.
+
+Tested on the J414c with a Surface TB4 dock and two external displays, in a build where this was behind switches set to the values this diff fixes, with #3569 in (counts are runs):
+
+- RAM root, two real sleeps in one boot: both external displays lit after each wake, all four external DCPs `warm restart complete (0)` after each wake, the dock's USB and Ethernet back, 1 of 1. The same again with `appledrm.s2r_ext_keep_hpd=1` (a test switch not in this diff), 1 of 1.
+- Desktop (Hyprland) on the same kernel: a docked `systemctl suspend` came back with both external displays, the dock's USB and both Ethernet adapters, 1 of 1.
+
+The diff was made on the parent diffs at `c2b1eac` plus `kernel-cancelled-sleep.diff`, and also applies on the current parent diffs plus `kernel-cancelled-sleep.diff`.
+
 ## On the current parent diffs
 
 Against the parent diffs at `929cd58` (Aura 130). Applied only; not built or booted there:
@@ -112,7 +128,7 @@ The `macsmc` hunk of `kernel-t6021-j414c.diff` no longer applies to the refreshe
 - **The Max needs `echo 0 > /sys/power/pm_async` before sleeping.** With the default (parallel device suspend) it hangs during device suspend. Cause unknown.
 - `aura-t6021.diff` still carries a WFI-only retention path for T6021 (`psci_j414c_retention`). It runs only when the Aura control word has no entry steps, which is not the default.
 - `apple-pmgr-pwrstate ...power-controller@c000: PS prores: resync after sleep failed: -5` appears after every real wake. Nothing uses that domain in this build.
-- Not tested: speakers, external displays or a dock, SD card, Bluetooth pairing, a heavy GPU job across a completed sleep.
+- Not tested: speakers, SD card, Bluetooth pairing, a heavy GPU job across a completed sleep.
 
 ## Credits
 
