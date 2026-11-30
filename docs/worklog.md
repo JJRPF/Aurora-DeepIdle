@@ -6607,3 +6607,7 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 - B5 (`20261129-202753`, away 140 s, UKI `991f677c5392c2c1`, `bisect-psci` `2041e0175c2e`): reached `B1 BEGIN commit (try 1)`, then reset with PMU scratch `0x6004 = 0x51` (panic trace, 8 frames, `ESR=0xbc000000`? wait: slot 8 `0xbc000000`):
   - `emergency_restart+0x34` ← `vpanic+0x294` ← `arm64_serror_panic+0x6c` ← `el1h_64_error+0x6c` (with `ida_alloc_range+0x208` in frame slot 6).
 - Next: compare `gh5/port-step2`'s `sleep.c`, `macsmc.c`, and `pmgr-pwrstate.c` directly against `linux-aurora-73` + `aura-img99/src/psci.c` to isolate why `C32` hit WD2 at 60 s after `0xb9`.
+
+### B6 (2026-11-29 22:15): `bisect-psci` `ebfb2dd90e4e` (SEP outbox left on after SLEEP, as R62J)
+- Root `69279c2f1f1deb88`, UKI `441dabeef0e8a246`, `boot-test.bin.130b1`, job `jobs/b1-psci`.
+- Fixes B5's `arm64_serror_panic` (`0x6004=0x51`) by keeping the SEP outbox enabled after its SLEEP for Aura (old route R62J). Arming and rebooting now.
