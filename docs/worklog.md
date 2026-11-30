@@ -6602,3 +6602,8 @@ B4: bisect-psci gets pm_crumb marks (0xc0 | step, tag at 0x6006): 1 cpusoff, 2 c
 pm_crumb 0x6004 = 0xc5 `psci`: the last mark before the EFI PSCI call, and no Aura 0x31 after it. R58O showed 0x31 reliably on the old route.
 The cause: the port lacks the old route's 27347e0760ea + e607f3ede8df (EFI MMIO regions mapped with the firmware's own attribute, Device-nGnRnE). The port maps them all nGnRE, so Aura's first MMIO access inside the handler (its watchdog arm, then the SPMI crumb) cannot complete on Apple's fabric. The secondaries' CPU_OFF works over the same conduit because it touches no such region first.
 B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
+
+### B5 (2026-11-29 20:27): `arm64_serror_panic` (`ESR=0xbc000000`, `0x6004=0x51`)
+- B5 (`20261129-202753`, away 140 s, UKI `991f677c5392c2c1`, `bisect-psci` `2041e0175c2e`): reached `B1 BEGIN commit (try 1)`, then reset with PMU scratch `0x6004 = 0x51` (panic trace, 8 frames, `ESR=0xbc000000`? wait: slot 8 `0xbc000000`):
+  - `emergency_restart+0x34` ← `vpanic+0x294` ← `arm64_serror_panic+0x6c` ← `el1h_64_error+0x6c` (with `ida_alloc_range+0x208` in frame slot 6).
+- Next: compare `gh5/port-step2`'s `sleep.c`, `macsmc.c`, and `pmgr-pwrstate.c` directly against `linux-aurora-73` + `aura-img99/src/psci.c` to isolate why `C32` hit WD2 at 60 s after `0xb9`.
