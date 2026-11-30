@@ -13,7 +13,7 @@ V=$(tr -d '\0' < /proc/device-tree/chosen/asahi,m1n1-stage2-version 2>/dev/null)
 log "B17 stage2 $V; psci $(dmesg | grep -i 'psci:' | head -3 | cut -c1-100 | tr '\n' '|'); apple-sleep bound: $(ls /sys/bus/platform/drivers/apple-sleep 2>/dev/null | grep -c '\.')"
 S=/sys/module/pmgr_pwrstate/parameters/s2r_sleep_keep; [ -e $S ] && printf %s "afr,gpio,sep" > $S
 # the scratch the notes and crumbs use, cleared so a later dump shows this run only
-python3 -c 'import glob;n=sorted(glob.glob("/sys/bus/nvmem/devices/spmi_nvmem*"))[0]+"/nvmem";f=open(n,"r+b",buffering=0);f.seek(0x6004);f.write(bytes(36));f.seek(0x8308);f.write(bytes(8))' 2>&1 | head -2
+python3 -c 'import glob;n=sorted(glob.glob("/sys/bus/nvmem/devices/spmi_nvmem*"))[0]+"/nvmem";f=open(n,"r+b",buffering=0);f.seek(0x6004);f.write(bytes(36));f.seek(0x8308);f.write(bytes(8));f.seek(0x603e);f.write(bytes(0x22))' 2>&1 | head -2
 K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -n "${KEEPALIVE:-}" ] && [ -e $K ] && w $K 1
 WDT_P=/sys/module/apple_wdt/parameters/suspend_timeout; [ -e $WDT_P ] && echo 120 > $WDT_P
