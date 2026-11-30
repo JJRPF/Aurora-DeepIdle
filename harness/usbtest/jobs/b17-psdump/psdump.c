@@ -95,9 +95,14 @@ static u32 msd_read(int i)
 
 static void msd_add(const char *what, struct device_node *np, phys_addr_t pa)
 {
+	void __iomem *ps;
+
 	if (msd_n >= MSD_MAX)
 		return;
-	msd[msd_n].ps = msd_ps(np);
+	ps = msd_ps(np);
+	if (!ps || IS_ERR(ps))	/* no domain to check: not read at all */
+		return;
+	msd[msd_n].ps = ps;
 	msd[msd_n].reg = ioremap_np(pa, 4);
 	if (!msd[msd_n].reg)
 		return;
@@ -117,9 +122,17 @@ static void msd_map(void)
 	for_each_compatible_node(np, NULL, "apple,asc-mailbox-v4") {
 		if (of_address_to_resource(np, 0, &r))
 			continue;
-		msd_add("a2i", np, r.start + 0x8110);
-		msd_add("i2a", np, r.start + 0x8114);
-		msd_add("cpu", np, r.start - 0x8000 + 0x44);
+		msd_add("a2i", np, r.start + 0x110);
+		msd_add("i2a", np, r.start + 0x114);
+	}
+	for_each_node_with_property(np, "reg-names") {
+		int idx = of_property_match_string(np, "reg-names", "asc");
+
+		if (idx < 0)
+			idx = of_property_match_string(np, "reg-names", "coproc");
+		if (idx < 0 || !of_device_is_available(np) || of_address_to_resource(np, idx, &r))
+			continue;
+		msd_add("cpu", np, r.start + 0x44);
 	}
 	for_each_node_with_property(np, "#iommu-cells") {
 		if (!of_device_is_available(np) || of_address_to_resource(np, 0, &r))
