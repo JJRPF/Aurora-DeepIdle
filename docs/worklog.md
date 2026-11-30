@@ -6544,3 +6544,8 @@ C27: the job loads apple-sep, waits for the bind and 30 s, and logs and pushes "
 ### C27 (2026-11-29 19:13): apple-sep was already loaded; no change
 "C1 SEP": module=y, bound at 8 s ("ready in 3183 ms: 12 endpoints"). It autoloads after all, so the C26 hypothesis was wrong. WD2 at 60 s, notes at 0xb9.
 C28 (DIAGNOSTIC): pre_commit writes the commit's counters: 0x600b poll timeouts; 0x600c bit 7 SEP gate timed out, 6 enclave stop registered, 5 AFR lowered, 4 PCIe RC teardown, 0-3 ASCs halted; 0x600d macOS-off words still on after the lowering; 0x600e words lowered. The GPIO/AFNC samples after 0x93 and 0x96 are dropped; their bytes are reused.
+
+### C28 (2026-11-29 19:18): the commit's counters are clean
+0x600b..e = `00 7c 00 00`: no poll timeouts; the SEP gated, with the enclave stop registered; AFR lowered; the PCIe RC torn down; the SIO and PMP coprocessors halted (GFX unbound, ANS already down); 0 macOS-off words on; 0 lowered, because genpd had them all off already. WD2 at 60 s, notes at 0xb9.
+Found while reading: T6020 has `.wdt_wd1`, so apple_sleep_set_wd2() arms **WD1** (60 s) at the commit's start. The reset 60 s after the commit may be our own WD1 rather than the engine's WD2. If it is ours, the engine never loaded WD2, which would mean the timer write never started the engine at all.
+C29: T6020_WDT_COMMIT_SECS 90 with the same job (C28 was away 147 s). Away ~177 s means our WD1 fired; ~147 s means the engine's WD2.
