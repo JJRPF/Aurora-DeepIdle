@@ -6540,3 +6540,7 @@ C26 (DIAGNOSTIC): the observer's +2 now holds which power words still read actua
 0x8308 = `a5 6a 40 50 98 ..`. Only PCPM1 is on, and it is the observer's own. E's cluster word is 0x50 (target 0, bit 4 set). So the cores and complexes go down; what holds the entry is on the SoC side.
 Rereading R55B/R56A (2026-11-18): each working old-route run first loaded apple_sep, waited for the SEP's idle word and slept it ("sep asleep", 0x6011 = 50). In this RAM root nothing loads apple-sep: its DT node is enabled by the module itself, so nothing triggers an autoload. The port's commit-time SEP stop (pm_shim, apple_sleep_enclave) therefore never registered, and t6020's SEP step was skipped in every C run.
 C27: the job loads apple-sep, waits for the bind and 30 s, and logs and pushes "C1 SEP". The observer is off (OBSERVER_MS empty) so the entry can complete. The kernel and root are unchanged since C26.
+
+### C27 (2026-11-29 19:13): apple-sep was already loaded; no change
+"C1 SEP": module=y, bound at 8 s ("ready in 3183 ms: 12 endpoints"). It autoloads after all, so the C26 hypothesis was wrong. WD2 at 60 s, notes at 0xb9.
+C28 (DIAGNOSTIC): pre_commit writes the commit's counters: 0x600b poll timeouts; 0x600c bit 7 SEP gate timed out, 6 enclave stop registered, 5 AFR lowered, 4 PCIe RC teardown, 0-3 ASCs halted; 0x600d macOS-off words still on after the lowering; 0x600e words lowered. The GPIO/AFNC samples after 0x93 and 0x96 are dropped; their bytes are reused.
