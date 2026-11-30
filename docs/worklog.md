@@ -6618,3 +6618,7 @@ B5: those two cherry-picked onto bisect-psci (2041e0175c2e).
 - Records `arm64_serror_panic` `regs->pc`, `regs->regs[30]`, CPU, and `0x5e` into PMU scratch `0x8308` before `nmi_panic()`. Arming and rebooting now.
 - Result (`20261129-222910`, away 141 s, UKI `4299d51d36522138`, `bisect-psci` `77397bc22011`): reached `B1 BEGIN commit (try 1)` at `22:28:01`, then `0x6004=0x51`, `0x8308 = be 8d 3d ff ff ff 00 5e` (CPU 0, PC `0xffff800080f636f8` = `__el1_irq` at `arch/arm64/kernel/entry-common.c:527` where `DAIF_PROCCTX_NOIRQ` unmasked an asynchronous SError).
 - Pausing the throwaway `bisect-psci` EFI-conduit detour and returning directly to `gh5/port-step2` (`sleep.c` / `sleep-t6020.h` + `pmp.rs`) to fix the concrete Aura 130 parity mismatches (premature `t8103_aic_mask_all()` + `aic_sleep_ack()` before `s->commit`, post-`t6020_replay_mem()` SPMI traffic, boot-core `IRQ/FIQ_MODE`, and missing `HW_CFG_T6020` in `pmp.rs`).
+
+### C34 (2026-11-29 22:46): `gh5/port-step2` `771e9a87cf07` (`pmp.rs` `sram_backup` + Aura 130 commit parity)
+- Root `24fba296a3f4bf28`, UKI `db3caac88587121b`, `boot-test.bin.port5`, job `jobs/c1-commit`.
+- Adds `HW_CFG_T6020` (`sram_backup: Some((0, 0x100000))`) to `pmp.rs`; in `sleep-t6020.h`: removes premature `t8103_aic_mask_all()`/`aic_sleep_ack()` from `t6020_sleep_commit_regs()`, moves `t6020_compare_macos()` before `t6020_replay_mem()` with no post-replay SPMI writes, and keeps `IRQ/FIQ_MODE=0` on the boot core in `t6020_deep_wfi_arm()`. Arming and rebooting now.
