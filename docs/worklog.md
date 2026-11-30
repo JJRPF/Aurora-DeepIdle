@@ -6694,3 +6694,20 @@ Fix on `gh5/port-step2` (34490ad81544, for the PR too). C35: C34 (`771e9a87cf07`
 - B17e: psdump writes the platform snapshot into PMU scratch too (a raw SPMI writer copied from pm_crumb into psdump.c, so it works in both trees). 0x6040..0x6058 holds one bit per domain (actual state nonzero), in DT order; 0x603e = count, 0x603f = 0x5d. The job clears 0x603e..0x605f first. Old kernel UKI psd-old (rebuilt), same job (pm_test=platform) and boot-test.bin.130. B17d (port) follows, for both channels.
 - B17e (`20261130-165654`, old kernel, pm_test=platform): the same 0x51 panic, and nothing at 0x603e/0x6040. Frames 3-5 are junk and frame 6 moved (pm_runtime_enable this time), so the record is partly stale and it's unclear whether the platform point was reached.
 - B17f: the old kernel's core snapshot from a REAL sleep instead. It wakes from Aura's entry on boot-test.bin.130 (the old route's 5/5), and the core point is the same line, just before `suspend_ops->enter`. Job env PMTEST=none (the job sets the RTC alarm, WAKE_S=30). Compare with B17a's port core column (pm_test=core).
+- B17f (`20261130-170055`, old kernel, real sleep): woke (END rc=0), 195 PSD lines (pre plat core). Saved with B17a's port lines in harness/usbtest/jobs/b17-psdump/psd-old-real.txt and psd-port.txt.
+
+### B17 diff: what the port leaves on at Aura's entry (the core point)
+
+| domain | old kernel (wakes) | port kernel (resets) |
+| --- | --- | --- |
+| disp0_sys, disp0_fe | off (0x300) | on (0xff) |
+| disp0_cpu0 | off | 4/f (0x1404024f): **DCP running** |
+| dispext0/1_sys, _fe | off | on |
+| dispext0/1_cpu0 | off | 4/f: running |
+| atc0_usb | off | on (0x2ff) |
+| afnc1_lw2, afnc2_lw0 | target f, actual 0 | f/f |
+| gpio | on (ff) | off (0x200; 130b8/port5 keep it always-on) |
+
+Everything else (180 domains) matches. **The port keeps the display coprocessors running and powered into the entry.** Cause in the code: the old route's `dcp_platform_suspend()` ended with `dcp_fw_s2r_suspend()`. For the 13.5 internal DCP that is A500 `s2r_link_sleep`, RTKit idle, mailbox off, then CPU_CONTROL RUN cleared, with a warm restart at resume (R62U-W). Externals got RTKit shutdown and CPU 0. The port replaced that tail with `sleep_fw_runs = true` + `dcp_sleep_hold_phys()`. Its two stop branches don't apply to J414s: `dcp_sleep_owned()` needs 26.6 firmware, and `dcp_s2r_capable()` needs H17P/27. So T6020 (firmware 13.5) keeps the DCP running in the B runs, and in the C runs too (sleep.c's coproc halts list gfx-asc/ans/sio/pmp, not the DCPs). That fits patatman's "engine stalled in the entry".
+
+- B18 (`bisect-psci` 32eeaf8c7c88): the 13.5 DCPs take the port's cold-stop branch on a firmware sleep (RTKit idle, CPU_CONTROL 0; the 26.6-only calls skipped; `appledrm.s2r_cold_13_5`, on by default for the test). The panel stays dark after the wake (RAM root: fine). Real sleep via Aura: job b17-psdump PMTEST=none (a wake also brings back the PSD dump), boot-test.bin.130b8 as B9-B16, UKI 951e2d85c1e159f5 (ps_dump=1, no deep), root b7a6be8643fae6f0. If it wakes, the fix is porting the old warm stop/restart for 13.5 to gh5/port-step2, then the C runs.
