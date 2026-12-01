@@ -1,7 +1,7 @@
 From 414302c60f01838b3c1c481afc17a3306f3006c7 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Tue, 1 Dec 2026 07:05:45 -0500
-Subject: [PATCH 7/7] C45: match Aura 130 SEP quiesce write (0x1000030f); gate
+Subject: [PATCH 7/8] C45: match Aura 130 SEP quiesce write (0x1000030f); gate
  t6020_raise_on (default 0)
 
 ---
@@ -56,6 +56,3 @@ index 56257e951d6e..40dd84025f81 100644
  	t->off_on_after = t6020_macos_off_on();
  	dsb(sy);
  	sleep_note(s, 0x97);
--- 
-2.56.1
-

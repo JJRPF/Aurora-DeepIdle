@@ -1,0 +1,273 @@
+From 549bde03bc0bf00efd2aff2fd92f80594baa509e Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 07:41:53 -0500
+Subject: [PATCH 8/8] soc: apple: sleep-t6020: C47 commit telemetry,
+ boot_wfi_delay_ms=10, sio_cpu_off toggle
+
+---
+ drivers/soc/apple/sleep-t6020.h | 182 ++++++++++++++------------------
+ 1 file changed, 82 insertions(+), 100 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 40dd84025f81..9bc6437b5e77 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -115,6 +115,8 @@ static bool t6020_asc_late;
+ module_param_named(t6020_asc_late, t6020_asc_late, bool, 0644);
+ static bool t6020_raise_on;
+ module_param_named(t6020_raise_on, t6020_raise_on, bool, 0644);
++static bool t6020_sio_cpu_off;
++module_param_named(t6020_sio_cpu_off, t6020_sio_cpu_off, bool, 0644);
+ MODULE_PARM_DESC(t6020_wake_mask, "T6020: write the wake mask and clear the latched status at the commit (0 = leave iBoot's, as Aura)");
+ 
+ static struct t6020_sleep {
+@@ -138,6 +140,7 @@ static struct t6020_sleep {
+ 	unsigned int npages;
+ 	/* For the report: macOS-off words on before the pass and after it, coprocessors halted */
+ 	unsigned int off_on_before, off_on_after, asc_halted, afr_lowered, pcie_rc;
++	u8 asc_ctrl_pre[ARRAY_SIZE(t6020_asc)];
+ 	u32 timeouts;
+ 	int sep_gated;
+ } t6020_sleep;
+@@ -426,23 +429,17 @@ static void t6020_replay_mem(void)
+  * printed; timeouts and counts are kept for the report. The shared commit then arms the
+  * mailbox, writes the S2R timer, masks the AIC and writes the timer again.
+  */
+-/* Bring-up: GPIO's and AFNC1_IOA's low bytes at three points of the commit, from 0x6009 */
+-static void t6020_sample(struct apple_sleep *s, unsigned int k)
+-{
+-	if (!sleep_notes_on(s))
+-		return;
+-	sleep_pmu_write(s, 0x6009 + 2 * k, readl(t6020_reg(0x28e080120ULL)) & 0xff);
+-	sleep_pmu_write(s, 0x600a + 2 * k, readl(t6020_reg(0x28e0801b8ULL)) & 0xff);
+-}
+-
+ /* The coprocessors halted, as macOS does after their idle */
+ static void t6020_halt_ascs(struct t6020_sleep *t)
+ {
+ 	unsigned int i;
+ 
+ 	for (i = 0; i < ARRAY_SIZE(t6020_asc); i++) {
+-		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps)))
++		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps))) {
++			t->asc_ctrl_pre[i] = 0xee;
+ 			continue;
++		}
++		t->asc_ctrl_pre[i] = readl(t6020_reg(t6020_asc[i].base + 0x44)) & 0xff;
+ 		writel(t6020_asc[i].ctrl, t6020_reg(t6020_asc[i].base + 0x8114));
+ 		writel(0, t6020_reg(t6020_asc[i].base + 0x44));
+ 		dsb(sy);
+@@ -457,7 +454,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	u32 v;
+ 
+ 	t->committed = true;
+-	t6020_sample(s, 0);
++	memset(t->asc_ctrl_pre, 0xdd, sizeof(t->asc_ctrl_pre));
+ 	/* A hang in the writes below still ends in a reset. */
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 
+@@ -486,8 +483,13 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	t->sio_cpu = readl(t->east + T6020_EAST_SIO_CPU);
+ 	writel(t->sio & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO);
+ 	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO, PS_ACTUAL, (t->sio & 0xf) << 4);
+-	writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
+-	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL, (t->sio_cpu & 0xf) << 4);
++	if (READ_ONCE(t6020_sio_cpu_off)) {
++		t6020_ps_off(t, t->east + T6020_EAST_SIO_CPU, &t->sio_cpu);
++	} else {
++		writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
++		t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL,
++					  (t->sio_cpu & 0xf) << 4);
++	}
+ 	sleep_note(s, 0x93);
+ 	/* ATC: PCIe children first, then the commons */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_atc); i++)
+@@ -591,12 +593,6 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	if (READ_ONCE(t6020_asc_late))
+ 		t6020_halt_ascs(t);
+ 
+-	/* For a reset: the commit's poll timeouts, the macOS-off words still on, the parked cores' stop */
+-	if (sleep_notes_on(s)) {
+-		sleep_pmu_write(s, 0x6024, min_t(u32, t->timeouts, 0xff));
+-		sleep_pmu_write(s, 0x6025, min_t(u32, t->off_on_after, 0xff));
+-		sleep_pmu_write(s, 0x6026, (u8)s->cpus_stop_ret);
+-	}
+ 	sleep_note(s, 0x9d);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 	dsb(sy);
+@@ -609,100 +605,86 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+  * boot core, GH-5 C4/C5); Aura's entry, too, has only the timer after them.
+  */
+ /*
+- * Bring-up (C41): full two-way PMGR parity against macOS at the commit (bits 0-7),
+- * written to non-colliding PMU legacy scratch bytes (avoids 0x6004, 0x600f, 0x6010,
+- * 0x601d..0x601f, 0x6027):
+- *   0x6005: total mismatches (both directions, i >= 15, pa != 0x29e280000)
+- *   0x6006: macOS-ON mismatches (mac_lo != 0 && v != mac_lo)
+- *   0x6007: macOS-OFF mismatches (mac_lo == 0 && v != 0)
+- *   0x6008..0x6009: first_off_idx (u16 LE, 0xffff if none); 0x600a: first_off_val
+- *   0x600b: 0xc4 marker
+- *   0x6011..0x601c (bytes 0..11) + 0x6020 (byte 12): 13-byte (104-bit) bitmap of
+- *     all 103 macOS-ON words (in t6020_macos_ps[] order) that differ from mac_lo
+- *   0x6021..0x6026: actual low bytes of the first 6 mismatched macOS-ON words
++ * Bring-up (C47): compact commit-point telemetry to non-colliding PMU legacy scratch bytes
++ * (avoids 0x6004, 0x600f, 0x6010, 0x601d..0x601f, 0x6020, 0x6027):
++ *   0x6005: 0xc7 marker
++ *   0x6006: t->timeouts (capped 255)
++ *   0x6007: flags (sep_gated<<7 | enclave<<6 | afr_lowered<<5 | pcie_rc<<4 | asc_halted&0xf)
++ *   0x6008: t->off_on_after
++ *   0x6009: (u8)s->cpus_stop_ret
++ *   0x600a: pend (armed wake sources already latched at entry)
++ *   0x600b: final SIO_CPU low byte
++ *   0x600c: final SEP low byte
++ *   0x600d: final SEP high byte (bits 31:24)
++ *   0x600e: initial SIO_CPU low byte (before commit_regs)
++ *   0x6011..0x6018: apple_sleep_coprocs[0..7] stop status (0xff unused, 0x00 !stopped,
++ *     0x01 stopped & ret==0, 0x80|(-ret & 0x7f) if stop_ret != 0)
++ *   0x6019..0x601c: pre-halt ASC_CPU_CONTROL (+0x44) low byte for GFX, ANS, SIO, PMP (0xee if PS off)
++ *   0x6021: toggles (wake_mask|replay<<1|raise_on<<2|sio_cpu_off<<3|smc_defer<<4)
++ *   0x6022..0x6023: wake_mask[0] byte 0 and byte 3 read back from HW
++ *   0x6024: final SIO low byte
++ *   0x6025..0x6026: final CLUSTER_E and CLUSTER_P0 low bytes
+  */
+-static void t6020_compare_macos(struct apple_sleep *s)
++static void t6020_commit_telemetry(struct apple_sleep *s)
+ {
+-	u8 on_bmap[13] = { 0 };
+-	u8 on_vals[6] = { 0 };
+-	unsigned int i, on_idx = 0, n_tot = 0, n_on = 0, n_off = 0;
+-	u16 first_off_idx = 0xffff;
+-	u8 first_off_val = 0;
++	struct t6020_sleep *t = &t6020_sleep;
++	unsigned int i, pend = 0;
++	u32 sep_now = readl(t->east + T6020_EAST_SEP);
++	u32 wm0 = readl(s->wake + T6020_WAKE_MASK);
+ 
+ 	if (!sleep_notes_on(s))
+ 		return;
+-	for (i = 15; i < ARRAY_SIZE(t6020_macos_ps); i++) {
+-		u64 pa = t6020_macos_ps[i].pa;
+-		u8 mac_lo = t6020_macos_ps[i].val & 0xff;
+-		void __iomem *r;
+-		u8 v;
++	for (i = 0; i < T6020_WAKE_WORDS; i++)
++		pend += hweight32(t->wake_entry[i] & s->wake_armed[i]);
+ 
+-		if (pa == 0x29e280000ULL)
+-			continue;
+-		r = t6020_reg(pa);
+-		if (mac_lo) {
+-			unsigned int bit = on_idx++;
++	sleep_pmu_write(s, 0x6005, 0xc7);
++	sleep_pmu_write(s, 0x6006, min_t(u32, t->timeouts, 0xff));
++	sleep_pmu_write(s, 0x6007, (t->sep_gated ? 0x80 : 0) |
++				   (apple_sleep_enclave.stop ? 0x40 : 0) |
++				   (t->afr_lowered ? 0x20 : 0) |
++				   (t->pcie_rc ? 0x10 : 0) |
++				   (t->asc_halted & 0xf));
++	sleep_pmu_write(s, 0x6008, min_t(u32, t->off_on_after, 0xff));
++	sleep_pmu_write(s, 0x6009, (u8)s->cpus_stop_ret);
++	sleep_pmu_write(s, 0x600a, min(pend, 255U));
++	sleep_pmu_write(s, 0x600b, readl(t->east + T6020_EAST_SIO_CPU) & 0xff);
++	sleep_pmu_write(s, 0x600c, sep_now & 0xff);
++	sleep_pmu_write(s, 0x600d, (sep_now >> 24) & 0xff);
++	sleep_pmu_write(s, 0x600e, t->sio_cpu & 0xff);
+ 
+-			if (!r)
+-				continue;
+-			v = readl(r) & 0xff;
+-			if (v != mac_lo) {
+-				if (bit < sizeof(on_bmap) * 8)
+-					on_bmap[bit >> 3] |= BIT(bit & 7);
+-				if (n_on < ARRAY_SIZE(on_vals))
+-					on_vals[n_on] = v;
+-				n_on++;
+-				n_tot++;
+-			}
+-		} else {
+-			if (!r)
+-				continue;
+-			v = readl(r) & 0xff;
+-			if (v != 0) {
+-				if (!n_off) {
+-					first_off_idx = i;
+-					first_off_val = v;
+-				}
+-				n_off++;
+-				n_tot++;
+-			}
++	for (i = 0; i < 8; i++) {
++		u8 v = 0xff;
++
++		if (i < SLEEP_COPROCS && apple_sleep_coprocs[i].dev &&
++		    apple_sleep_coprocs[i].ready) {
++			int r = apple_sleep_coprocs[i].stop_ret;
++
++			if (r)
++				v = 0x80 | ((u8)(-r) & 0x7f);
++			else
++				v = apple_sleep_coprocs[i].stopped ? 0x01 : 0x00;
+ 		}
++		sleep_pmu_write(s, 0x6011 + i, v);
+ 	}
+-	sleep_pmu_write(s, 0x6005, min(n_tot, 255U));
+-	sleep_pmu_write(s, 0x6006, min(n_on, 255U));
+-	sleep_pmu_write(s, 0x6007, min(n_off, 255U));
+-	sleep_pmu_write(s, 0x6008, first_off_idx & 0xff);
+-	sleep_pmu_write(s, 0x6009, first_off_idx >> 8);
+-	sleep_pmu_write(s, 0x600a, first_off_val);
+-	sleep_pmu_write(s, 0x600b, 0xc4);
+-	for (i = 0; i < 12; i++)
+-		sleep_pmu_write(s, 0x6011 + i, on_bmap[i]);
+-	sleep_pmu_write(s, 0x600c, on_bmap[12]);
+-	for (i = 0; i < ARRAY_SIZE(on_vals); i++)
+-		sleep_pmu_write(s, 0x6021 + i, on_vals[i]);
++	for (i = 0; i < ARRAY_SIZE(t6020_asc) && i < 4; i++)
++		sleep_pmu_write(s, 0x6019 + i, t->asc_ctrl_pre[i]);
++
++	sleep_pmu_write(s, 0x6021, (READ_ONCE(t6020_wake_mask_write) ? 0x01 : 0) |
++				   (READ_ONCE(t6020_replay) ? 0x02 : 0) |
++				   (READ_ONCE(t6020_raise_on) ? 0x04 : 0) |
++				   (READ_ONCE(t6020_sio_cpu_off) ? 0x08 : 0) |
++				   (apple_sleep_smc_defer_notice() ? 0x10 : 0));
++	sleep_pmu_write(s, 0x6022, wm0 & 0xff);
++	sleep_pmu_write(s, 0x6023, (wm0 >> 24) & 0xff);
++	sleep_pmu_write(s, 0x6024, readl(t->east + T6020_EAST_SIO) & 0xff);
++	sleep_pmu_write(s, 0x6025, readl(s->ps + T6020_CLUSTER_E) & 0xff);
++	sleep_pmu_write(s, 0x6026, readl(s->ps + T6020_CLUSTER_P0) & 0xff);
+ }
+ 
+ static void t6020_pre_commit(struct apple_sleep *s)
+ {
+-	struct t6020_sleep *t = &t6020_sleep;
+-
+-	/* DIAGNOSTIC (GH-5 C28): the commit's own counters, as the finish report would have them */
+-	if (sleep_notes_on(s)) {
+-		sleep_pmu_write(s, 0x600b, min(t->timeouts, 255U));
+-		sleep_pmu_write(s, 0x600c, (t->sep_gated ? 0x80 : 0) | (apple_sleep_enclave.stop ? 0x40 : 0) |
+-					   (t->afr_lowered ? 0x20 : 0) | (t->pcie_rc ? 0x10 : 0) | (t->asc_halted & 0xf));
+-		sleep_pmu_write(s, 0x600d, min(t->off_on_after, 255U));
+-		{
+-			unsigned int k, pend = 0;
+-
+-			/* C30: armed wake sources already latched at the commit */
+-			for (k = 0; k < T6020_WAKE_WORDS; k++)
+-				pend += hweight32(t->wake_entry[k] & s->wake_armed[k]);
+-			sleep_pmu_write(s, 0x600e, min(pend, 255U));
+-		}
+-	}
+ 	t8103_pre_commit(s);
+-	t6020_compare_macos(s);
++	t6020_commit_telemetry(s);
+ 	sleep_note(s, 0xb8);
+ 	if (READ_ONCE(t6020_replay))
+ 		t6020_replay_mem();
+@@ -912,7 +894,7 @@ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	 * arm64_stall_sleep order). Sent deep before the commit, the entry never completed and the
+ 	 * commit's WD2 reset the SoC (GH-5 C9).
+ 	 */
+-	.boot_wfi_delay_ms = 3,
++	.boot_wfi_delay_ms = 10,
+ 	.own_wake = true,
+ 	.wdt_wd1 = true,
+ 	.hid4_unblock = true,

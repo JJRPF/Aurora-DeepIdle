@@ -1,7 +1,7 @@
 From 93d013e0b397f199b84e9838f9ed942e510a1b11 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Mon, 30 Nov 2026 23:20:15 -0500
-Subject: [PATCH 4/7] C41 debug: full two-way PMGR parity bitmap to
+Subject: [PATCH 4/8] C41 debug: full two-way PMGR parity bitmap to
  non-colliding PMU scratch
 
 ---
@@ -129,6 +129,3 @@ index 271c9002b05c..b2b1f1737a88 100644
  }
  
  static void t6020_pre_commit(struct apple_sleep *s)
--- 
-2.56.1
-
