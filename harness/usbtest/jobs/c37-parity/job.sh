@@ -14,7 +14,8 @@ w $P/untested_commit 1
 # C37: Aura 130 parity (psci_ctl[5] = 241): no memory replay, the coprocessors halted last
 [ -n "${T6020_REPLAY:-}" ] && w $P/t6020_replay $T6020_REPLAY
 [ -n "${ASC_LATE:-}" ] && w $P/t6020_asc_late $ASC_LATE
-log "C37 t6020_replay=$(cat $P/t6020_replay 2>&1) t6020_asc_late=$(cat $P/t6020_asc_late 2>&1)"
+[ -n "${T6020_WAKE_MASK:-}" ] && w $P/t6020_wake_mask $T6020_WAKE_MASK
+log "C37 t6020_replay=$(cat $P/t6020_replay 2>&1) t6020_asc_late=$(cat $P/t6020_asc_late 2>&1) t6020_wake_mask=$(cat $P/t6020_wake_mask 2>&1)"
 K=/sys/module/apple_wdt/parameters/suspend_keepalive
 [ -n "${KEEPALIVE:-}" ] && [ -e $K ] && w $K 1
 [ -e $P/deadman_s ] && w $P/deadman_s ${DEADMAN:-90}
