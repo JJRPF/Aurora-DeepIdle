@@ -6785,3 +6785,14 @@ Everything else (180 domains) matches. **The port keeps the display coprocessors
 - **Order (my plan + Neon's, one boot each):** C36 core-point dump vs B28 → B30/B31 isolate B29 → C37 replay off (job c37-parity: T6020_REPLAY=0; ASC_LATE dropped) → C38 dump at the commit (PMU scratch) → C39 Aura's SEP step, no PCIe RC, no lower_macos_off → C40 commit tail parity.
 - C36 armed (UKI deeptest.efi.c36 0a1f44fcc124204c, boot-test.bin.port5, job c36-core).
 - **Paused by the owner** before C36 ran: DJ reports he got past the blocker. C36 was interrupted; nothing is armed. Waiting for the owner.
+
+### 2026-11-30: what DJ's T6030 (M3 Pro) write-up changes for us (no run)
+DJ's stage-1 stall (engine starts, WD2 resets ~60 s after the commit) is the same as our driver-route C runs. He fixed it by bringing every PMGR power word at the commit to macOS parity in one image (51 differing words, both directions), checking 0 mismatches at the commit, and only then bisecting. One hypothesis per run had cost him 4 days.
+Our own data has the same gap:
+- C20 only enforced one direction: every macOS-off word is off. The other direction was never closed. C13 found words that are **off here but 0xff (on) on macOS**: GPIO, PMGR_SOC_OCLA, AFNC1_IOA, AFNC1_LS, AFNC1_LW1. DJ's list for T6030 had the same kind of words (GPIO, DWI, I2C, SPI, UART: on+AUTO on macOS, off on Linux).
+- The mismatch count at 0x600f was "unreliable" because 0x600f is the kernel's shutdown-flag nvmem cell (bit 3), a scratch-slot collision. Move the count and the index list to a free range, record every mismatch, not just the first six, and clear them before each run.
+Next, when the owner unpauses:
+1. C41: a full two-way parity dump at the commit (all 374 words, low byte) to a non-colliding range.
+2. Raise the macOS-on words we leave off, in the same image as the existing lowering.
+3. Long-alarm control to tell a real stage-1 pass from a stall.
+Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC), drain the SLC before the commit, undo our lowering early in .wake, and restore gated clocks before PHY domains.
