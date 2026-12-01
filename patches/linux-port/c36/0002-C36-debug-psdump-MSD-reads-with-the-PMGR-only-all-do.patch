@@ -1,7 +1,7 @@
 From 66bc5f48d49f1875e5e5bfd1b8672adac938a2aa Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Mon, 30 Nov 2026 21:58:17 -0500
-Subject: [PATCH 2/6] C36 debug: psdump MSD reads with the PMGR-only,
+Subject: [PATCH 2/7] C36 debug: psdump MSD reads with the PMGR-only,
  all-domains-on guard
 
 ---

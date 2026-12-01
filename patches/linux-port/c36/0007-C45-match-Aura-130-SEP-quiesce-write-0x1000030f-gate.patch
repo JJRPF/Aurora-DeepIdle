@@ -1,0 +1,61 @@
+From 414302c60f01838b3c1c481afc17a3306f3006c7 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 07:05:45 -0500
+Subject: [PATCH 7/7] C45: match Aura 130 SEP quiesce write (0x1000030f); gate
+ t6020_raise_on (default 0)
+
+---
+ drivers/soc/apple/sleep-t6020.h | 19 ++++++++++++-------
+ 1 file changed, 12 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 56257e951d6e..40dd84025f81 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -113,6 +113,8 @@ module_param_named(t6020_replay, t6020_replay, bool, 0644);
+ /* DEBUG (GH-5 C37): Aura 130 halts the coprocessors last, after the AMCC step (psci_quiesce_asc) */
+ static bool t6020_asc_late;
+ module_param_named(t6020_asc_late, t6020_asc_late, bool, 0644);
++static bool t6020_raise_on;
++module_param_named(t6020_raise_on, t6020_raise_on, bool, 0644);
+ MODULE_PARM_DESC(t6020_wake_mask, "T6020: write the wake mask and clear the latched status at the commit (0 = leave iBoot's, as Aura)");
+ 
+ static struct t6020_sleep {
+@@ -459,13 +461,15 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	/* A hang in the writes below still ends in a reset. */
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 
+-	/* SEP quiesced first, the way the PMGR's own sleep request does */
++	/* SEP quiesced first, matching Aura 130's psci_quiesce_sep (0x1000030f) */
+ 	if (apple_sleep_enclave.stop) {
++		readl_poll_timeout_atomic(t->east + T6020_EAST_SEP, v,
++					  (v >> 24) == 0x10, 1000, 500000);
++		writel(0x1000030f, t->east + T6020_EAST_SEP);
++		dsb(sy);
++		udelay(1000);
+ 		v = readl(t->east + T6020_EAST_SEP);
+-		writel((v & ~0x0f000700U) | BIT(10), t->east + T6020_EAST_SEP);
+-		t->sep_gated = readl_poll_timeout_atomic(t->east + T6020_EAST_SEP, v,
+-							 !FIELD_GET(PS_ACTUAL, v), 10,
+-							 T6020_SEP_GATE_US);
++		t->sep_gated = (v >> 24) != 0x10 || (v & 0xff) != 0x0f;
+ 	}
+ 	sleep_note(s, 0x91);
+ 	if (!READ_ONCE(t6020_asc_late))
+@@ -510,10 +514,11 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
+ 		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
+ 	sleep_note(s, 0x96);
+-	/* Every other word macOS has off, and every word macOS has on */
++	/* Every other word macOS has off, and optionally every word macOS has on */
+ 	t->off_on_before = t6020_macos_off_on();
+ 	t6020_lower_macos_off(t);
+-	t6020_raise_macos_on(t);
++	if (READ_ONCE(t6020_raise_on))
++		t6020_raise_macos_on(t);
+ 	t->off_on_after = t6020_macos_off_on();
+ 	dsb(sy);
+ 	sleep_note(s, 0x97);
+-- 
+2.56.1
+
