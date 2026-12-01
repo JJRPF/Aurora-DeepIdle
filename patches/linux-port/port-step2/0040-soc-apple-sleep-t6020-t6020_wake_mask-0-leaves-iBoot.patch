@@ -1,0 +1,63 @@
+From 1d2983a6634ef50f6938ba7c0010b4be31ed7315 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:29:45 -0500
+Subject: [PATCH 40/46] soc: apple: sleep: t6020: t6020_wake_mask=0 leaves
+ iBoot's wake mask and status at the commit, as Aura; note latched armed
+ sources
+
+---
+ drivers/soc/apple/sleep-t6020.h | 22 +++++++++++++++++++---
+ 1 file changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index d2dcb30bea97..ee1869b61eb1 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -105,6 +105,10 @@ static const u32 t6020_wake_sources[T6020_WAKE_WORDS] = {
+ 	0x0c005000, 0x005e0900, 0x04200000, 0xc0000000, 0x0000003f, 0, 0x80000000, 0, 0,
+ };
+ 
++static bool t6020_wake_mask_write = true;
++module_param_named(t6020_wake_mask, t6020_wake_mask_write, bool, 0644);
++MODULE_PARM_DESC(t6020_wake_mask, "T6020: write the wake mask and clear the latched status at the commit (0 = leave iBoot's, as Aura)");
++
+ static struct t6020_sleep {
+ 	void __iomem *east, *mini, *clkgen, *pll;
+ 	bool saved, attempt, committed, aic_masked;
+@@ -478,13 +482,18 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	for (i = 0; i < T6020_WAKE_WORDS; i++) {
+ 		u32 mask = t6020_wake_valid[i] & ~t6020_wanted(i);
+ 
+-		writel(mask, s->wake + T6020_WAKE_MASK + 4 * i);
++		/* GH-5 C30: Aura 130 leaves iBoot's mask and the latched status alone */
++		if (!READ_ONCE(t6020_wake_mask_write))
++			mask = readl(s->wake + T6020_WAKE_MASK + 4 * i);
++		else
++			writel(mask, s->wake + T6020_WAKE_MASK + 4 * i);
+ 		s->wake_armed[i] = t6020_wake_valid[i] & ~mask;
+ 	}
+ 	for (i = 0; i < T6020_WAKE_WORDS; i++) {
+ 		v = readl(s->wake + T6020_WAKE_STATUS + 4 * i);
+ 		t->wake_entry[i] = v;
+-		writel(v, s->wake + T6020_WAKE_STATUS + 4 * i);
++		if (READ_ONCE(t6020_wake_mask_write))
++			writel(v, s->wake + T6020_WAKE_STATUS + 4 * i);
+ 	}
+ 
+ 	sleep_note(s, 0x99);
+@@ -617,7 +626,14 @@ static void t6020_pre_commit(struct apple_sleep *s)
+ 		sleep_pmu_write(s, 0x600c, (t->sep_gated ? 0x80 : 0) | (apple_sleep_enclave.stop ? 0x40 : 0) |
+ 					   (t->afr_lowered ? 0x20 : 0) | (t->pcie_rc ? 0x10 : 0) | (t->asc_halted & 0xf));
+ 		sleep_pmu_write(s, 0x600d, min(t->off_on_after, 255U));
+-		sleep_pmu_write(s, 0x600e, min(t->nlowered, 255U));
++		{
++			unsigned int k, pend = 0;
++
++			/* C30: armed wake sources already latched at the commit */
++			for (k = 0; k < T6020_WAKE_WORDS; k++)
++				pend += hweight32(t->wake_entry[k] & s->wake_armed[k]);
++			sleep_pmu_write(s, 0x600e, min(pend, 255U));
++		}
+ 	}
+ 	t8103_pre_commit(s);
+ 	sleep_note(s, 0xb8);

@@ -1,0 +1,82 @@
+From cf7099e1b80f991615ea23f52e8558255f8b7a3b Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:43:41 -0500
+Subject: [PATCH 21/46] soc: apple: sleep: T6020 bring-up notes from its commit
+ to pre_commit
+
+Notes between the AIC mask and ack (0xbd, 0xbe), after commit_regs
+(0xbf), around each PoC clean of the HID4 unblock (0xc0 to 0xc4) and
+after the mailbox's (0xc5), to place the stall GH-5 C4 to C7 show.
+---
+ drivers/soc/apple/sleep-t6020.h |  2 ++
+ drivers/soc/apple/sleep.c       | 16 ++++++++++++++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index ed0349a483ec..b5236ebf4bf2 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -524,7 +524,9 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	sleep_note(s, 0x9d);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 	/* Every interrupt line masked, then one already raised taken */
++	sleep_note(s, 0xbd);
+ 	t8103_aic_mask_all();
++	sleep_note(s, 0xbe);
+ 	aic_sleep_ack();
+ 	dsb(sy);
+ }
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 5eafa3653cd0..34b342d6b338 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5811,19 +5811,31 @@ static void sleep_hid4_unblock_clean(struct apple_sleep *s)
+ {
+ 	u64 mask = SLEEP_HID4_DISABLE_DC_MVA | SLEEP_HID4_DISABLE_DC_SW_L2;
+ 
++	bool n = s->soc->pmu_note_mirror;
++
+ 	if (!s->soc->hid4_unblock)
+ 		return;
++	if (n)
++		sleep_note(s, 0xc0);
+ 	if (read_cpuid_mpidr() & SLEEP_MPIDR_P_CORE)
+ 		write_sysreg_s(read_sysreg_s(SLEEP_SYS_HID4) & ~mask, SLEEP_SYS_HID4);
+ 	else
+ 		write_sysreg_s(read_sysreg_s(SLEEP_SYS_EHID4) & ~mask, SLEEP_SYS_EHID4);
+ 	isb();
++	if (n)
++		sleep_note(s, 0xc1);
+ 	/* what the resume reads: the driver's state, the mailbox, the saved contexts, the kernel image and its tables */
+ 	dcache_clean_poc((unsigned long)s, (unsigned long)(s + 1));
++	if (n)
++		sleep_note(s, 0xc2);
+ 	dcache_clean_poc((unsigned long)_text, (unsigned long)_end);
++	if (n)
++		sleep_note(s, 0xc3);
+ 	dcache_clean_poc((unsigned long)sleep_save_stash,
+ 			 (unsigned long)sleep_save_stash + mpidr_hash_size() * sizeof(*sleep_save_stash));
+ 	dsb(sy);
++	if (n)
++		sleep_note(s, 0xc4);
+ }
+ 
+ static int apple_sleep_commit(unsigned long unused)
+@@ -5857,6 +5869,8 @@ static int apple_sleep_commit(unsigned long unused)
+ 	if (s->soc->ops->commit_regs) {
+ 		/* A SoC whose irreversible steps share nothing with the ones below. */
+ 		s->soc->ops->commit_regs(s);
++		if (s->soc->pmu_note_mirror)
++			sleep_note(s, 0xbf);
+ 	} else {
+ 		s->soc->ops->lower_io(s);
+ 		apple_sleep_arm_wd2(s);
+@@ -5876,6 +5890,8 @@ static int apple_sleep_commit(unsigned long unused)
+ 	WRITE_ONCE(s->mbox->resume_pa, __pa_symbol(s->soc->ops->resume));
+ 	sleep_hid4_unblock_clean(s);
+ 	dcache_clean_poc((unsigned long)s->mbox, (unsigned long)(s->mbox + 1));
++	if (s->soc->pmu_note_mirror)
++		sleep_note(s, 0xc5);
+ 	if (s->soc->ops->pre_commit)
+ 		s->soc->ops->pre_commit(s);
+ 	dsb(sy);

@@ -1,0 +1,57 @@
+From d0ba636b344869352080d5fb2276cdae4fd84c4a Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Fri, 27 Nov 2026 17:52:52 -0500
+Subject: [PATCH 06/46] watchdog: apple: bring-up suspend_keepalive; arm64:
+ dts: t602x: ane_dart0 on ps_ane_sys
+
+---
+ arch/arm64/boot/dts/apple/t602x-die0.dtsi |  2 +-
+ drivers/watchdog/apple_wdt.c              | 15 +++++++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/apple/t602x-die0.dtsi b/arch/arm64/boot/dts/apple/t602x-die0.dtsi
+index 7c1799131b46..e0f70454003f 100644
+--- a/arch/arm64/boot/dts/apple/t602x-die0.dtsi
++++ b/arch/arm64/boot/dts/apple/t602x-die0.dtsi
+@@ -23,7 +23,7 @@ ane_dart0: iommu@285800000 {
+ 		#iommu-cells = <1>;
+ 		interrupt-parent = <&aic>;
+ 		interrupts = <AIC_IRQ 0 885 IRQ_TYPE_LEVEL_HIGH>;
+-		power-domains = <&ps_pmp>;
++		power-domains = <&ps_ane_sys>;
+ 		status = "disabled";
+ 	};
+ 
+diff --git a/drivers/watchdog/apple_wdt.c b/drivers/watchdog/apple_wdt.c
+index 1300a00d5cd6..becdc9730be0 100644
+--- a/drivers/watchdog/apple_wdt.c
++++ b/drivers/watchdog/apple_wdt.c
+@@ -66,6 +66,15 @@
+ 
+ #define APPLE_WDT_TIMEOUT_DEFAULT	30
+ 
++/*
++ * Bring-up: leave the dog running through a suspend and re-arm it at the start, so a suspend that
++ * stalls the CPU (nothing runs to feed it) ends in a reset after the timeout instead of a hang.
++ * A suspend that sleep.c owns the dog for (apple_sleep_wdt_active) is untouched.
++ */
++static bool suspend_keepalive;
++module_param(suspend_keepalive, bool, 0644);
++MODULE_PARM_DESC(suspend_keepalive, "Keep the watchdog running across a suspend (bring-up)");
++
+ struct apple_wdt {
+ 	struct watchdog_device wdd;
+ 	void __iomem *regs;
+@@ -385,6 +394,12 @@ static int apple_wdt_suspend(struct device *dev)
+ 	if (wdt->reconfig && apple_sleep_wdt_active(dev))
+ 		return 0;
+ 
++	if (READ_ONCE(suspend_keepalive) &&
++	    (watchdog_active(&wdt->wdd) || watchdog_hw_running(&wdt->wdd))) {
++		apple_wdt_ping(&wdt->wdd);
++		return 0;
++	}
++
+ 	if (watchdog_active(&wdt->wdd) || watchdog_hw_running(&wdt->wdd))
+ 		apple_wdt_stop(&wdt->wdd);
+ 

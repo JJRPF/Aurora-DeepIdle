@@ -1,0 +1,51 @@
+From cb318c1be367ca437e2194f20653858ec1bcb338 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 08:00:06 -0500
+Subject: [PATCH 15/24] bisect-psci B8: 0x601e = a8/a9 after SYSTEM_SUSPEND
+ returns (survives Aura's reset record)
+
+---
+ drivers/base/power/main.c    | 9 +++++++++
+ drivers/firmware/psci/psci.c | 2 ++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
+index 061be0eee3fe..cbf59a293f5d 100644
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -313,6 +313,15 @@ void dpm_s2r_mark(u8 step, const char *tag)
+ }
+ EXPORT_SYMBOL_GPL(dpm_s2r_mark);
+ 
++/* bisect-psci: one byte outside 0x6004..0x6008, which Aura's reset record overwrites */
++void dpm_s2r_byte(u16 reg, u8 val);
++void dpm_s2r_byte(u16 reg, u8 val)
++{
++	if (pm_crumb_ready())
++		pm_crumb_write(reg, &val, 1);
++}
++EXPORT_SYMBOL_GPL(dpm_s2r_byte);
++
+ static void pm_crumb_dev(struct device *dev, pm_message_t state, const char *info, bool done)
+ {
+ 	u8 name[8] = {}, code = 0xd0;
+diff --git a/drivers/firmware/psci/psci.c b/drivers/firmware/psci/psci.c
+index 91855fdea916..70c0a69f804a 100644
+--- a/drivers/firmware/psci/psci.c
++++ b/drivers/firmware/psci/psci.c
+@@ -24,6 +24,7 @@
+ #include <uapi/linux/psci.h>
+ 
+ void dpm_s2r_mark(u8 step, const char *tag);	/* bisect-psci */
++void dpm_s2r_byte(u16 reg, u8 val);
+ 
+ #include <asm/cpuidle.h>
+ #include <asm/cputype.h>
+@@ -617,6 +618,7 @@ static int psci_system_suspend_enter(suspend_state_t state)
+ 		tag[4] = ret ? '-' : '0';
+ 		tag[5] = '0' + (abs(ret) % 10);
+ 		dpm_s2r_mark(8, tag);	/* bisect-psci: Aura returned */
++		dpm_s2r_byte(0x601e, ret ? 0xa9 : 0xa8);
+ 	}
+ #if IS_ENABLED(CONFIG_EFI) && IS_ENABLED(CONFIG_ARM64)
+ 	/* A successful suspend resumed at cpu_resume: the EFI call never unwound */

@@ -1,0 +1,107 @@
+From d5a0e6dbdf6be708336ee07f254edae8f0fb25de Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 20:18:16 -0500
+Subject: [PATCH 09/24] bisect-psci: pm_crumb marks after noirq: 1 cpusoff 2
+ cpusdn 3 syscore 4 enter 5 psci 6 die<n> 7 kil<n>
+
+---
+ arch/arm64/kernel/psci.c     | 9 +++++++++
+ drivers/firmware/psci/psci.c | 3 +++
+ kernel/power/suspend.c       | 6 ++++++
+ 3 files changed, 18 insertions(+)
+
+diff --git a/arch/arm64/kernel/psci.c b/arch/arm64/kernel/psci.c
+index fabd732d0a2d..58ce916e90e2 100644
+--- a/arch/arm64/kernel/psci.c
++++ b/arch/arm64/kernel/psci.c
+@@ -65,6 +65,8 @@ static int cpu_psci_cpu_disable(unsigned int cpu)
+ 	return 0;
+ }
+ 
++void dpm_s2r_mark(u8 step, const char *tag);
++
+ static void cpu_psci_cpu_die(unsigned int cpu)
+ {
+ 	/*
+@@ -73,7 +75,10 @@ static void cpu_psci_cpu_die(unsigned int cpu)
+ 	 */
+ 	u32 state = PSCI_POWER_STATE_TYPE_POWER_DOWN <<
+ 		    PSCI_0_2_POWER_STATE_TYPE_SHIFT;
++	char tag[8] = "die ";
+ 
++	tag[4] = '0' + cpu % 10;
++	dpm_s2r_mark(6, tag);	/* bisect-psci */
+ 	psci_ops.cpu_off(state);
+ }
+ 
+@@ -95,8 +100,12 @@ static int cpu_psci_cpu_kill(unsigned int cpu)
+ 	do {
+ 		err = psci_ops.affinity_info(cpu_logical_map(cpu), 0);
+ 		if (err == PSCI_0_2_AFFINITY_LEVEL_OFF) {
++			char tag[8] = "kil ";
++
+ 			pr_info("CPU%d killed (polled %d ms)\n", cpu,
+ 				jiffies_to_msecs(jiffies - start));
++			tag[4] = '0' + cpu % 10;
++			dpm_s2r_mark(7, tag);	/* bisect-psci */
+ 			return 0;
+ 		}
+ 
+diff --git a/drivers/firmware/psci/psci.c b/drivers/firmware/psci/psci.c
+index b6927520b206..28d08d97661b 100644
+--- a/drivers/firmware/psci/psci.c
++++ b/drivers/firmware/psci/psci.c
+@@ -23,6 +23,8 @@
+ 
+ #include <uapi/linux/psci.h>
+ 
++void dpm_s2r_mark(u8 step, const char *tag);	/* bisect-psci */
++
+ #include <asm/cpuidle.h>
+ #include <asm/cputype.h>
+ #include <asm/efi.h>
+@@ -607,6 +609,7 @@ static int psci_system_suspend_enter(suspend_state_t state)
+ 
+ 	pm_set_resume_via_firmware();
+ 
++	dpm_s2r_mark(5, "psci");
+ 	ret = cpu_suspend(0, psci_system_suspend);
+ #if IS_ENABLED(CONFIG_EFI) && IS_ENABLED(CONFIG_ARM64)
+ 	/* A successful suspend resumed at cpu_resume: the EFI call never unwound */
+diff --git a/kernel/power/suspend.c b/kernel/power/suspend.c
+index f47ca01fb520..4c6dfc7689f9 100644
+--- a/kernel/power/suspend.c
++++ b/kernel/power/suspend.c
+@@ -34,6 +34,8 @@
+ 
+ #include "power.h"
+ 
++void dpm_s2r_mark(u8 step, const char *tag);	/* bisect-psci */
++
+ const char * const pm_labels[] = {
+ 	[PM_SUSPEND_TO_IDLE] = "freeze",
+ 	[PM_SUSPEND_STANDBY] = "standby",
+@@ -450,7 +452,9 @@ static int suspend_enter(suspend_state_t state, bool *wakeup)
+ 		goto Platform_wake;
+ 	}
+ 
++	dpm_s2r_mark(1, "cpusoff");
+ 	error = pm_sleep_disable_secondary_cpus();
++	dpm_s2r_mark(2, "cpusdn");
+ 	if (error || suspend_test(TEST_CPUS))
+ 		goto Enable_cpus;
+ 
+@@ -460,11 +464,13 @@ static int suspend_enter(suspend_state_t state, bool *wakeup)
+ 	system_state = SYSTEM_SUSPEND;
+ 
+ 	error = syscore_suspend();
++	dpm_s2r_mark(3, "syscore");
+ 	if (!error) {
+ 		*wakeup = pm_wakeup_pending();
+ 		if (!(suspend_test(TEST_CORE) || *wakeup)) {
+ 			trace_suspend_resume(TPS("machine_suspend"),
+ 				state, true);
++			dpm_s2r_mark(4, "enter");
+ 			error = suspend_ops->enter(state);
+ 			trace_suspend_resume(TPS("machine_suspend"),
+ 				state, false);

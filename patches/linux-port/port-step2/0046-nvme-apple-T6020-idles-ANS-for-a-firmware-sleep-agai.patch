@@ -1,0 +1,33 @@
+From 0dd1724559e828f588837c2d7b30634d84a3ccb9 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 21:23:18 -0500
+Subject: [PATCH 46/46] nvme-apple: T6020 idles ANS for a firmware sleep again
+
+c836c4fa00c0 made T6020 shut ANS down for a firmware sleep and
+cold-start it on resume, because after the kernel's own commit the
+idled firmware never acknowledged IOP power. With the PMP stopped
+before the monitor's commit (Aura 130, PSCI SYSTEM_SUSPEND), the cold
+start fails the same way (IOP power ack -62, ANS does not boot), while
+the idle path, with its buffers retained, the SART saved and
+fw_sleep_restart on resume, brings ANS back as on the old route.
+
+Tested: J414s, port kernel on Aura 130, real sleep with a 30 s RTC
+wake: wakes, NVMe back (64 MiB read at 3.1 GB/s, filesystem mounted).
+Risk: the kernel's own commit route (apple_sleep.deep=1) on T6020
+goes back to the idle path; that route does not wake yet either way.
+---
+ drivers/nvme/host/apple.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/nvme/host/apple.c b/drivers/nvme/host/apple.c
+index 39eb1229b635..69301e19f77a 100644
+--- a/drivers/nvme/host/apple.c
++++ b/drivers/nvme/host/apple.c
+@@ -3575,7 +3575,6 @@ static const struct apple_nvme_hw apple_nvme_t8103_hw = {
+ static const struct apple_nvme_hw apple_nvme_t6020_hw = {
+ 	.has_lsq_nvmmu = true,
+ 	.has_queue_count = true,
+-	.sleep_cold = true,
+ 	.max_queue_depth = 64,
+ };
+ 

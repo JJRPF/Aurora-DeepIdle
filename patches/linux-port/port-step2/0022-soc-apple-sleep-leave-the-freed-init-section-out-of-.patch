@@ -1,0 +1,34 @@
+From 396e0b767ffdeb8185100a6e65b08faf276c3569 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:48:22 -0500
+Subject: [PATCH 22/46] soc: apple: sleep: leave the freed init section out of
+ the image clean
+
+free_initmem() unmaps __init_begin to __init_end from the kernel image's
+mapping, so the HID4 unblock's PoC clean of _text to _end faulted there,
+with interrupts off and nothing to report it: on T6020, the only SoC that
+takes this path, the boot core never reached the S2R timer and WD2 reset
+the SoC. Clean the image around it.
+---
+ drivers/soc/apple/sleep.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 34b342d6b338..5263dcd7a1ee 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5828,7 +5828,13 @@ static void sleep_hid4_unblock_clean(struct apple_sleep *s)
+ 	dcache_clean_poc((unsigned long)s, (unsigned long)(s + 1));
+ 	if (n)
+ 		sleep_note(s, 0xc2);
+-	dcache_clean_poc((unsigned long)_text, (unsigned long)_end);
++	/*
++	 * Not the init section: free_initmem() has unmapped it from the image's mapping, and a
++	 * clean of an unmapped address faults with nothing to report it (GH-5 C8: the boot core
++	 * never got past this clean, and WD2 reset the SoC).
++	 */
++	dcache_clean_poc((unsigned long)_text, (unsigned long)__init_begin);
++	dcache_clean_poc((unsigned long)__init_end, (unsigned long)_end);
+ 	if (n)
+ 		sleep_note(s, 0xc3);
+ 	dcache_clean_poc((unsigned long)sleep_save_stash,

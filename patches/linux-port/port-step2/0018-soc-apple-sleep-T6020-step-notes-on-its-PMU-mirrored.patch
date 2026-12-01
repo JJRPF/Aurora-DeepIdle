@@ -1,0 +1,161 @@
+From ff33b49c9b3d528bfcee070e537d1cc882887a04 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:25:54 -0500
+Subject: [PATCH 18/46] soc: apple: sleep: T6020 step notes on its PMU,
+ mirrored to legacy scratch
+
+T6020's PMU is USID 0xb: with no pmu_usid the notes went to USID 0.
+Mirror each step to the legacy scratch byte 0x6027, which outlives a SoC
+reset, and note the T6020 commit's and wake's own steps (0x91 to 0x9d,
+0xa0 and 0xa1), the last one before the timer.
+---
+ drivers/soc/apple/sleep-t6020.h | 19 +++++++++++++++++++
+ drivers/soc/apple/sleep.c       |  4 ++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 956f3839db4c..1dc45d0fbb37 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -397,6 +397,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 							 !FIELD_GET(PS_ACTUAL, v), 10,
+ 							 T6020_SEP_GATE_US);
+ 	}
++	sleep_note(s, 0x91);
+ 	/* The coprocessors halted, as macOS does after their idle */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_asc); i++) {
+ 		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps)))
+@@ -406,6 +407,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 		dsb(sy);
+ 		t->asc_halted |= BIT(i);
+ 	}
++	sleep_note(s, 0x92);
+ 	/* AFR (unless held), then SIO without AUTO_ENABLE, its actual state following the target */
+ 	t->afr = readl(t6020_reg(T6020_AFR));
+ 	if (~readl(t6020_reg(T6020_MINI_AFR_HOLD)) & T6020_MINI_AFR_BITS) {
+@@ -419,9 +421,11 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO, PS_ACTUAL, (t->sio & 0xf) << 4);
+ 	writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
+ 	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL, (t->sio_cpu & 0xf) << 4);
++	sleep_note(s, 0x93);
+ 	/* ATC: PCIe children first, then the commons */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_atc); i++)
+ 		t6020_ps_off(t, s->ps + t6020_atc[i], &t->atc[i]);
++	sleep_note(s, 0x94);
+ 	/* The PCIe root complex's teardown, with its block still powered */
+ 	if (t6020_ps_is_on(t->east + T6020_EAST_APCIE_GP)) {
+ 		void __iomem *rc = t6020_reg(T6020_PCIE_RC);
+@@ -436,16 +440,19 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 		dsb(sy);
+ 		t->pcie_rc = 1;
+ 	}
++	sleep_note(s, 0x95);
+ 	/* Always-on: the USB ports' AON words, then MSG; then PMP and PMS_SRAM */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_aon); i++)
+ 		t6020_ps_off(t, t->mini + t6020_aon[i], &t->aon[i]);
+ 	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
+ 		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
++	sleep_note(s, 0x96);
+ 	/* Every other word macOS has off */
+ 	t->off_on_before = t6020_macos_off_on();
+ 	t6020_lower_macos_off(t);
+ 	t->off_on_after = t6020_macos_off_on();
+ 	dsb(sy);
++	sleep_note(s, 0x97);
+ 	/* The fabric's auto-PM floor, macOS's value at its sleep entry */
+ 	t->fabric[0] = readl(s->ps + T6020_PS_FABRIC);
+ 	t->fabric[1] = readl(t->east + T6020_EAST_FABRIC0);
+@@ -454,6 +461,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	writel(T6020_FABRIC_VAL, t->east + T6020_EAST_FABRIC0);
+ 	writel(T6020_FABRIC_VAL, t->east + T6020_EAST_FABRIC1);
+ 
++	sleep_note(s, 0x98);
+ 	/* The wake mask: valid & ~enabled, as macOS writes it, the latched sources cleared */
+ 	for (i = 0; i < T6020_WAKE_WORDS; i++) {
+ 		u32 mask = t6020_wake_valid[i] & ~t6020_wanted(i);
+@@ -467,6 +475,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 		writel(v, s->wake + T6020_WAKE_STATUS + 4 * i);
+ 	}
+ 
++	sleep_note(s, 0x99);
+ 	/* The complexes: P0, P1, ANE, display, AVE to target 0 (the last two polled), then E */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_clusters); i++) {
+ 		t->cluster[i] = readl(s->ps + t6020_clusters[i]);
+@@ -477,6 +486,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	t->cluster_e = readl(s->ps + T6020_CLUSTER_E);
+ 	writel(t->cluster_e & ~PS_TARGET, s->ps + T6020_CLUSTER_E);
+ 
++	sleep_note(s, 0x9a);
+ 	/* The clocks: the five ClkGen-SOC words parked, then the PLL off (mode 3) */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_clkgen); i++) {
+ 		void __iomem *reg = t->clkgen + t6020_clkgen[i];
+@@ -491,6 +501,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	writel(readl(t->pll) & ~1, t->pll);
+ 	t->timeouts += t6020_poll(t->pll, BIT(31), 0);
+ 
++	sleep_note(s, 0x9b);
+ 	/* The AMCC errors a sleeping DRAM raises, disabled */
+ 	for (i = 0; i < T6020_AMCC_N; i++)
+ 		for (p = 0; p < T6020_AMCC_PLANES; p++) {
+@@ -502,10 +513,13 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 			       t6020_reg(T6020_AMCC(i, p, 1)));
+ 		}
+ 
++	sleep_note(s, 0x9c);
+ 	/* macOS's memory-controller drain and late writes, in its order */
+ 	t6020_replay_mem();
+ 	t->saved = true;
+ 
++	/* The last note: no SPMI after the timer */
++	sleep_note(s, 0x9d);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 	/* Every interrupt line masked, then one already raised taken */
+ 	t8103_aic_mask_all();
+@@ -527,6 +541,7 @@ static void t6020_sleep_wake(struct apple_sleep *s)
+ 	unsigned int i, p, w;
+ 	int j;
+ 
++	sleep_note(s, 0xa0);
+ 	writel(t->fabric[0] & ~T6020_PS_BACK_MASK, s->ps + T6020_PS_FABRIC);
+ 	writel(t->fabric[1] & ~T6020_PS_BACK_MASK, t->east + T6020_EAST_FABRIC0);
+ 	writel(t->fabric[2] & ~T6020_PS_BACK_MASK, t->east + T6020_EAST_FABRIC1);
+@@ -579,6 +594,7 @@ static void t6020_sleep_wake(struct apple_sleep *s)
+ 		writel(t->wake_mask[i], s->wake + T6020_WAKE_MASK + 4 * i);
+ 	s->pins_lost = s->pins_saved_valid;
+ 	apple_sleep_restore_pins();
++	sleep_note(s, 0xa1);
+ 	/* Device resume can take a while: the watchdog until .end puts apple_wdt's back. */
+ 	apple_sleep_set_wd2(s, T6020_WDT_RESUME_SECS);
+ }
+@@ -647,6 +663,9 @@ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	 */
+ 	.smc_gen1_keys = true,
+ 	.untested = true,
++	/* The PMU (Maverick) is USID 0xb on nub-spmi0; 0x6027, the legacy scratch, outlives a reset */
++	.pmu_usid = 0xb,
++	.pmu_note_mirror = 0x6027,
+ 	.boot_mpidr = 0x0,
+ 	.cpu_count = 10,
+ 	/* The cluster is MPIDR's level 1; start bits 4 * cluster + core */
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index ec954ffbe5d1..e7522e2519cf 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -738,6 +738,8 @@ struct apple_sleep_soc {
+ 	u32 aon_wdt_sleep;
+ 	/* The PMU on the sleep's SPMI bus, and the byte it is told the AP sleeps with */
+ 	u8 pmu_usid;
++	/* Optional: a legacy scratch byte each step is also written to, kept across a SoC reset */
++	u16 pmu_note_mirror;
+ 	u16 pmu_sleep_reg;
+ 	u8 pmu_sleep_val;
+ 	/* The SPMI response-vector enables the sleep runs with */
+@@ -5258,6 +5260,8 @@ static void sleep_note_at(struct apple_sleep *s, u8 off, u8 val)
+ static void sleep_note(struct apple_sleep *s, u8 step)
+ {
+ 	sleep_note_at(s, 1, step);
++	if (s && s->soc->pmu_note_mirror && sleep_notes_on(s))
++		sleep_pmu_write(s, s->soc->pmu_note_mirror, step);
+ }
+ 
+ void apple_sleep_note_sub(u8 step)

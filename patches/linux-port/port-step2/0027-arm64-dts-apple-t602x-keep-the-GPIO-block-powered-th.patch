@@ -1,0 +1,22 @@
+From 2a5534ceaf1f04ad09ca21c68c7a9614084cd38d Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:19:18 -0500
+Subject: [PATCH 27/46] arm64: dts: apple: t602x: keep the GPIO block powered,
+ through S2R too
+
+---
+ arch/arm64/boot/dts/apple/t602x-pmgr.dtsi | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi b/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
+index 81afb5ae0c9f..dabcd0640d55 100644
+--- a/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
++++ b/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
+@@ -47,6 +47,7 @@ DIE_NODE(ps_gpio): power-controller@120 {
+ 		#power-domain-cells = <0>;
+ 		#reset-cells = <0>;
+ 		label = DIE_LABEL(gpio);
++		apple,always-on; /* the pins and their wake through S2R, as macOS keeps it */
+ 		power-domains = <&DIE_NODE(ps_sio)>, <&DIE_NODE(ps_pms)>;
+ 	};
+ 

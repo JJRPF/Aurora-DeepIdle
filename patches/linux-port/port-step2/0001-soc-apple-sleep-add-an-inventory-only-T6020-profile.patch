@@ -1,0 +1,115 @@
+From c56412f1cd158f6077306bee3bc4f575f665551a Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Thu, 26 Nov 2026 22:36:55 -0500
+Subject: [PATCH 01/46] soc: apple: sleep: add an inventory-only T6020 profile
+
+Match apple,t6020-sleep so a board that enables the node gets a precise
+refusal. The profile sets unavailable_reason, so nothing reaches hardware
+preparation or suspend_set_ops(). Document the compatible and its register
+blocks in the binding, and add a disabled node to t6020.dtsi.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ .../bindings/soc/apple/apple,t8140-sleep.yaml | 19 ++++++++++++++++
+ arch/arm64/boot/dts/apple/t6020.dtsi          | 22 +++++++++++++++++++
+ drivers/soc/apple/sleep.c                     | 10 +++++++++
+ 3 files changed, 51 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/soc/apple/apple,t8140-sleep.yaml b/Documentation/devicetree/bindings/soc/apple/apple,t8140-sleep.yaml
+index d83c4e312f20..c48f0b651a5a 100644
+--- a/Documentation/devicetree/bindings/soc/apple/apple,t8140-sleep.yaml
++++ b/Documentation/devicetree/bindings/soc/apple/apple,t8140-sleep.yaml
+@@ -19,6 +19,7 @@ description: |
+ properties:
+   compatible:
+     enum:
++      - apple,t6020-sleep
+       - apple,t8103-sleep
+       - apple,t8122-sleep
+       - apple,t8132-sleep
+@@ -107,6 +108,24 @@ required:
+   - apple,display-coprocessors
+ 
+ allOf:
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: apple,t6020-sleep
++    then:
++      properties:
++        reg:
++          minItems: 6
++          maxItems: 6
++        reg-names:
++          items:
++            - const: ps
++            - const: ps-east
++            - const: ps-mini
++            - const: ps-aon
++            - const: wdt
++            - const: spmi
+   - if:
+       properties:
+         compatible:
+diff --git a/arch/arm64/boot/dts/apple/t6020.dtsi b/arch/arm64/boot/dts/apple/t6020.dtsi
+index e9af24b25ab6..36a019417640 100644
+--- a/arch/arm64/boot/dts/apple/t6020.dtsi
++++ b/arch/arm64/boot/dts/apple/t6020.dtsi
+@@ -17,6 +17,28 @@ / {
+ 	compatible = "apple,t6020", "apple,arm-platform";
+ };
+ 
++/ {
++	soc {
++		/*
++		 * Suspend-to-RAM. Inventory only: the blocks the sleep will write, each
++		 * shared with its own driver and not claimed. The profile refuses until
++		 * the wake, CPU-start and commit blocks are measured.
++		 */
++		sleep: sleep-controller@28e080000 {
++			compatible = "apple,t6020-sleep";
++			reg = <0x2 0x8e080000 0x0 0xc000>,
++			      <0x2 0x90280000 0x0 0xc000>,
++			      <0x2 0x9e280000 0x0 0x4000>,
++			      <0x2 0x9e5c0000 0x0 0x14000>,
++			      <0x2 0x9e2c4000 0x0 0x4000>,
++			      <0x2 0x9e114000 0x0 0x100>;
++			reg-names = "ps", "ps-east", "ps-mini", "ps-aon", "wdt", "spmi";
++			apple,display-coprocessors = <&dcp>;
++			status = "disabled";
++		};
++	};
++};
++
+ /delete-node/ &pmgr_south;
+ /delete-node/ &pmp_report_dispext2;
+ /delete-node/ &pmp_report_dispext3;
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 4c25f5fd21cb..b2121f9b9dc8 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -10144,6 +10144,15 @@ static const struct apple_sleep_soc t8142_sleep_soc = {
+ #include "sleep-t8103.h"
+ #include "sleep-t8122.h"
+ 
++/*
++ * T6020 (M2 Pro): inventory only until its wake, CPU-start and commit blocks
++ * are measured. It matches, so a board that enables the node gets a precise
++ * refusal, and nothing past the profile check runs.
++ */
++static const struct apple_sleep_soc t6020_sleep_soc = {
++	.unavailable_reason = "T6020 sleep profile is inventory only",
++};
++
+ /*
+  * Qualified profiles expose system sleep. Inventory-only profiles match for a
+  * precise refusal and cannot reach hardware preparation or suspend_set_ops().
+@@ -10155,6 +10164,7 @@ static const struct of_device_id apple_sleep_of_match[] = {
+ 	{ .compatible = "apple,t8142-sleep", .data = &t8142_sleep_soc },
+ 	{ .compatible = "apple,t6050-sleep", .data = &t6050_sleep_soc },
+ 	{ .compatible = "apple,t6050-j716c-sleep", .data = &t6050_j716c_sleep_soc },
++	{ .compatible = "apple,t6020-sleep", .data = &t6020_sleep_soc },
+ 	{ .compatible = "apple,t8103-sleep", .data = &t8103_sleep_soc },
+ 	{ .compatible = "apple,t8122-sleep", .data = &t8122_sleep_soc },
+ 	{ }

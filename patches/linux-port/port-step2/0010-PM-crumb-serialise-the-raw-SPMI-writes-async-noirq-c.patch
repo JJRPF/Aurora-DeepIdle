@@ -1,0 +1,65 @@
+From dc2f55e1e901cbd61ec89d6dfd593fe5434d2fe8 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 28 Nov 2026 17:55:53 -0500
+Subject: [PATCH 10/46] PM: crumb: serialise the raw SPMI writes (async noirq
+ callbacks interleaved the device name)
+
+---
+ drivers/base/power/main.c | 23 ++++++++++++++++++++---
+ 1 file changed, 20 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
+index b992312cc486..4f57928d42fd 100644
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -86,7 +86,10 @@ static void __iomem *pm_crumb_regs;
+ 
+ static bool pm_crumb_held;	/* a stack record is in the scratch: nothing overwrites it */
+ 
+-static void pm_crumb_write(u16 reg, const u8 *v, int len)
++static DEFINE_RAW_SPINLOCK(pm_crumb_lock);
++
++/* One raw SPMI transaction pair. The caller holds pm_crumb_lock: async noirq callbacks and the watch timer would interleave otherwise. */
++static void __pm_crumb_write(u16 reg, const u8 *v, int len)
+ {
+ 	void __iomem *b = pm_crumb_regs;
+ 	u32 data = 0;
+@@ -115,6 +118,15 @@ static void pm_crumb_write(u16 reg, const u8 *v, int len)
+ 	}
+ }
+ 
++static void pm_crumb_write(u16 reg, const u8 *v, int len)
++{
++	unsigned long fl;
++
++	raw_spin_lock_irqsave(&pm_crumb_lock, fl);
++	__pm_crumb_write(reg, v, len);
++	raw_spin_unlock_irqrestore(&pm_crumb_lock, fl);
++}
++
+ static bool pm_crumb_ready(void)
+ {
+ 	struct device_node *np;
+@@ -286,6 +298,7 @@ EXPORT_SYMBOL_GPL(dpm_s2r_mark);
+ static void pm_crumb_dev(struct device *dev, pm_message_t state, const char *info, bool done)
+ {
+ 	u8 name[8] = {}, code = 0xd0;
++	unsigned long fl;
+ 	const char *n;
+ 	size_t len;
+ 
+@@ -304,8 +317,12 @@ static void pm_crumb_dev(struct device *dev, pm_message_t state, const char *inf
+ 		n = dev_name(dev);
+ 		len = min(strlen(n), sizeof(name) - 1);
+ 		memcpy(name, n, len);
+-		pm_crumb_write(0x6006, name, 4);
+-		pm_crumb_write(0x600a, name + 4, 3);
++		raw_spin_lock_irqsave(&pm_crumb_lock, fl);
++		__pm_crumb_write(0x6006, name, 4);
++		__pm_crumb_write(0x600a, name + 4, 3);
++		__pm_crumb_write(0x6004, &code, 1);
++		raw_spin_unlock_irqrestore(&pm_crumb_lock, fl);
++		return;
+ 	}
+ 	pm_crumb_write(0x6004, &code, 1);
+ }

@@ -1,0 +1,151 @@
+From 66bc5f48d49f1875e5e5bfd1b8672adac938a2aa Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 21:58:17 -0500
+Subject: [PATCH 2/3] C36 debug: psdump MSD reads with the PMGR-only,
+ all-domains-on guard
+
+---
+ kernel/power/psdump.c | 104 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 104 insertions(+)
+
+diff --git a/kernel/power/psdump.c b/kernel/power/psdump.c
+index 668ec984e3cf..31e12fe37932 100644
+--- a/kernel/power/psdump.c
++++ b/kernel/power/psdump.c
+@@ -57,6 +57,103 @@ core_param(ps_dump, ps_dump, bool, 0644);
+ static struct { const char *name; void __iomem *reg; u32 pre, plat, core; } *psd;
+ static int psd_n;
+ 
++/* B25: more than PMGR: mailbox A2I/I2A control, each ASC's CPU_CONTROL (mailbox - 0x8000 + 0x44), DART words. */
++#define MSD_MAX 2048
++static struct { const char *name; void __iomem *reg, *ps[8]; int nps; u32 pre, core; } *msd;
++static int msd_n;
++
++/* The PS registers of @np's apple,pmgr-pwrstate power domains (other domain kinds, e.g. PMP report
++ * entries, are not registers: skipped). Returns how many were mapped into @ps (at most 8). */
++static int msd_ps(struct device_node *np, void __iomem **ps)
++{
++	struct device_node *pd, *pp;
++	struct resource r, pr;
++	int i, n = 0;
++	u32 off;
++
++	for (i = 0; n < 8 && (pd = of_parse_phandle(np, "power-domains", i)); i++) {
++		void __iomem *p = NULL;
++
++		if (of_device_is_compatible(pd, "apple,pmgr-pwrstate") ||
++		    of_device_is_compatible(pd, "apple,t6020-pmgr-pwrstate")) {
++			if (!of_address_to_resource(pd, 0, &r)) {
++				if (!(r.start & 3))
++					p = ioremap_np(r.start, 4);
++			} else {
++				pp = of_get_parent(pd);
++				if (pp && !of_address_to_resource(pp, 0, &pr) &&
++				    !of_property_read_u32_index(pd, "reg", 0, &off) && !(off & 3))
++					p = ioremap_np(pr.start + off, 4);
++				of_node_put(pp);
++			}
++		}
++		of_node_put(pd);
++		if (p)
++			ps[n++] = p;
++	}
++	return n;
++}
++
++/* Reading a block whose domain is off is an SError: only when its PS reads fully on. */
++static u32 msd_read(int i)
++{
++	int j;
++
++	for (j = 0; j < msd[i].nps; j++)
++		if (((readl(msd[i].ps[j]) >> 4) & 0xf) != 0xf)
++			return 0xdeadd00d;
++	return readl(msd[i].reg);
++}
++
++static void msd_add(const char *what, struct device_node *np, phys_addr_t pa)
++{
++	if (msd_n >= MSD_MAX)
++		return;
++	/* no PMGR domain to check: not read at all */
++	msd[msd_n].nps = msd_ps(np, msd[msd_n].ps);
++	if (!msd[msd_n].nps)
++		return;
++	msd[msd_n].reg = ioremap_np(pa, 4);
++	if (!msd[msd_n].reg)
++		return;
++	msd[msd_n].name = kasprintf(GFP_KERNEL, "%s:%pOFn@%llx", what, np, (u64)pa);
++	msd_n++;
++}
++
++static void msd_map(void)
++{
++	struct device_node *np;
++	struct resource r;
++	int i;
++
++	msd = kcalloc(MSD_MAX, sizeof(*msd), GFP_KERNEL);
++	if (!msd)
++		return;
++	for_each_compatible_node(np, NULL, "apple,asc-mailbox-v4") {
++		if (of_address_to_resource(np, 0, &r))
++			continue;
++		msd_add("a2i", np, r.start + 0x110);
++		msd_add("i2a", np, r.start + 0x114);
++	}
++	for_each_node_with_property(np, "reg-names") {
++		int idx = of_property_match_string(np, "reg-names", "asc");
++
++		if (idx < 0)
++			idx = of_property_match_string(np, "reg-names", "coproc");
++		if (idx < 0 || !of_device_is_available(np) || of_address_to_resource(np, idx, &r))
++			continue;
++		msd_add("cpu", np, r.start + 0x44);
++	}
++	for_each_node_with_property(np, "#iommu-cells") {
++		if (!of_device_is_available(np) || of_address_to_resource(np, 0, &r))
++			continue;
++		for (i = 0; i < 0x40; i += 4)
++			msd_add("dart", np, r.start + i);
++		for (i = 0x100; i < 0x110; i += 4)
++			msd_add("dart", np, r.start + i);
++	}
++}
++
+ static void psd_map(void)
+ {
+ 	struct device_node *np;
+@@ -67,6 +164,7 @@ static void psd_map(void)
+ 		psd_spmi = of_iomap(np, 0);
+ 	of_node_put(np);
+ 
++	msd_map();
+ 	psd = kcalloc(PSD_MAX, sizeof(*psd), GFP_KERNEL);
+ 	if (!psd)
+ 		return;
+@@ -105,6 +203,8 @@ void ps_dump_pre(void)
+ 		psd_map();
+ 	for (i = 0; i < psd_n; i++)
+ 		psd[i].pre = readl(psd[i].reg);
++	for (i = 0; i < msd_n; i++)
++		msd[i].pre = msd_read(i);
+ }
+ 
+ void ps_dump_plat(void)
+@@ -135,6 +235,8 @@ void ps_dump_core(void)
+ 		return;
+ 	for (i = 0; i < psd_n; i++)
+ 		psd[i].core = readl(psd[i].reg);
++	for (i = 0; i < msd_n; i++)
++		msd[i].core = msd_read(i);
+ }
+ 
+ void ps_dump_print(void)
+@@ -146,4 +248,6 @@ void ps_dump_print(void)
+ 	pr_info("PSD n=%d (name pre plat core)\n", psd_n);
+ 	for (i = 0; i < psd_n; i++)
+ 		pr_info("PSD %s %08x %08x %08x\n", psd[i].name, psd[i].pre, psd[i].plat, psd[i].core);
++	for (i = 0; i < msd_n; i++)
++		pr_info("MSD %s %08x %08x\n", msd[i].name, msd[i].pre, msd[i].core);
+ }

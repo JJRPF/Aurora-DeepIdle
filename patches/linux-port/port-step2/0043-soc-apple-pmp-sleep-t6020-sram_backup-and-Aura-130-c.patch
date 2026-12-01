@@ -1,0 +1,76 @@
+From 771e9a87cf07e04f5e5a400988e4a8026ad99bee Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 22:33:43 -0500
+Subject: [PATCH 43/46] soc: apple: pmp/sleep: t6020 sram_backup and Aura 130
+ commit parity (C34)
+
+---
+ drivers/soc/apple/pmp.rs        |  7 +++++++
+ drivers/soc/apple/sleep-t6020.h | 13 ++++---------
+ 2 files changed, 11 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/soc/apple/pmp.rs b/drivers/soc/apple/pmp.rs
+index 00795a75a035..37f413ca2ec0 100644
+--- a/drivers/soc/apple/pmp.rs
++++ b/drivers/soc/apple/pmp.rs
+@@ -1074,6 +1074,12 @@ enum Ep7 {
+     confirm_ioreg_len: true,
+ };
+ 
++/// T6020: keep PMP SRAM (1 MiB) across a real sleep, matching Aura/macOS.
++const HW_CFG_T6020: PmpHwConfig = PmpHwConfig {
++    sram_backup: Some((0, 0x100000)),
++    ..HW_CFG_DEFAULT
++};
++
+ impl Drop for PmpDriver {
+     fn drop(&mut self) {
+         // SAFETY: The Arc remains live until unregister has joined any caller.
+@@ -1091,6 +1097,7 @@ fn drop(&mut self) {
+         (of::DeviceId::new(c"apple,t8142-pmp-v2"), &HW_CFG_T8142),
+         (of::DeviceId::new(c"apple,t6041-pmp-v2"), &HW_CFG_T6041),
+         (of::DeviceId::new(c"apple,t6050-pmp-v2"), &HW_CFG_T6050),
++        (of::DeviceId::new(c"apple,t6020-pmp-v2"), &HW_CFG_T6020),
+         (of::DeviceId::new(c"apple,t6000-pmp-v2"), &HW_CFG_DEFAULT),
+     ]
+ );
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index ee1869b61eb1..5d9dab0d9765 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -544,11 +544,6 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	}
+ 	sleep_note(s, 0x9d);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+-	/* Every interrupt line masked, then one already raised taken */
+-	sleep_note(s, 0xbd);
+-	t8103_aic_mask_all();
+-	sleep_note(s, 0xbe);
+-	aic_sleep_ack();
+ 	dsb(sy);
+ }
+ 
+@@ -636,10 +631,9 @@ static void t6020_pre_commit(struct apple_sleep *s)
+ 		}
+ 	}
+ 	t8103_pre_commit(s);
++	t6020_compare_macos(s);
+ 	sleep_note(s, 0xb8);
+ 	t6020_replay_mem();
+-	t6020_compare_macos(s);
+-	sleep_note(s, 0xb9);
+ }
+ 
+ /* After the timer and the AIC's mask, the timer once more, as macOS writes it again then */
+@@ -792,8 +786,9 @@ static void t6020_deep_wfi_arm(void)
+ 	u64 cyc = read_sysreg_s(T8103_CYC_OVRD), acc = read_sysreg_s(T8103_ACC_OVRD);
+ 
+ 	cyc &= ~(T8103_CYC_WFI_MODE | T8103_CYC_IRQ_MODE | T8103_CYC_FIQ_MODE);
+-	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET |
+-	       FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
++	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET;
++	if (!boot)
++		cyc |= FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
+ 	write_sysreg_s(0, T8103_PMCR0);
+ 	if (last) {
+ 		if (!boot)

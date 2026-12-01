@@ -1,0 +1,38 @@
+From 4e5483bf44d01a26881bf8fa9b4c6998ab3fd80d Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 08:14:15 -0500
+Subject: [PATCH 17/24] bisect-psci B10: WKTP = 2 and macOS's AP wake mask at
+ slpw on a firmware sleep (old route R62K)
+
+---
+ drivers/mfd/macsmc.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/drivers/mfd/macsmc.c b/drivers/mfd/macsmc.c
+index 1f7d4247a574..5f32ee6ef462 100644
+--- a/drivers/mfd/macsmc.c
++++ b/drivers/mfd/macsmc.c
+@@ -998,6 +998,23 @@ static void apple_smc_sleep_warn(struct apple_smc *smc)
+ 	apple_smc_write_mbse(smc, SMC_KEY(slpw));
+ 	smc->sleep_warned = true;
+ 	dev_info(smc->dev, "S2RTEST: slpw sent\n");
++	/*
++	 * bisect-psci B10: a firmware (PSCI) sleep with no apple-sleep, as the old route's R62K:
++	 * WKTP = 2 and macOS's AP wake-source mask (1 = disabled) at the warning.
++	 */
++	if (of_machine_is_compatible("apple,t6020") && !apple_sleep_smc_defer_notice()) {
++		static const u32 mask[9] = { 0xf3ffafff, 0xffa1f6ff, 0xfbdfffff, 0x3fffffff, 0xffffffc0,
++					     0xffffffff, 0x7fffffff, 0xffffffff, 0x0000007f };
++		void __iomem *m = ioremap_np(0x29e00400cULL, sizeof(mask));
++		int i, ret = apple_smc_write_u8(smc, SMC_KEY(WKTP), 2);
++
++		if (m) {
++			for (i = 0; i < 9; i++)
++				writel(mask[i], m + 4 * i);
++			iounmap(m);
++		}
++		dev_info(smc->dev, "B10: WKTP = 2 (%d), AP wake mask %s\n", ret, m ? "written" : "not mapped");
++	}
+ }
+ 
+ static int apple_smc_notice_idle(struct apple_smc *smc)

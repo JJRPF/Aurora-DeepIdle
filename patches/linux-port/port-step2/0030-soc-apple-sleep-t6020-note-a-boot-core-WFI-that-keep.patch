@@ -1,0 +1,23 @@
+From 21c77fc56b68b8e0e8e1723cf4be6c0ffa966b3e Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:34:49 -0500
+Subject: [PATCH 30/46] soc: apple: sleep: t6020: note a boot-core WFI that
+ keeps returning (0x6c), as on t8142
+
+---
+ drivers/soc/apple/sleep.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 17a9820adf1f..59aed77cb405 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5765,7 +5765,7 @@ static void __noreturn sleep_boot_wfi(struct apple_sleep *s)
+ 		wfi();
+ 		if (observed)
+ 			WRITE_ONCE(t8142_obs_wfi_back, READ_ONCE(t8142_obs_wfi_back) + 1);
+-		else if (t8142)
++		else if (t8142 || s->soc->pmu_note_mirror)
+ 			t8142_wfi_returned(s, t0, &noted);
+ 		s->soc->ops->aic_ack();
+ 		write_sysreg_s(IPI_SR_PENDING, SYS_APL_IPI_SR_EL1);

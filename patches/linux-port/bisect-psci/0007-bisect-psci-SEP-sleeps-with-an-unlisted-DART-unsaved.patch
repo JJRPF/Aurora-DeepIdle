@@ -1,0 +1,27 @@
+From f06c50d8ae7baf7e85a942f9c0095eacba108aab Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 20:08:30 -0500
+Subject: [PATCH 07/24] bisect-psci: SEP sleeps with an unlisted DART unsaved
+ (T6020 firmware suspend)
+
+---
+ drivers/soc/apple/pm_shim.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/pm_shim.c b/drivers/soc/apple/pm_shim.c
+index 221634f03a3d..23047b0f1924 100644
+--- a/drivers/soc/apple/pm_shim.c
++++ b/drivers/soc/apple/pm_shim.c
+@@ -179,9 +179,10 @@ int sep_pm_dart_prepare(void *ptr)
+ 	if (!dart)
+ 		return -ENODEV;
+ 	if (!apple_dart_sleep_listed(dart)) {
+-		dev_err(dart, "no apple,sleep-restore list: the enclave can't sleep at suspend\n");
++		/* bisect-psci only: T6020 lists none; the old route's firmware suspend slept it anyway */
++		dev_warn(dart, "no apple,sleep-restore list: the enclave sleeps with its DART unsaved\n");
+ 		put_device(dart);
+-		return -EOPNOTSUPP;
++		return 0;
+ 	}
+ 	ret = apple_dart_sleep_prepare(dart);
+ 	put_device(dart);

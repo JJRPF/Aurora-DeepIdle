@@ -1,0 +1,44 @@
+From a4208cb2b2748f1f49e7b57a106eada5734d1401 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 21:13:56 -0500
+Subject: [PATCH 45/46] soc: apple: pmp: stop the PMP in suspend_late when no
+ sleep commit stage runs
+
+apple_pmp_suspend_late() leaves the PMP's idle and stop for the sleep
+driver's commit whenever the DT has an available sleep-controller. A
+firmware sleep entered through PSCI SYSTEM_SUSPEND, with the sleep
+driver not bound, never runs the coprocessor stops, so the PMP firmware
+was still running at the monitor's commit. On T6020 (J414s, Aura 130)
+the SoC then resets through WD2 instead of sleeping.
+
+Defer only when apple_sleep_commit_stops_coprocs() says a commit stage
+will run, as apple-sio already does; otherwise idle and stop the PMP in
+suspend_late, as the old route did.
+
+Tested: J414s, port kernel on Aura 130 (PSCI route), real sleep with a
+30 s RTC wake: sleeps and wakes (PMU wake record 0x50); without the
+change every run resets (0x16 + WD2).
+Risk: only the case with no commit stage changes; the sleep driver's
+own commit path keeps deferring.
+---
+ drivers/soc/apple/pmp-export.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index 79e1a70e515a..dafc32ac05af 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -226,7 +226,12 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 	guard(mutex)(&pmp_lock);
+ 	if (pmp_device != dev || pmp_asleep)
+ 		return 0;
+-	at_commit = apple_pmp_commit_available(dev);
++	/*
++	 * Left for the commit only where a commit stage runs (the sleep driver's): a firmware
++	 * sleep entered otherwise (PSCI SYSTEM_SUSPEND) never calls the coprocessor stops, and the
++	 * PMP would still be running at the monitor's commit (T6020: the SoC resets, WD2).
++	 */
++	at_commit = apple_sleep_commit_stops_coprocs() && apple_pmp_commit_available(dev);
+ 	/* Idled any earlier, a refusal after it would leave it stopped. */
+ 	if (!at_commit && apple_sleep_commit_stops_coprocs()) {
+ 		dev_err(dev, "no stop at the sleep's commit: refusing the sleep\n");

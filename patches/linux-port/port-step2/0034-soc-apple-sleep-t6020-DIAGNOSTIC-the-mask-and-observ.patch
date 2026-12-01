@@ -1,0 +1,28 @@
+From 816bdcfc2f5f7e2450a533be3d58de13a67910ea Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:53:58 -0500
+Subject: [PATCH 34/46] soc: apple: sleep: t6020 DIAGNOSTIC: the mask and
+ observer in the prepared cores' CPU-off
+
+---
+ drivers/soc/apple/sleep.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 887e9feb2037..f2908fe47194 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -2794,6 +2794,13 @@ static void sleep_cpu_off(u64 mpidr)
+ /* A stopped core with last steps of its own before the WFI */
+ static void sleep_cpu_down_off(u64 mpidr)
+ {
++	struct apple_sleep *s = apple_sleep;
++	unsigned int ms = READ_ONCE(sleep_observer_ms);
++
++	atomic_or(BIT(MPIDR_AFFINITY_LEVEL(mpidr, 1) * 4 + MPIDR_AFFINITY_LEVEL(mpidr, 0)),
++		  (atomic_t *)&sleep_cpu_off_seen);
++	if (ms && s && s->soc->pmu_note_mirror && (mpidr & MPIDR_HWID_BITMASK) == 1)
++		t8142_observe(s, ms);
+ 	if (apple_sleep && apple_sleep->soc->ops->cpu_down)
+ 		apple_sleep->soc->ops->cpu_down(apple_sleep, mpidr);
+ 	sleep_deep_wfi();

@@ -1,0 +1,89 @@
+From c836c4fa00c011803b7addee6e430ceb0f2713db Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 10:57:49 -0500
+Subject: [PATCH 13/46] nvme-apple: T6020 shuts ANS down for a firmware sleep
+ and cold-starts it (the idled firmware never acks IOP power again)
+
+---
+ drivers/nvme/host/apple.c       | 18 ++++++++++++++++--
+ include/linux/soc/apple/rtkit.h | 10 ++++++++++
+ 2 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/nvme/host/apple.c b/drivers/nvme/host/apple.c
+index 5cfed251de1a..39eb1229b635 100644
+--- a/drivers/nvme/host/apple.c
++++ b/drivers/nvme/host/apple.c
+@@ -243,6 +243,12 @@ struct apple_nvme_hw {
+ 	bool reset_optional;
+ 	/* Pre-M4 controller that warm-idles and warm-restarts across deep sleep. */
+ 	bool warm_sleep;
++	/*
++	 * Shut ANS down for a firmware sleep and cold-start it on resume, instead of idling it
++	 * and restarting it from its reset: on T6020 the idled firmware never acknowledges IOP
++	 * power again (it sends no syslog line), where the same start after a shutdown boots.
++	 */
++	bool sleep_cold;
+ 	bool secure_reg_layout;
+ 	/* Also send the NVMe shutdown notification (CC.SHN) on removal. */
+ 	bool shutdown_notify;
+@@ -3332,7 +3338,7 @@ static int apple_nvme_resume(struct device *dev)
+ 		 * A sleep that didn't happen after ANS was idled for it leaves it idle with its
+ 		 * SART gated: the same start, from its reset, with the SART's entries written back.
+ 		 */
+-		if (anv->rtk && (pm_resume_via_firmware() || anv->fw_sleep_idled))
++		if (anv->rtk && !anv->hw->sleep_cold && (pm_resume_via_firmware() || anv->fw_sleep_idled))
+ 			WRITE_ONCE(anv->fw_sleep_restart, true);
+ 		anv->fw_sleep_idled = false;
+ 	}
+@@ -3511,7 +3517,7 @@ static int apple_nvme_suspend(struct device *dev)
+ 			WRITE_ONCE(anv->t8122_warm_sleep, true);
+ 			return 0;
+ 		}
+-		if (!anv->hw->warm_sleep &&
++		if (!anv->hw->warm_sleep && !anv->hw->sleep_cold &&
+ 		    pm_suspend_target_state == PM_SUSPEND_MEM &&
+ 		    pm_suspend_via_firmware()) {
+ 			/*
+@@ -3566,6 +3572,13 @@ static const struct apple_nvme_hw apple_nvme_t8103_hw = {
+ 	.max_queue_depth = 64,
+ };
+ 
++static const struct apple_nvme_hw apple_nvme_t6020_hw = {
++	.has_lsq_nvmmu = true,
++	.has_queue_count = true,
++	.sleep_cold = true,
++	.max_queue_depth = 64,
++};
++
+ static const struct apple_nvme_hw apple_nvme_t8122_hw = {
+ 	.has_lsq_nvmmu = true,
+ 	.has_queue_count = true,
+@@ -3680,6 +3693,7 @@ static const struct apple_nvme_hw apple_nvme_t8152_hw = {
+ };
+ 
+ static const struct of_device_id apple_nvme_of_match[] = {
++	{ .compatible = "apple,t6020-nvme-ans2", .data = &apple_nvme_t6020_hw },
+ 	{ .compatible = "apple,t6041-nvme-ans2", .data = &apple_nvme_t6040_hw },
+ 	{ .compatible = "apple,t6050-nvme-ans2", .data = &apple_nvme_t6050_hw },
+ 	{ .compatible = "apple,t8015-nvme-ans2", .data = &apple_nvme_t8015_hw },
+diff --git a/include/linux/soc/apple/rtkit.h b/include/linux/soc/apple/rtkit.h
+index b0edf3d2b9ec..0cb938d55135 100644
+--- a/include/linux/soc/apple/rtkit.h
++++ b/include/linux/soc/apple/rtkit.h
+@@ -238,6 +238,16 @@ void apple_rtkit_free_retaining_buffers(struct apple_rtkit *rtk);
+  */
+ int apple_rtkit_reinit(struct apple_rtkit *rtk);
+ 
++/*
++ * As apple_rtkit_reinit(), for a co-processor that was idled, not shut down,
++ * and so may keep its state across the reset: the shared buffers stay
++ * allocated and, through the client's shmem_setup, admitted. A firmware that
++ * asks for a buffer again is given the one it had; one that does not keeps
++ * using it, and its syslog is still served. A later apple_rtkit_reinit() or
++ * apple_rtkit_free() releases them.
++ */
++int apple_rtkit_reinit_retaining_buffers(struct apple_rtkit *rtk);
++
+ /*
+  * Set how long each handshake step (power state and endpoint map replies)
+  * waits for the co-processor, for one that is known to answer slowly. Call

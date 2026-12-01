@@ -1,0 +1,32 @@
+From 81225a3f78799aa69f2e1b95954917f4969e6adb Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:08:29 -0500
+Subject: [PATCH 37/46] soc: apple: sleep: t6020 DIAGNOSTIC: the observer reads
+ the E cores' and CPMs' power states
+
+---
+ drivers/soc/apple/sleep.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index f8de2e047b06..74f1dd1b05d3 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -2765,6 +2765,17 @@ static void t8142_observe(struct apple_sleep *s, unsigned int ms)
+ 			cpu_relax();
+ 		b[i] = t8142_obs_sample(s);
+ 	}
++	if (s->soc->pmu_note_mirror) {
++		/* T6020 (GH-5 C26): +2 the E cores' and the CPMs' actual states on (bits 0-3 ECPU0_0-3, 4 ECPM, 5/6 PCPM0/1), +3 E's cluster word */
++		static const u16 off[7] = { 0x0, 0x8, 0x10, 0x18, 0x60, 0x68, 0x70 };
++		u8 on = 0;
++
++		for (i = 0; i < 7; i++)
++			if (readl(s->ps + off[i]) & 0xf0)
++				on |= BIT(i);
++		b[0] = on;
++		b[1] = readl(s->cluster + s->soc->cluster_cpu[0]) & 0xff;
++	}
+ 	sleep_note_at(s, 2, b[0]);
+ 	sleep_note_at(s, 3, b[1]);
+ 	sleep_note_at(s, 4, b[2]);

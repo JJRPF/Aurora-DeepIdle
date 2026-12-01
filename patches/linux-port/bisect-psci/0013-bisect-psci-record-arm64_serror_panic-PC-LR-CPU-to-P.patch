@@ -1,0 +1,76 @@
+From 77397bc22011b5c3c59e25e38b6b82f9215303d9 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 22:25:43 -0500
+Subject: [PATCH 13/24] bisect-psci: record arm64_serror_panic PC/LR/CPU to PMU
+ scratch 0x8308
+
+---
+ arch/arm64/kernel/traps.c |  5 ++++-
+ drivers/base/power/main.c | 18 ++++++++++++++++++
+ include/linux/pm_crumb.h  |  1 +
+ 3 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/kernel/traps.c b/arch/arm64/kernel/traps.c
+index e02cc6c38b69..22976cefe77f 100644
+--- a/arch/arm64/kernel/traps.c
++++ b/arch/arm64/kernel/traps.c
+@@ -29,6 +29,7 @@
+ #include <linux/kasan.h>
+ #include <linux/ubsan.h>
+ #include <linux/cfi.h>
++#include <linux/pm_crumb.h>
+ 
+ #include <asm/apple_amx.h>
+ #include <asm/atomic.h>
+@@ -945,8 +946,10 @@ void __noreturn arm64_serror_panic(struct pt_regs *regs, unsigned long esr)
+ 
+ 	pr_crit("SError Interrupt on CPU%d, code 0x%016lx -- %s\n",
+ 		smp_processor_id(), esr, esr_get_class_string(esr));
+-	if (regs)
++	if (regs) {
+ 		__show_regs(regs);
++		pm_crumb_serror(regs->pc, regs->regs[30]);
++	}
+ 
+ 	nmi_panic(regs, "Asynchronous SError Interrupt");
+ 
+diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
+index 4f57928d42fd..061be0eee3fe 100644
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -221,6 +221,24 @@ void pm_crumb_stack(struct task_struct *tsk, u8 code)
+ }
+ EXPORT_SYMBOL_GPL(pm_crumb_stack);
+ 
++void pm_crumb_serror(unsigned long pc, unsigned long lr)
++{
++	u32 p, l;
++	u8 buf[8];
++
++	if (!pm_crumb_regs)
++		return;
++	p = pm_crumb_encode(pc);
++	l = pm_crumb_encode(lr);
++	buf[0] = p; buf[1] = p >> 8; buf[2] = p >> 16;
++	buf[3] = l; buf[4] = l >> 8; buf[5] = l >> 16;
++	buf[6] = smp_processor_id();
++	buf[7] = 0x5e;
++	/* __pm_crumb_write max len is 4 bytes */
++	pm_crumb_write(0x8308, buf, 4);
++	pm_crumb_write(0x830c, buf + 4, 4);
++}
++
+ static void pm_crumb_watch_fn(struct timer_list *t)
+ {
+ 	struct pm_crumb_watch *w = timer_container_of(w, t, timer);
+diff --git a/include/linux/pm_crumb.h b/include/linux/pm_crumb.h
+index 8cf16e74ccd2..aace9b9d50ba 100644
+--- a/include/linux/pm_crumb.h
++++ b/include/linux/pm_crumb.h
+@@ -19,5 +19,6 @@ void pm_crumb_raw(u16 reg, const u8 *v, int len);
+ void pm_crumb_stack(struct task_struct *tsk, u8 code);
+ void pm_crumb_watch_start(struct pm_crumb_watch *w, unsigned int secs, u8 code);
+ void pm_crumb_watch_stop(struct pm_crumb_watch *w);
++void pm_crumb_serror(unsigned long pc, unsigned long lr);
+ 
+ #endif

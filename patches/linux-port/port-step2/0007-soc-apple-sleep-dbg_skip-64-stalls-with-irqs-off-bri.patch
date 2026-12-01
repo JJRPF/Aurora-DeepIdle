@@ -1,0 +1,37 @@
+From 80ca92eac0478943718f4ab2175fe9903ed209bd Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 28 Nov 2026 00:33:55 -0500
+Subject: [PATCH 07/46] soc: apple: sleep: dbg_skip 64 stalls with irqs off
+ (bring-up, to test the watchdog)
+
+---
+ drivers/soc/apple/sleep.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index df97f66deda3..f98ddb9a3106 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -1212,7 +1212,7 @@ static bool apple_sleep_dry(const struct apple_sleep *s)
+ #define PMU_NOTE_MAGIC		0xa5
+ static unsigned int sleep_dbg_skip;
+ module_param_named(dbg_skip, sleep_dbg_skip, uint, 0644);
+-MODULE_PARM_DESC(dbg_skip, "Untested SoC bring-up: skip hooks (1 ans close, 2 wd re-arm, 4 gate prepare, 8 late scope, 16 prepare entirely)");
++MODULE_PARM_DESC(dbg_skip, "Untested SoC bring-up: skip hooks (1 ans close, 2 wd re-arm, 4 gate prepare, 8 late scope, 16 prepare entirely, 32 late fails EBUSY, 64 hard stall)");
+ 
+ static bool sleep_pmu_notes = true;
+ module_param_named(pmu_notes, sleep_pmu_notes, bool, 0644);
+@@ -7282,6 +7282,13 @@ static int apple_sleep_late_scope_begin(void)
+ 	const char *step = "V27 display scope";
+ 	int ret;
+ 
++	if (READ_ONCE(sleep_dbg_skip) & 64) {
++		/* bring-up only: a deliberate hard stall, to prove the watchdog resets it */
++		pr_emerg("apple_sleep: dbg_skip 64, stalling with irqs off\n");
++		local_irq_disable();
++		for (;;)
++			cpu_relax();
++	}
+ 	if (READ_ONCE(sleep_dbg_skip) & 32)
+ 		return -EBUSY;
+ 	if (READ_ONCE(sleep_dbg_skip) & 8)

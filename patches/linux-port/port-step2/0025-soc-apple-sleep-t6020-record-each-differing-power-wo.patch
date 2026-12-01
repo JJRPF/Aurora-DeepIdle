@@ -1,0 +1,34 @@
+From 119e9db865ad2e1bace0a7e19ad02d2c9b495b33 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:08:27 -0500
+Subject: [PATCH 25/46] soc: apple: sleep: t6020: record each differing power
+ word's own value
+
+---
+ drivers/soc/apple/sleep-t6020.h | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index c4735e41e6de..0823cd514a38 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -555,11 +555,15 @@ static void t6020_compare_macos(struct apple_sleep *s)
+ 
+ 		if (pa == 0x29e280000ULL)
+ 			continue;
+-		if ((readl(t6020_reg(pa)) & 0xff) == (t6020_macos_ps[i].val & 0xff))
++		u32 v = readl(t6020_reg(pa));
++
++		if ((v & 0xff) == (t6020_macos_ps[i].val & 0xff))
+ 			continue;
+-		if (n < 10) {
+-			sleep_pmu_write(s, 0x6010 + 2 * n, i & 0xff);
+-			sleep_pmu_write(s, 0x6011 + 2 * n, i >> 8);
++		/* Index (u16) then this kernel's low byte, six of them, before 0x6024 */
++		if (n < 6) {
++			sleep_pmu_write(s, 0x6010 + 3 * n, i & 0xff);
++			sleep_pmu_write(s, 0x6011 + 3 * n, i >> 8);
++			sleep_pmu_write(s, 0x6012 + 3 * n, v & 0xff);
+ 		}
+ 		n++;
+ 	}

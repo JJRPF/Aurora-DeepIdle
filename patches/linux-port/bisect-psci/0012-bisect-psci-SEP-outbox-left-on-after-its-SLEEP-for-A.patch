@@ -1,0 +1,60 @@
+From ebfb2dd90e4efbd803657299d8c573368c01b3a7 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 21:16:45 -0500
+Subject: [PATCH 12/24] bisect-psci: SEP outbox left on after its SLEEP for
+ Aura (old route R62J; B5 SError)
+
+---
+ drivers/soc/apple/sep.rs        |  4 +---
+ drivers/soc/apple/sleep-t6020.h | 18 +++++++++++-------
+ 2 files changed, 12 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/soc/apple/sep.rs b/drivers/soc/apple/sep.rs
+index fc5302b33bda..c6775be606d4 100644
+--- a/drivers/soc/apple/sep.rs
++++ b/drivers/soc/apple/sep.rs
+@@ -1676,9 +1676,7 @@ fn sleep_enter_at_suspend(&self) -> Result<()> {
+         self.sleep_at_suspend.store(true, Relaxed);
+         match self.sleep_request() {
+             Ok(()) => {
+-                if let Some(mbox) = self.mbox.lock().as_ref() {
+-                    mbox.set_recv_enabled(false);
+-                }
++                // bisect-psci: the outbox is left on for Aura's SEP step (old route R62J: clearing it SErrored)
+                 self.sleep_hold_rx();
+                 self.set_sleep_gate(pm::SleepGate::Told);
+                 dev_dbg!(self.dev, "the enclave answered the sleep request\n");
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index ee1869b61eb1..5649d2153430 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -782,18 +782,22 @@ static void t6020_deep_wfi_arm(void)
+ {
+ 	u64 mpidr = read_cpuid_mpidr() & MPIDR_HWID_BITMASK;
+ 	bool boot = mpidr == READ_ONCE(t8142_boot_mpidr);
++	unsigned int aff1 = MPIDR_AFFINITY_LEVEL(mpidr, 1);
++	unsigned int aff0 = MPIDR_AFFINITY_LEVEL(mpidr, 0);
+ 	/*
+-	 * Aura 130's edge hold (smp130.c): the last core of each cluster (the boot core in E; the
+-	 * highest, core 2, in each 3-core P cluster) sets the ACC deep-sleep bits after a 3 ms wait
+-	 * for the others; the others sleep without them (cpu_sleep_no_acc). Every core, the boot
+-	 * core too, has IRQ/FIQ_MODE 2 (deep_extra through cpu_sleep(true): R56A woke that way).
++	 * Aura 130's edge hold (smp130.c): the last core of each cluster (the boot core in E;
++	 * core 3 in P0 0x10100..3, core 1 in P1 0x10200..1) sets ACC_OVRD_DEEP_SLEEP after a
++	 * 3 ms wait for siblings; others sleep without it. Boot core keeps IRQ/FIQ_MODE 0 so
++	 * wake sources stay routed; secondaries take 2.
+ 	 */
+-	bool last = boot || (MPIDR_AFFINITY_LEVEL(mpidr, 2) && MPIDR_AFFINITY_LEVEL(mpidr, 0) == 2);
++	bool last = boot || (MPIDR_AFFINITY_LEVEL(mpidr, 2) &&
++			     ((aff1 == 1 && aff0 == 3) || (aff1 == 2 && aff0 == 1)));
+ 	u64 cyc = read_sysreg_s(T8103_CYC_OVRD), acc = read_sysreg_s(T8103_ACC_OVRD);
+ 
+ 	cyc &= ~(T8103_CYC_WFI_MODE | T8103_CYC_IRQ_MODE | T8103_CYC_FIQ_MODE);
+-	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET |
+-	       FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
++	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET;
++	if (!boot)
++		cyc |= FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
+ 	write_sysreg_s(0, T8103_PMCR0);
+ 	if (last) {
+ 		if (!boot)

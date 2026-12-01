@@ -1,0 +1,51 @@
+From 63cc8f3a8ba4824ec084e34efc1e96a678c9b2f5 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:44:26 -0500
+Subject: [PATCH 32/46] soc: apple: sleep: t6020: the post-commit observer on E
+ core 1 (DIAGNOSTIC, observer_ms)
+
+---
+ drivers/soc/apple/sleep.c | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 59aed77cb405..9a70df39229e 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -2728,6 +2728,14 @@ static u8 t8142_obs_sample(struct apple_sleep *s)
+ 		f |= BIT(3);
+ 	if (p & BIT(4))
+ 		f |= BIT(4);
++	/* a third complex (T6020's P1) folds into P's bits */
++	if (soc->ncluster_cpu > 2) {
++		p = readl(s->cluster + soc->cluster_cpu[2]);
++		if (p & CLUSTER_ON)
++			f |= BIT(2);
++		if (p & BIT(4))
++			f |= BIT(4);
++	}
+ 	if (READ_ONCE(t8142_obs_wfi_back))
+ 		f |= BIT(5);
+ 	for (i = 0; i < soc->wake_words; i++)
+@@ -2768,9 +2776,12 @@ static void sleep_cpu_off(u64 mpidr)
+ 	struct apple_sleep *s = apple_sleep;
+ 	unsigned int ms = READ_ONCE(sleep_observer_ms);
+ 
++	/* T6020 (GH-5 C21): the boot core is E core 0 there, so E core 1 watches */
+ 	if (ms && s && s->soc->ops->deep_wfi_arm == t8142_deep_wfi_arm &&
+ 	    (mpidr & MPIDR_HWID_BITMASK) == 0)
+ 		t8142_observe(s, ms);
++	else if (ms && s && s->soc->pmu_note_mirror && (mpidr & MPIDR_HWID_BITMASK) == 1)
++		t8142_observe(s, ms);
+ 	sleep_deep_wfi();
+ }
+ 
+@@ -5749,7 +5760,7 @@ static void apple_sleep_dcs_down(struct apple_sleep *s)
+ static void __noreturn sleep_boot_wfi(struct apple_sleep *s)
+ {
+ 	bool t8142 = s->soc->ops->deep_wfi_arm == t8142_deep_wfi_arm, noted = false;
+-	bool observed = t8142 && READ_ONCE(sleep_observer_ms);
++	bool observed = (t8142 || s->soc->pmu_note_mirror) && READ_ONCE(sleep_observer_ms);
+ 	u64 t0;
+ 
+ 	if (observed) {

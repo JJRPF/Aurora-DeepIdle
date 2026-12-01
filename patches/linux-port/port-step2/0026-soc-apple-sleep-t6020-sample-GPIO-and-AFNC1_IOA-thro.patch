@@ -1,0 +1,54 @@
+From 2fa68ddf8e5a6ed444b846b73ef9c13fce19425c Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:15:55 -0500
+Subject: [PATCH 26/46] soc: apple: sleep: t6020: sample GPIO and AFNC1_IOA
+ through the commit
+
+---
+ drivers/soc/apple/sleep-t6020.h | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 0823cd514a38..f09bc7478b9c 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -381,6 +381,15 @@ static void t6020_replay_mem(void)
+  * printed; timeouts and counts are kept for the report. The shared commit then arms the
+  * mailbox, writes the S2R timer, masks the AIC and writes the timer again.
+  */
++/* Bring-up: GPIO's and AFNC1_IOA's low bytes at three points of the commit, from 0x6009 */
++static void t6020_sample(struct apple_sleep *s, unsigned int k)
++{
++	if (!sleep_notes_on(s))
++		return;
++	sleep_pmu_write(s, 0x6009 + 2 * k, readl(t6020_reg(0x28e080120ULL)) & 0xff);
++	sleep_pmu_write(s, 0x600a + 2 * k, readl(t6020_reg(0x28e0801b8ULL)) & 0xff);
++}
++
+ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+@@ -388,6 +397,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	u32 v;
+ 
+ 	t->committed = true;
++	t6020_sample(s, 0);
+ 	/* A hang in the writes below still ends in a reset. */
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 
+@@ -424,6 +434,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
+ 	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL, (t->sio_cpu & 0xf) << 4);
+ 	sleep_note(s, 0x93);
++	t6020_sample(s, 1);
+ 	/* ATC: PCIe children first, then the commons */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_atc); i++)
+ 		t6020_ps_off(t, s->ps + t6020_atc[i], &t->atc[i]);
+@@ -449,6 +460,7 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
+ 		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
+ 	sleep_note(s, 0x96);
++	t6020_sample(s, 2);
+ 	/* Every other word macOS has off */
+ 	t->off_on_before = t6020_macos_off_on();
+ 	t6020_lower_macos_off(t);

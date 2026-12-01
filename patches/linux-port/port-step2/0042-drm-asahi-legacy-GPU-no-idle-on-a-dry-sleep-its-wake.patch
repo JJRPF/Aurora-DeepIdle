@@ -1,0 +1,30 @@
+From e3aa4679c56ef49b06d68740f52d016b1dddd589 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:44:48 -0500
+Subject: [PATCH 42/46] drm/asahi: legacy GPU: no idle on a dry sleep, its wake
+ from idle times out
+
+---
+ drivers/gpu/drm/asahi/driver.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/asahi/driver.rs b/drivers/gpu/drm/asahi/driver.rs
+index a19381125b3d..ed567efc52f6 100644
+--- a/drivers/gpu/drm/asahi/driver.rs
++++ b/drivers/gpu/drm/asahi/driver.rs
+@@ -287,11 +287,13 @@ unsafe fn sleep_data<'a>(dev: *mut bindings::device) -> &'a AsahiPlatformDriverD
+     }
+     if let Some(gpu) = data.g17.as_ref() {
+         kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
+-    } else if let Some(gpu) = data.legacy.as_ref() {
+-        kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
+     // SAFETY: Reads a flag the sleep driver sets before any device's prepare.
+     } else if unsafe { apple_sleep_dry_run() } {
++        // No power loss follows a dry run, and the legacy firmware does not answer a wake from
++        // its RTKit idle (D2: IOP power ack -ETIME): it stays running, as before.
+         0
++    } else if let Some(gpu) = data.legacy.as_ref() {
++        kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
+     } else {
+         EBUSY.to_errno()
+     }

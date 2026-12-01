@@ -1,0 +1,23 @@
+From 06cd6cd81929c5343d1ec890c703faa51f2a0cd0 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:23:30 -0500
+Subject: [PATCH 39/46] soc: apple: sleep: t6020 DIAGNOSTIC: the commit's WD1
+ at 90 s
+
+---
+ drivers/soc/apple/sleep-t6020.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 6da39297b1c8..d2dcb30bea97 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -65,7 +65,7 @@ static const u32 t6020_aon[] = { 0x98, 0xa0, 0xa8, 0x78 };
+ #define T6020_AMCC_PLANES	4
+ #define T6020_AMCC_DSID_AGE_OUT	BIT(26)
+ #define T6020_AMCC_UNEXP_RT_HIT	BIT(8)
+-#define T6020_WDT_COMMIT_SECS	60
++#define T6020_WDT_COMMIT_SECS	90	/* GH-5 C29: 90, not 60, so the reset time tells our WD1 from the engine's WD2 */
+ #define T6020_WDT_RESUME_SECS	35
+ #define T6020_TIMEOUT_US	10000
+ #define T6020_LOWER_US		2000

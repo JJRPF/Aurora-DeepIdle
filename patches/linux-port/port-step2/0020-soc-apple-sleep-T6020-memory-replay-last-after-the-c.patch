@@ -1,0 +1,59 @@
+From d63df9b3ea300d5974bce30844be706265d2fd64 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:36:58 -0500
+Subject: [PATCH 20/46] soc: apple: sleep: T6020 memory replay last, after the
+ cleans
+
+The shared commit cleans the kernel image, the mailbox and the stack to
+the PoC after commit_regs. With macOS's memory-controller drain already
+written, the boot core never reached the timer write. Replay it in
+pre_commit, after every clean, as Aura's entry has only the timer after
+it.
+---
+ drivers/soc/apple/sleep-t6020.h | 19 +++++++++++++++----
+ 1 file changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 3a9345a1c8ba..ed0349a483ec 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -513,9 +513,6 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 			       t6020_reg(T6020_AMCC(i, p, 1)));
+ 		}
+ 
+-	sleep_note(s, 0x9c);
+-	/* macOS's memory-controller drain and late writes, in its order */
+-	t6020_replay_mem();
+ 	t->saved = true;
+ 
+ 	/* For a reset: the commit's poll timeouts, the macOS-off words still on, the parked cores' stop */
+@@ -532,6 +529,20 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	dsb(sy);
+ }
+ 
++/*
++ * Last before the timer, after the shared commit has cleaned the kernel image, the mailbox
++ * and the stack to the PoC: macOS's memory-controller drain and late writes, in its order.
++ * No cache maintenance may follow them (the clean of the whole image after the drain held the
++ * boot core, GH-5 C4/C5); Aura's entry, too, has only the timer after them.
++ */
++static void t6020_pre_commit(struct apple_sleep *s)
++{
++	t8103_pre_commit(s);
++	sleep_note(s, 0xb8);
++	t6020_replay_mem();
++	sleep_note(s, 0xb9);
++}
++
+ /* After the timer and the AIC's mask, the timer once more, as macOS writes it again then */
+ static void t6020_post_timer(struct apple_sleep *s)
+ {
+@@ -640,7 +651,7 @@ static const struct apple_sleep_ops t6020_sleep_ops = {
+ 	.aic_restore = t8103_aic_restore,
+ 	.map_regs = t6020_sleep_map_regs,
+ 	.begin = t6020_sleep_begin,
+-	.pre_commit = t8103_pre_commit,
++	.pre_commit = t6020_pre_commit,
+ 	.post_timer = t6020_post_timer,
+ 	.check = t6020_sleep_check,
+ 	.display_off = t6020_sleep_display_off,

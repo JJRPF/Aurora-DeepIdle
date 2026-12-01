@@ -1,0 +1,66 @@
+From 8bb6a3a31c213b3366a95d96e9036d9b825cb63e Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:03:57 -0500
+Subject: [PATCH 36/46] soc: apple: sleep: t6020: Aura's edge-hold last WFI:
+ ACC deep only on each cluster's last core, IRQ/FIQ_MODE 2 everywhere
+
+---
+ drivers/soc/apple/sleep-t6020.h | 41 ++++++++++++++++++---------------
+ 1 file changed, 22 insertions(+), 19 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 8c1c049862a7..7bff758aa0c3 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -756,29 +756,32 @@ static void t6020_dcsw_all(void)
+  */
+ static void t6020_deep_wfi_arm(void)
+ {
+-	bool boot = (read_cpuid_mpidr() & MPIDR_HWID_BITMASK) == READ_ONCE(t8142_boot_mpidr);
++	u64 mpidr = read_cpuid_mpidr() & MPIDR_HWID_BITMASK;
++	bool boot = mpidr == READ_ONCE(t8142_boot_mpidr);
++	/*
++	 * Aura 130's edge hold (smp130.c): the last core of each cluster (the boot core in E; the
++	 * highest, core 2, in each 3-core P cluster) sets the ACC deep-sleep bits after a 3 ms wait
++	 * for the others; the others sleep without them (cpu_sleep_no_acc). Every core, the boot
++	 * core too, has IRQ/FIQ_MODE 2 (deep_extra through cpu_sleep(true): R56A woke that way).
++	 */
++	bool last = boot || (MPIDR_AFFINITY_LEVEL(mpidr, 2) && MPIDR_AFFINITY_LEVEL(mpidr, 0) == 2);
+ 	u64 cyc = read_sysreg_s(T8103_CYC_OVRD), acc = read_sysreg_s(T8103_ACC_OVRD);
+ 
+-	if (is_kernel_in_hyp_mode()) {
+-		write_sysreg_s(0, SYS_CNTP_CTL_EL02);
+-		write_sysreg_s(0, SYS_CNTV_CTL_EL02);
+-	}
+-	write_sysreg(0, cntp_ctl_el0);
+-	write_sysreg(0, cntv_ctl_el0);
+-	isb();
+-
+ 	cyc &= ~(T8103_CYC_WFI_MODE | T8103_CYC_IRQ_MODE | T8103_CYC_FIQ_MODE);
+-	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET;
+-	if (!boot)
+-		cyc |= FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
++	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET |
++	       FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
+ 	write_sysreg_s(0, T8103_PMCR0);
+-	acc &= ~(T8103_ACC_PWR_DN_SRM | T8103_ACC_DIS_L2_FLUSH | T8103_ACC_TRAIN_DOWN_LINK |
+-		 T8103_ACC_POWER_DOWN_CPM);
+-	acc |= FIELD_PREP(T8103_ACC_PWR_DN_SRM, 3) | FIELD_PREP(T8103_ACC_DIS_L2_FLUSH, 2) |
+-	       FIELD_PREP(T8103_ACC_TRAIN_DOWN_LINK, 3) | FIELD_PREP(T8103_ACC_POWER_DOWN_CPM, 3) |
+-	       T8103_ACC_DISABLE_PIO_ON_WFI | T8103_ACC_DEEP_SLEEP;
+-	/* The set/way ops reach the L2 only with HID4's block cleared, on every core (the boot core's already is) */
+-	if (read_cpuid_mpidr() & SLEEP_MPIDR_P_CORE)
++	if (last) {
++		if (!boot)
++			mdelay(3);
++		acc &= ~(T8103_ACC_PWR_DN_SRM | T8103_ACC_DIS_L2_FLUSH | T8103_ACC_TRAIN_DOWN_LINK |
++			 T8103_ACC_POWER_DOWN_CPM);
++		acc |= FIELD_PREP(T8103_ACC_PWR_DN_SRM, 3) | FIELD_PREP(T8103_ACC_DIS_L2_FLUSH, 2) |
++		       FIELD_PREP(T8103_ACC_TRAIN_DOWN_LINK, 3) | FIELD_PREP(T8103_ACC_POWER_DOWN_CPM, 3) |
++		       T8103_ACC_DISABLE_PIO_ON_WFI | T8103_ACC_DEEP_SLEEP;
++	}
++	/* The set/way ops reach the L2 only with HID4's block cleared */
++	if (mpidr & SLEEP_MPIDR_P_CORE)
+ 		write_sysreg_s(read_sysreg_s(SLEEP_SYS_HID4) & ~SLEEP_HID4_DISABLE_DC_SW_L2, SLEEP_SYS_HID4);
+ 	else
+ 		write_sysreg_s(read_sysreg_s(SLEEP_SYS_EHID4) & ~SLEEP_HID4_DISABLE_DC_SW_L2, SLEEP_SYS_EHID4);

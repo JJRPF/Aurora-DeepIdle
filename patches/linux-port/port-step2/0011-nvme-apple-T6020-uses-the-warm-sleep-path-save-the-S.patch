@@ -1,0 +1,63 @@
+From 1220e451114a41a1ca49dba77f877494299264e9 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 09:11:24 -0500
+Subject: [PATCH 11/46] nvme-apple: T6020 uses the warm sleep path; save the
+ SART before the warm idle
+
+---
+ arch/arm64/boot/dts/apple/t6020-j414s-sleeptest.dts | 10 ++++++++++
+ drivers/nvme/host/apple.c                           | 10 ++++++++++
+ 2 files changed, 20 insertions(+)
+ create mode 100644 arch/arm64/boot/dts/apple/t6020-j414s-sleeptest.dts
+
+diff --git a/arch/arm64/boot/dts/apple/t6020-j414s-sleeptest.dts b/arch/arm64/boot/dts/apple/t6020-j414s-sleeptest.dts
+new file mode 100644
+index 000000000000..eb01cad9d330
+--- /dev/null
++++ b/arch/arm64/boot/dts/apple/t6020-j414s-sleeptest.dts
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: GPL-2.0+ OR MIT
++/*
++ * J414s with the T6020 sleep controller enabled, for test boots of the sleep.c port.
++ * Same root compatible as t6020-j414s.dts, so it replaces that tree in a boot chain.
++ */
++#include "t6020-j414s.dts"
++
++&sleep {
++	status = "okay";
++};
+diff --git a/drivers/nvme/host/apple.c b/drivers/nvme/host/apple.c
+index e29dd701a848..778e4fe1afe8 100644
+--- a/drivers/nvme/host/apple.c
++++ b/drivers/nvme/host/apple.c
+@@ -3495,6 +3495,8 @@ static int apple_nvme_suspend(struct device *dev)
+ 		    !apple_sleep_dry_run()) {
+ 			anv->sleep_failed = false;
+ 			anv->sleep_restarted = false;
++			if (anv->sart)
++				apple_sart_save_now(anv->sart);
+ 			ret = apple_rtkit_idle(anv->rtk);
+ 			if (ret) {
+ 				dev_err(dev, "ANS warm idle failed: %d\n", ret);
+@@ -3561,6 +3563,13 @@ static const struct apple_nvme_hw apple_nvme_t8122_hw = {
+ 	.max_queue_depth = 64,
+ };
+ 
++static const struct apple_nvme_hw apple_nvme_t6020_hw = {
++	.has_lsq_nvmmu = true,
++	.has_queue_count = true,
++	.warm_sleep = true,
++	.max_queue_depth = 64,
++};
++
+ /*
+  * The post-M4 (T8132 and later) I/O queue setup follows Yureka Lilian's T8132
+  * support in m1n1 (commit 53f8ee9b54ba, "nvme: support T8132").
+@@ -3668,6 +3677,7 @@ static const struct apple_nvme_hw apple_nvme_t8152_hw = {
+ };
+ 
+ static const struct of_device_id apple_nvme_of_match[] = {
++	{ .compatible = "apple,t6020-nvme-ans2", .data = &apple_nvme_t6020_hw },
+ 	{ .compatible = "apple,t6041-nvme-ans2", .data = &apple_nvme_t6040_hw },
+ 	{ .compatible = "apple,t6050-nvme-ans2", .data = &apple_nvme_t6050_hw },
+ 	{ .compatible = "apple,t8015-nvme-ans2", .data = &apple_nvme_t8015_hw },

@@ -1,0 +1,47 @@
+From 5e7961262df75fc83689686e7039e618ea9fdd40 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:18:31 -0500
+Subject: [PATCH 38/46] soc: apple: sleep: t6020 DIAGNOSTIC: the commit's
+ counters to the PMU before the timer
+
+---
+ drivers/soc/apple/sleep-t6020.h | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 7bff758aa0c3..6da39297b1c8 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -434,7 +434,6 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
+ 	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL, (t->sio_cpu & 0xf) << 4);
+ 	sleep_note(s, 0x93);
+-	t6020_sample(s, 1);
+ 	/* ATC: PCIe children first, then the commons */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_atc); i++)
+ 		t6020_ps_off(t, s->ps + t6020_atc[i], &t->atc[i]);
+@@ -460,7 +459,6 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
+ 		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
+ 	sleep_note(s, 0x96);
+-	t6020_sample(s, 2);
+ 	/* Every other word macOS has off */
+ 	t->off_on_before = t6020_macos_off_on();
+ 	t6020_lower_macos_off(t);
+@@ -611,6 +609,16 @@ static void t6020_compare_macos(struct apple_sleep *s)
+ 
+ static void t6020_pre_commit(struct apple_sleep *s)
+ {
++	struct t6020_sleep *t = &t6020_sleep;
++
++	/* DIAGNOSTIC (GH-5 C28): the commit's own counters, as the finish report would have them */
++	if (sleep_notes_on(s)) {
++		sleep_pmu_write(s, 0x600b, min(t->timeouts, 255U));
++		sleep_pmu_write(s, 0x600c, (t->sep_gated ? 0x80 : 0) | (apple_sleep_enclave.stop ? 0x40 : 0) |
++					   (t->afr_lowered ? 0x20 : 0) | (t->pcie_rc ? 0x10 : 0) | (t->asc_halted & 0xf));
++		sleep_pmu_write(s, 0x600d, min(t->off_on_after, 255U));
++		sleep_pmu_write(s, 0x600e, min(t->nlowered, 255U));
++	}
+ 	t8103_pre_commit(s);
+ 	sleep_note(s, 0xb8);
+ 	t6020_replay_mem();

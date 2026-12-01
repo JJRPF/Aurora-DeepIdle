@@ -1,0 +1,1372 @@
+From 60ce1f59147b0a0e6836f1eeebefc36b45852835 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:07:35 -0500
+Subject: [PATCH 16/46] soc: apple: sleep: T6020 entry and wake as Aura's
+ proven S2R
+
+Port the J414s entry that has gone into S2R and woken under Aura's
+SYSTEM_SUSPEND (images 102 to 130) step for step: the coprocessors halted
+where still powered, AFR, the ATC, always-on and PMP domains, the PCIe
+root complex teardown, every other domain macOS has off lowered (never
+raised), all five complexes, the AMCC error enables, and macOS's recorded
+memory-controller writes. Drop what that entry never does: the SPMI
+notify without its acknowledge, the cluster APSC bit, and the held set,
+which lowered ATC0_USB, a domain macOS keeps on. The wake follows Aura's
+undo order.
+
+apple-sio: T6020's SIO stops at the commit, as T6000's, and a dry run
+leaves its firmware running, so a refused sleep no longer leaves it down.
+
+irqchip: apple-aic: AIC2 loses its configuration in a firmware suspend,
+as AIC3 does.
+
+mfd: macsmc: restore the mailbox's enables after a real sleep.
+---
+ drivers/dma/apple-sio.c                |  16 +
+ drivers/irqchip/irq-apple-aic.c        |   3 +-
+ drivers/mfd/macsmc.c                   |  12 +
+ drivers/soc/apple/sleep-t6020-tables.h | 602 +++++++++++++++++++++++++
+ drivers/soc/apple/sleep-t6020.h        | 478 ++++++++++++++------
+ 5 files changed, 972 insertions(+), 139 deletions(-)
+ create mode 100644 drivers/soc/apple/sleep-t6020-tables.h
+
+diff --git a/drivers/dma/apple-sio.c b/drivers/dma/apple-sio.c
+index b6f528690445..a0102a9bb864 100644
+--- a/drivers/dma/apple-sio.c
++++ b/drivers/dma/apple-sio.c
+@@ -643,6 +643,17 @@ static const struct sio_hw_data sio_hw_generic = {
+ 	.cfg_word4 = 0x800,
+ };
+ 
++/*
++ * The generic words, stopped by the sleep's commit (as T6000's, aurora-silicon/linux#3534):
++ * idled at suspend_late, a sleep refused after it left the firmware stopped until the next
++ * real sleep (GH-5 F series: the engine reset finds no domain, -ENODEV).
++ */
++static const struct sio_hw_data sio_hw_t6020 = {
++	.stop_at_commit = true,
++	.fifo_threshold = 0x800,
++	.cfg_word4 = 0x800,
++};
++
+ static const struct sio_hw_data sio_hw_t6030 = {
+ 	.fifo_threshold = 0x600,
+ 	.cfg_word4 = 0x800,
+@@ -719,6 +730,7 @@ static const struct of_device_id sio_of_match[] = {
+ 	 */
+ 	{ .compatible = "apple,t8132-sio", .data = &sio_hw_t8140 },
+ 	{ .compatible = "apple,t6030-sio", .data = &sio_hw_t6030 },
++	{ .compatible = "apple,t6020-sio", .data = &sio_hw_t6020 },
+ 	{ .compatible = "apple,sio", .data = &sio_hw_generic },
+ 	{ }
+ };
+@@ -2313,6 +2325,10 @@ static __maybe_unused int sio_suspend_late(struct device *dev)
+ 		return -EBUSY;
+ 	}
+ 
++	/* A dry run ends before the commit: the firmware would be stopped for nothing. */
++	if (apple_sleep_dry_run())
++		return 0;
++
+ 	ret = apple_rtkit_sleep_stop(sio->rtk, sio->base + REG_CPU_CONTROL);
+ 	if (ret) {
+ 		dev_err(dev, "firmware did not stop for sleep: %d\n", ret);
+diff --git a/drivers/irqchip/irq-apple-aic.c b/drivers/irqchip/irq-apple-aic.c
+index a13eb5c1fcb2..b91f792cd4db 100644
+--- a/drivers/irqchip/irq-apple-aic.c
++++ b/drivers/irqchip/irq-apple-aic.c
+@@ -316,7 +316,8 @@ static const struct aic_info aic2_info __initconst = {
+ 	.irq_cfg	= AIC2_IRQ_CFG,
+ 
+ 	.fast_ipi	= true,
+-	.local_fast_ipi = true,
++	.local_fast_ipi = true,	/* As AIC3: the configuration goes with the SoC's power in a firmware-driven suspend. */
++	.fw_suspend	= true,
+ };
+ 
+ static const struct aic_info aic3_info __initconst = {
+diff --git a/drivers/mfd/macsmc.c b/drivers/mfd/macsmc.c
+index f07285ea38e4..1f7d4247a574 100644
+--- a/drivers/mfd/macsmc.c
++++ b/drivers/mfd/macsmc.c
+@@ -2040,6 +2040,18 @@ static int apple_smc_resume_noirq(struct device *dev)
+ 	if (!pm_suspend_via_firmware())
+ 		return 0;
+ 
++	/*
++	 * A real sleep took the mailbox's enables with the SoC's power: the replies would
++	 * never raise the interrupt, and every command after the polled ones times out
++	 * (GH-5 R62L on T6020: gP0d, MSLD, WKTP; the PCIe relink failed with them).
++	 */
++	if (pm_resume_via_firmware()) {
++		int ret = apple_rtkit_mbox_restore(smc->rtk);
++
++		if (ret)
++			dev_err(dev, "mailbox not restored after the sleep: %d\n", ret);
++	}
++
+ 	woken = smc->woken_done;
+ 
+ 	/* This wake's own: never left for another attempt's resume */
+diff --git a/drivers/soc/apple/sleep-t6020-tables.h b/drivers/soc/apple/sleep-t6020-tables.h
+new file mode 100644
+index 000000000000..245205dbb3bb
+--- /dev/null
++++ b/drivers/soc/apple/sleep-t6020-tables.h
+@@ -0,0 +1,602 @@
++/* SPDX-License-Identifier: GPL-2.0-only OR MIT */
++/*
++ * T6020 (M2 Pro, J414s): macOS 14.8.9's state at its sleep entry, recorded under a hypervisor
++ * (GH-5, 2026-11-12) and replayed by Aura's PSCI entry (image 102 to 130), which has woken
++ * from S2R on this machine since 2026-11-25. Generated from Aura's qs_macos_ps.h and
++ * qs_macos_mem.h; do not edit by hand.
++ */
++
++/*
++ * The PMGR power words macOS has at target 0 at its S2R timer write, outside the CPU cores
++ * and complexes, in the hypervisor's order. The commit lowers the ones still on, last to
++ * first, twice, so children go before parents (psci_force_ps_lower).
++ */
++static const u64 t6020_macos_off[] = {
++	0x28e0801c0ULL,	/* AFI_D2D_LEFT */
++	0x28e0801c8ULL,	/* AFI_D2D_RIGHT */
++	0x28e0801d8ULL,	/* AFC_D2D_LEFT */
++	0x28e0801e0ULL,	/* AFC_D2D_RIGHT */
++	0x28e080220ULL,	/* SCODEC */
++	0x28e080230ULL,	/* ATC1_COMMON */
++	0x28e080238ULL,	/* ATC2_COMMON */
++	0x28e080240ULL,	/* ATC3_COMMON */
++	0x28e080248ULL,	/* DISPEXT1_SYS */
++	0x28e080258ULL,	/* DISPEXT0_SYS */
++	0x28e080260ULL,	/* ANE_SYS */
++	0x28e080268ULL,	/* AVD_SYS */
++	0x28e080270ULL,	/* ATC0_CIO */
++	0x28e080278ULL,	/* ATC0_PCIE */
++	0x28e080280ULL,	/* ATC1_CIO */
++	0x28e080288ULL,	/* ATC1_PCIE */
++	0x28e080290ULL,	/* ATC2_CIO */
++	0x28e080298ULL,	/* ATC2_PCIE */
++	0x28e0802a0ULL,	/* ATC3_CIO */
++	0x28e0802a8ULL,	/* ATC3_PCIE */
++	0x28e0802b0ULL,	/* DISPEXT1_FE */
++	0x28e0802b8ULL,	/* DISPEXT1_CPU0 */
++	0x28e0802c0ULL,	/* DISPEXT0_FE */
++	0x28e0802c8ULL,	/* PMP */
++	0x28e0802d0ULL,	/* PMS_SRAM */
++	0x28e0802d8ULL,	/* DISPEXT0_CPU0 */
++	0x28e0802e0ULL,	/* ANE_CPU */
++	0x28e0802e8ULL,	/* ATC0_CIO_PCIE */
++	0x28e0802f0ULL,	/* ATC0_CIO_USB */
++	0x28e0802f8ULL,	/* ATC1_CIO_PCIE */
++	0x28e080300ULL,	/* ATC1_CIO_USB */
++	0x28e080308ULL,	/* ATC2_CIO_PCIE */
++	0x28e080310ULL,	/* ATC2_CIO_USB */
++	0x28e080318ULL,	/* ATC3_CIO_PCIE */
++	0x28e080320ULL,	/* ATC3_CIO_USB */
++	0x28e080328ULL,	/* DISPEXT1_BE */
++	0x28e080330ULL,	/* DISPEXT1_GP0 */
++	0x28e080338ULL,	/* DISPEXT1_GP1 */
++	0x28e080340ULL,	/* DISPEXT1_GP2 */
++	0x28e080348ULL,	/* DISPEXT1_PPP */
++	0x28e080350ULL,	/* DISPEXT0_BE */
++	0x28e080358ULL,	/* DISPEXT0_GP0 */
++	0x28e080360ULL,	/* DISPEXT0_GP1 */
++	0x28e080368ULL,	/* DISPEXT0_GP2 */
++	0x28e080370ULL,	/* DISPEXT0_PPP */
++	0x28e080378ULL,	/* DISPEXT1_DP */
++	0x28e080380ULL,	/* DISPEXT1_DSC */
++	0x28e080388ULL,	/* DISPEXT0_DP */
++	0x28e080390ULL,	/* TRACE_FAB */
++	0x28e080398ULL,	/* DISPEXT0_DSC */
++	0x290280128ULL,	/* ISPSENS0 */
++	0x290280130ULL,	/* ISPSENS1 */
++	0x290280138ULL,	/* ISPSENS2 */
++	0x290280140ULL,	/* ISPSENS3 */
++	0x2902801b0ULL,	/* DISP0_SYS */
++	0x2902801b8ULL,	/* JPG */
++	0x2902801c8ULL,	/* ISP_SYS */
++	0x2902801d0ULL,	/* DISP0_FE */
++	0x2902801d8ULL,	/* DISP0_CPU0 */
++	0x2902801f0ULL,	/* FPWM1 */
++	0x2902801f8ULL,	/* FPWM2 */
++	0x290280200ULL,	/* I2C0 */
++	0x290280208ULL,	/* I2C1 */
++	0x290280210ULL,	/* I2C2 */
++	0x290280218ULL,	/* I2C3 */
++	0x290280220ULL,	/* I2C4 */
++	0x290280228ULL,	/* I2C5 */
++	0x290280230ULL,	/* I2C6 */
++	0x290280238ULL,	/* I2C7 */
++	0x290280240ULL,	/* I2C8 */
++	0x290280250ULL,	/* SIO_SPMI0 */
++	0x290280258ULL,	/* SIO_SPMI1 */
++	0x290280260ULL,	/* SIO_SPMI2 */
++	0x290280278ULL,	/* SIO_ADMA */
++	0x290280290ULL,	/* DISP0_BE */
++	0x290280298ULL,	/* DISP0_SPI */
++	0x2902802a0ULL,	/* DISP0_SPMI */
++	0x2902802a8ULL,	/* DISP0_GP0 */
++	0x2902802b0ULL,	/* DISP0_GP1 */
++	0x2902802b8ULL,	/* DISP0_GP2 */
++	0x2902802c0ULL,	/* DISP0_PPP */
++	0x2902802c8ULL,	/* DISP0_BLC */
++	0x2902802d0ULL,	/* DISP0_BRC */
++	0x2902802d8ULL,	/* SPI0 */
++	0x2902802e0ULL,	/* SPI1 */
++	0x2902802e8ULL,	/* SPI2 */
++	0x2902802f0ULL,	/* SPI3 */
++	0x2902802f8ULL,	/* SPI4 */
++	0x290280300ULL,	/* SPI5 */
++	0x290280398ULL,	/* MCA0 */
++	0x2902803a0ULL,	/* MCA1 */
++	0x2902803a8ULL,	/* MCA2 */
++	0x2902803b0ULL,	/* MCA3 */
++	0x2902803d0ULL,	/* DPA3 */
++	0x2902803d8ULL,	/* MSR0 */
++	0x2902803e0ULL,	/* VENC_SYS */
++	0x2902803e8ULL,	/* DPA4 */
++	0x2902803f0ULL,	/* MSR0_ASE_CORE */
++	0x290280400ULL,	/* DP */
++	0x404e80100ULL,	/* AFR */
++	0x404e80108ULL,	/* GFX */
++	0x29e280078ULL,	/* MSG */
++	0x29e2800a0ULL,	/* ATC2_USB_AON */
++	0x29e2800a8ULL,	/* ATC3_USB_AON */
++	0x29e2800d0ULL,	/* ATC1_USB */
++	0x29e2800d8ULL,	/* ATC2_USB */
++	0x29e2800e0ULL,	/* ATC3_USB */
++	0x29e280108ULL,	/* MTP_I2CM0 */
++	0x29e280110ULL,	/* MTP_UART0 */
++	0x29e280130ULL,	/* MTP_DMA */
++};
++
++/*
++ * macOS's device writes from its first memory-controller write after slpa to the end of its
++ * entry, in order: the MCC planes, SLC and DCS drains, PMP DVFS idle, the AOP GPIO interrupt
++ * clear, the error handlers' and event logs' zeros, the clock muxes. Less the ones the commit
++ * does itself or that would power a domain on (psci_replay_mem_clean): APCIE_GE_SYS, SIO_CPU,
++ * PMP and PMS_SRAM, the PCIe root complex's teardown, the clusters' words.
++ */
++struct t6020_mem_write {
++	u64 pa;
++	u64 val;
++	u8 size;
++};
++
++static const struct t6020_mem_write t6020_macos_mem[] = {
++	{ 0x28e3d1080ULL, 0x2000000000000000ULL, 8 },
++	{ 0x2000a1004ULL, 0x4000000ULL, 4 },
++	{ 0x28e3d1088ULL, 0x2000000000000000ULL, 8 },
++	{ 0x28e3d1090ULL, 0x2000000000000000ULL, 8 },
++	{ 0x28e3d1000ULL, 0x200ULL, 8 },
++	{ 0x28e08c030ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c034ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c038ULL, 0x80000000ULL, 4 },
++	{ 0x28e3d1000ULL, 0x0ULL, 8 },
++	{ 0x28e08c030ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c034ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c038ULL, 0x80000000ULL, 4 },
++	{ 0x2a6820900ULL, 0xffffffffULL, 4 },
++	{ 0x2a6820904ULL, 0xffffffffULL, 4 },
++	{ 0x2a6820908ULL, 0xffffffffULL, 4 },
++	{ 0x29e2c400cULL, 0x0ULL, 4 },
++	{ 0x2001c1c00ULL, 0x0ULL, 4 },
++	{ 0x2011c1c00ULL, 0x0ULL, 4 },
++	{ 0x2021c1c00ULL, 0x0ULL, 4 },
++	{ 0x2031c1c00ULL, 0x0ULL, 4 },
++	{ 0x200158000ULL, 0xfffeULL, 8 },
++	{ 0x200024000ULL, 0xeULL, 8 },
++	{ 0x200158000ULL, 0xfffcULL, 8 },
++	{ 0x200024000ULL, 0xcULL, 8 },
++	{ 0x200158000ULL, 0xfff8ULL, 8 },
++	{ 0x200024000ULL, 0x8ULL, 8 },
++	{ 0x200158000ULL, 0xfff0ULL, 8 },
++	{ 0x200024000ULL, 0x0ULL, 8 },
++	{ 0x200158000ULL, 0xffe0ULL, 8 },
++	{ 0x200064000ULL, 0xeULL, 8 },
++	{ 0x200158000ULL, 0xffc0ULL, 8 },
++	{ 0x200064000ULL, 0xcULL, 8 },
++	{ 0x200158000ULL, 0xff80ULL, 8 },
++	{ 0x200158000ULL, 0xff00ULL, 8 },
++	{ 0x200158000ULL, 0xfe00ULL, 8 },
++	{ 0x200158000ULL, 0xfc00ULL, 8 },
++	{ 0x200064000ULL, 0x8ULL, 8 },
++	{ 0x200064000ULL, 0x0ULL, 8 },
++	{ 0x200158000ULL, 0xf800ULL, 8 },
++	{ 0x200158000ULL, 0xf000ULL, 8 },
++	{ 0x200158000ULL, 0xe000ULL, 8 },
++	{ 0x200158000ULL, 0xc000ULL, 8 },
++	{ 0x200158000ULL, 0x8000ULL, 8 },
++	{ 0x200158000ULL, 0x0ULL, 8 },
++	{ 0x201158000ULL, 0xfffeULL, 8 },
++	{ 0x201158000ULL, 0xfffcULL, 8 },
++	{ 0x201158000ULL, 0xfff8ULL, 8 },
++	{ 0x201158000ULL, 0xfff0ULL, 8 },
++	{ 0x2000a4000ULL, 0xeULL, 8 },
++	{ 0x201158000ULL, 0xffe0ULL, 8 },
++	{ 0x201158000ULL, 0xffc0ULL, 8 },
++	{ 0x2000a4000ULL, 0xcULL, 8 },
++	{ 0x201158000ULL, 0xff80ULL, 8 },
++	{ 0x2000a4000ULL, 0x8ULL, 8 },
++	{ 0x201158000ULL, 0xff00ULL, 8 },
++	{ 0x2000a4000ULL, 0x0ULL, 8 },
++	{ 0x201158000ULL, 0xfe00ULL, 8 },
++	{ 0x2000e4000ULL, 0xeULL, 8 },
++	{ 0x201158000ULL, 0xfc00ULL, 8 },
++	{ 0x2000e4000ULL, 0xcULL, 8 },
++	{ 0x201158000ULL, 0xf800ULL, 8 },
++	{ 0x2000e4000ULL, 0x8ULL, 8 },
++	{ 0x201158000ULL, 0xf000ULL, 8 },
++	{ 0x2000e4000ULL, 0x0ULL, 8 },
++	{ 0x201158000ULL, 0xe000ULL, 8 },
++	{ 0x201024000ULL, 0xeULL, 8 },
++	{ 0x201158000ULL, 0xc000ULL, 8 },
++	{ 0x201024000ULL, 0xcULL, 8 },
++	{ 0x201158000ULL, 0x8000ULL, 8 },
++	{ 0x201024000ULL, 0x8ULL, 8 },
++	{ 0x201158000ULL, 0x0ULL, 8 },
++	{ 0x201024000ULL, 0x0ULL, 8 },
++	{ 0x202158000ULL, 0xfffeULL, 8 },
++	{ 0x201064000ULL, 0xeULL, 8 },
++	{ 0x202158000ULL, 0xfffcULL, 8 },
++	{ 0x201064000ULL, 0xcULL, 8 },
++	{ 0x202158000ULL, 0xfff8ULL, 8 },
++	{ 0x201064000ULL, 0x8ULL, 8 },
++	{ 0x202158000ULL, 0xfff0ULL, 8 },
++	{ 0x201064000ULL, 0x0ULL, 8 },
++	{ 0x202158000ULL, 0xffe0ULL, 8 },
++	{ 0x2010a4000ULL, 0xeULL, 8 },
++	{ 0x202158000ULL, 0xffc0ULL, 8 },
++	{ 0x2010a4000ULL, 0xcULL, 8 },
++	{ 0x202158000ULL, 0xff80ULL, 8 },
++	{ 0x2010a4000ULL, 0x8ULL, 8 },
++	{ 0x202158000ULL, 0xff00ULL, 8 },
++	{ 0x2010a4000ULL, 0x0ULL, 8 },
++	{ 0x202158000ULL, 0xfe00ULL, 8 },
++	{ 0x2010e4000ULL, 0xeULL, 8 },
++	{ 0x202158000ULL, 0xfc00ULL, 8 },
++	{ 0x2010e4000ULL, 0xcULL, 8 },
++	{ 0x202158000ULL, 0xf800ULL, 8 },
++	{ 0x2010e4000ULL, 0x8ULL, 8 },
++	{ 0x202158000ULL, 0xf000ULL, 8 },
++	{ 0x2010e4000ULL, 0x0ULL, 8 },
++	{ 0x202158000ULL, 0xe000ULL, 8 },
++	{ 0x202024000ULL, 0xeULL, 8 },
++	{ 0x202158000ULL, 0xc000ULL, 8 },
++	{ 0x202024000ULL, 0xcULL, 8 },
++	{ 0x202158000ULL, 0x8000ULL, 8 },
++	{ 0x202024000ULL, 0x8ULL, 8 },
++	{ 0x202158000ULL, 0x0ULL, 8 },
++	{ 0x202024000ULL, 0x0ULL, 8 },
++	{ 0x203158000ULL, 0xfffeULL, 8 },
++	{ 0x202064000ULL, 0xeULL, 8 },
++	{ 0x203158000ULL, 0xfffcULL, 8 },
++	{ 0x202064000ULL, 0xcULL, 8 },
++	{ 0x203158000ULL, 0xfff8ULL, 8 },
++	{ 0x202064000ULL, 0x8ULL, 8 },
++	{ 0x203158000ULL, 0xfff0ULL, 8 },
++	{ 0x202064000ULL, 0x0ULL, 8 },
++	{ 0x203158000ULL, 0xffe0ULL, 8 },
++	{ 0x2020a4000ULL, 0xeULL, 8 },
++	{ 0x203158000ULL, 0xffc0ULL, 8 },
++	{ 0x2020a4000ULL, 0xcULL, 8 },
++	{ 0x203158000ULL, 0xff80ULL, 8 },
++	{ 0x203158000ULL, 0xff00ULL, 8 },
++	{ 0x2020a4000ULL, 0x8ULL, 8 },
++	{ 0x203158000ULL, 0xfe00ULL, 8 },
++	{ 0x203158000ULL, 0xfc00ULL, 8 },
++	{ 0x2020a4000ULL, 0x0ULL, 8 },
++	{ 0x203158000ULL, 0xf800ULL, 8 },
++	{ 0x2020e4000ULL, 0xeULL, 8 },
++	{ 0x203158000ULL, 0xf000ULL, 8 },
++	{ 0x2020e4000ULL, 0xcULL, 8 },
++	{ 0x203158000ULL, 0xe000ULL, 8 },
++	{ 0x203158000ULL, 0xc000ULL, 8 },
++	{ 0x2020e4000ULL, 0x8ULL, 8 },
++	{ 0x203158000ULL, 0x8000ULL, 8 },
++	{ 0x203158000ULL, 0x0ULL, 8 },
++	{ 0x2020e4000ULL, 0x0ULL, 8 },
++	{ 0x200158800ULL, 0xeULL, 8 },
++	{ 0x200024800ULL, 0x0ULL, 8 },
++	{ 0x200158800ULL, 0xcULL, 8 },
++	{ 0x200064800ULL, 0x0ULL, 8 },
++	{ 0x200158800ULL, 0x8ULL, 8 },
++	{ 0x2000a4800ULL, 0x0ULL, 8 },
++	{ 0x200158800ULL, 0x0ULL, 8 },
++	{ 0x2000e4800ULL, 0x0ULL, 8 },
++	{ 0x201158800ULL, 0xeULL, 8 },
++	{ 0x201024800ULL, 0x0ULL, 8 },
++	{ 0x201158800ULL, 0xcULL, 8 },
++	{ 0x201064800ULL, 0x0ULL, 8 },
++	{ 0x201158800ULL, 0x8ULL, 8 },
++	{ 0x201158800ULL, 0x0ULL, 8 },
++	{ 0x2010a4800ULL, 0x0ULL, 8 },
++	{ 0x2010e4800ULL, 0x0ULL, 8 },
++	{ 0x202158800ULL, 0xeULL, 8 },
++	{ 0x202158800ULL, 0xcULL, 8 },
++	{ 0x202158800ULL, 0x8ULL, 8 },
++	{ 0x202158800ULL, 0x0ULL, 8 },
++	{ 0x203158800ULL, 0xeULL, 8 },
++	{ 0x203158800ULL, 0xcULL, 8 },
++	{ 0x203158800ULL, 0x8ULL, 8 },
++	{ 0x203158800ULL, 0x0ULL, 8 },
++	{ 0x202024800ULL, 0x0ULL, 8 },
++	{ 0x202064800ULL, 0x0ULL, 8 },
++	{ 0x200200584ULL, 0x7eULL, 4 },
++	{ 0x200200584ULL, 0x7cULL, 4 },
++	{ 0x200200584ULL, 0x78ULL, 4 },
++	{ 0x200200584ULL, 0x70ULL, 4 },
++	{ 0x200200584ULL, 0x60ULL, 4 },
++	{ 0x200200584ULL, 0x40ULL, 4 },
++	{ 0x200200584ULL, 0x0ULL, 4 },
++	{ 0x200400584ULL, 0x2ULL, 4 },
++	{ 0x200400584ULL, 0x0ULL, 4 },
++	{ 0x200200588ULL, 0x10ULL, 4 },
++	{ 0x200200588ULL, 0x0ULL, 4 },
++	{ 0x200155000ULL, 0x0ULL, 4 },
++	{ 0x200156000ULL, 0x0ULL, 4 },
++	{ 0x200155008ULL, 0x0ULL, 4 },
++	{ 0x200156008ULL, 0x0ULL, 4 },
++	{ 0x200155010ULL, 0x0ULL, 4 },
++	{ 0x200156010ULL, 0x0ULL, 4 },
++	{ 0x200021000ULL, 0x0ULL, 4 },
++	{ 0x200022000ULL, 0x0ULL, 4 },
++	{ 0x200021008ULL, 0x0ULL, 4 },
++	{ 0x200022008ULL, 0x0ULL, 4 },
++	{ 0x200021010ULL, 0x0ULL, 4 },
++	{ 0x200022010ULL, 0x0ULL, 4 },
++	{ 0x200061000ULL, 0x0ULL, 4 },
++	{ 0x200062000ULL, 0x0ULL, 4 },
++	{ 0x200061008ULL, 0x0ULL, 4 },
++	{ 0x200062008ULL, 0x0ULL, 4 },
++	{ 0x200061010ULL, 0x0ULL, 4 },
++	{ 0x200062010ULL, 0x0ULL, 4 },
++	{ 0x2000a1000ULL, 0x0ULL, 4 },
++	{ 0x2000a2000ULL, 0x0ULL, 4 },
++	{ 0x2000a1008ULL, 0x0ULL, 4 },
++	{ 0x2000a2008ULL, 0x0ULL, 4 },
++	{ 0x2000a1010ULL, 0x0ULL, 4 },
++	{ 0x2000a2010ULL, 0x0ULL, 4 },
++	{ 0x2000e1000ULL, 0x0ULL, 4 },
++	{ 0x2000e2000ULL, 0x0ULL, 4 },
++	{ 0x2000e1008ULL, 0x0ULL, 4 },
++	{ 0x2000e2008ULL, 0x0ULL, 4 },
++	{ 0x2000e1010ULL, 0x0ULL, 4 },
++	{ 0x2000e2010ULL, 0x0ULL, 4 },
++	{ 0x201155000ULL, 0x0ULL, 4 },
++	{ 0x201156000ULL, 0x0ULL, 4 },
++	{ 0x201155008ULL, 0x0ULL, 4 },
++	{ 0x201156008ULL, 0x0ULL, 4 },
++	{ 0x201155010ULL, 0x0ULL, 4 },
++	{ 0x201156010ULL, 0x0ULL, 4 },
++	{ 0x201021000ULL, 0x0ULL, 4 },
++	{ 0x201022000ULL, 0x0ULL, 4 },
++	{ 0x201021008ULL, 0x0ULL, 4 },
++	{ 0x201022008ULL, 0x0ULL, 4 },
++	{ 0x201021010ULL, 0x0ULL, 4 },
++	{ 0x201022010ULL, 0x0ULL, 4 },
++	{ 0x201061000ULL, 0x0ULL, 4 },
++	{ 0x201062000ULL, 0x0ULL, 4 },
++	{ 0x201061008ULL, 0x0ULL, 4 },
++	{ 0x201062008ULL, 0x0ULL, 4 },
++	{ 0x201061010ULL, 0x0ULL, 4 },
++	{ 0x201062010ULL, 0x0ULL, 4 },
++	{ 0x2010a1000ULL, 0x0ULL, 4 },
++	{ 0x2010a2000ULL, 0x0ULL, 4 },
++	{ 0x2010a1008ULL, 0x0ULL, 4 },
++	{ 0x2010a2008ULL, 0x0ULL, 4 },
++	{ 0x2010a1010ULL, 0x0ULL, 4 },
++	{ 0x2010a2010ULL, 0x0ULL, 4 },
++	{ 0x2010e1000ULL, 0x0ULL, 4 },
++	{ 0x2010e2000ULL, 0x0ULL, 4 },
++	{ 0x2010e1008ULL, 0x0ULL, 4 },
++	{ 0x2010e2008ULL, 0x0ULL, 4 },
++	{ 0x2010e1010ULL, 0x0ULL, 4 },
++	{ 0x2010e2010ULL, 0x0ULL, 4 },
++	{ 0x202155000ULL, 0x0ULL, 4 },
++	{ 0x202156000ULL, 0x0ULL, 4 },
++	{ 0x202155008ULL, 0x0ULL, 4 },
++	{ 0x202156008ULL, 0x0ULL, 4 },
++	{ 0x202155010ULL, 0x0ULL, 4 },
++	{ 0x202156010ULL, 0x0ULL, 4 },
++	{ 0x202021000ULL, 0x0ULL, 4 },
++	{ 0x202022000ULL, 0x0ULL, 4 },
++	{ 0x202021008ULL, 0x0ULL, 4 },
++	{ 0x202022008ULL, 0x0ULL, 4 },
++	{ 0x202021010ULL, 0x0ULL, 4 },
++	{ 0x202022010ULL, 0x0ULL, 4 },
++	{ 0x202061000ULL, 0x0ULL, 4 },
++	{ 0x202062000ULL, 0x0ULL, 4 },
++	{ 0x202061008ULL, 0x0ULL, 4 },
++	{ 0x202062008ULL, 0x0ULL, 4 },
++	{ 0x202061010ULL, 0x0ULL, 4 },
++	{ 0x202062010ULL, 0x0ULL, 4 },
++	{ 0x2020a1000ULL, 0x0ULL, 4 },
++	{ 0x2020a2000ULL, 0x0ULL, 4 },
++	{ 0x2020a1008ULL, 0x0ULL, 4 },
++	{ 0x2020a2008ULL, 0x0ULL, 4 },
++	{ 0x2020a1010ULL, 0x0ULL, 4 },
++	{ 0x2020a2010ULL, 0x0ULL, 4 },
++	{ 0x2020e1000ULL, 0x0ULL, 4 },
++	{ 0x2020e2000ULL, 0x0ULL, 4 },
++	{ 0x2020e1008ULL, 0x0ULL, 4 },
++	{ 0x2020e2008ULL, 0x0ULL, 4 },
++	{ 0x2020e1010ULL, 0x0ULL, 4 },
++	{ 0x2020e2010ULL, 0x0ULL, 4 },
++	{ 0x203155000ULL, 0x0ULL, 4 },
++	{ 0x203156000ULL, 0x0ULL, 4 },
++	{ 0x203155008ULL, 0x0ULL, 4 },
++	{ 0x203156008ULL, 0x0ULL, 4 },
++	{ 0x203155010ULL, 0x0ULL, 4 },
++	{ 0x203156010ULL, 0x0ULL, 4 },
++	{ 0x203021000ULL, 0x0ULL, 4 },
++	{ 0x203022000ULL, 0x0ULL, 4 },
++	{ 0x203021008ULL, 0x0ULL, 4 },
++	{ 0x203022008ULL, 0x0ULL, 4 },
++	{ 0x203021010ULL, 0x0ULL, 4 },
++	{ 0x203022010ULL, 0x0ULL, 4 },
++	{ 0x203061000ULL, 0x0ULL, 4 },
++	{ 0x203062000ULL, 0x0ULL, 4 },
++	{ 0x203061008ULL, 0x0ULL, 4 },
++	{ 0x203062008ULL, 0x0ULL, 4 },
++	{ 0x203061010ULL, 0x0ULL, 4 },
++	{ 0x203062010ULL, 0x0ULL, 4 },
++	{ 0x2030a1000ULL, 0x0ULL, 4 },
++	{ 0x2030a2000ULL, 0x0ULL, 4 },
++	{ 0x2030a1008ULL, 0x0ULL, 4 },
++	{ 0x2030a2008ULL, 0x0ULL, 4 },
++	{ 0x2030a1010ULL, 0x0ULL, 4 },
++	{ 0x2030a2010ULL, 0x0ULL, 4 },
++	{ 0x2030e1000ULL, 0x0ULL, 4 },
++	{ 0x2030e2000ULL, 0x0ULL, 4 },
++	{ 0x2030e1008ULL, 0x0ULL, 4 },
++	{ 0x2030e2008ULL, 0x0ULL, 4 },
++	{ 0x2030e1010ULL, 0x0ULL, 4 },
++	{ 0x2030e2010ULL, 0x0ULL, 4 },
++	{ 0x2002007a0ULL, 0x0ULL, 4 },
++	{ 0x200460010ULL, 0x0ULL, 4 },
++	{ 0x200210700ULL, 0x0ULL, 4 },
++	{ 0x200210704ULL, 0x0ULL, 4 },
++	{ 0x200210708ULL, 0x0ULL, 4 },
++	{ 0x20021070cULL, 0x0ULL, 4 },
++	{ 0x200210710ULL, 0x0ULL, 4 },
++	{ 0x200210714ULL, 0x0ULL, 4 },
++	{ 0x200210718ULL, 0x0ULL, 4 },
++	{ 0x2004007a4ULL, 0x0ULL, 4 },
++	{ 0x200410700ULL, 0x0ULL, 4 },
++	{ 0x200410704ULL, 0x0ULL, 4 },
++	{ 0x200410708ULL, 0x0ULL, 4 },
++	{ 0x20041070cULL, 0x0ULL, 4 },
++	{ 0x200410710ULL, 0x0ULL, 4 },
++	{ 0x200410714ULL, 0x0ULL, 4 },
++	{ 0x200410718ULL, 0x0ULL, 4 },
++	{ 0x2006007a0ULL, 0x0ULL, 4 },
++	{ 0x200860010ULL, 0x0ULL, 4 },
++	{ 0x200610700ULL, 0x0ULL, 4 },
++	{ 0x200610704ULL, 0x0ULL, 4 },
++	{ 0x200610708ULL, 0x0ULL, 4 },
++	{ 0x20061070cULL, 0x0ULL, 4 },
++	{ 0x200610710ULL, 0x0ULL, 4 },
++	{ 0x200610714ULL, 0x0ULL, 4 },
++	{ 0x200610718ULL, 0x0ULL, 4 },
++	{ 0x2008007a4ULL, 0x0ULL, 4 },
++	{ 0x200810700ULL, 0x0ULL, 4 },
++	{ 0x200810704ULL, 0x0ULL, 4 },
++	{ 0x200810708ULL, 0x0ULL, 4 },
++	{ 0x20081070cULL, 0x0ULL, 4 },
++	{ 0x200810710ULL, 0x0ULL, 4 },
++	{ 0x200810714ULL, 0x0ULL, 4 },
++	{ 0x200810718ULL, 0x0ULL, 4 },
++	{ 0x2012007a0ULL, 0x0ULL, 4 },
++	{ 0x201460010ULL, 0x0ULL, 4 },
++	{ 0x201210700ULL, 0x0ULL, 4 },
++	{ 0x201210704ULL, 0x0ULL, 4 },
++	{ 0x201210708ULL, 0x0ULL, 4 },
++	{ 0x20121070cULL, 0x0ULL, 4 },
++	{ 0x201210710ULL, 0x0ULL, 4 },
++	{ 0x201210714ULL, 0x0ULL, 4 },
++	{ 0x201210718ULL, 0x0ULL, 4 },
++	{ 0x2014007a4ULL, 0x0ULL, 4 },
++	{ 0x201410700ULL, 0x0ULL, 4 },
++	{ 0x201410704ULL, 0x0ULL, 4 },
++	{ 0x201410708ULL, 0x0ULL, 4 },
++	{ 0x20141070cULL, 0x0ULL, 4 },
++	{ 0x201410710ULL, 0x0ULL, 4 },
++	{ 0x201410714ULL, 0x0ULL, 4 },
++	{ 0x201410718ULL, 0x0ULL, 4 },
++	{ 0x2016007a0ULL, 0x0ULL, 4 },
++	{ 0x201860010ULL, 0x0ULL, 4 },
++	{ 0x201610700ULL, 0x0ULL, 4 },
++	{ 0x201610704ULL, 0x0ULL, 4 },
++	{ 0x201610708ULL, 0x0ULL, 4 },
++	{ 0x20161070cULL, 0x0ULL, 4 },
++	{ 0x201610710ULL, 0x0ULL, 4 },
++	{ 0x201610714ULL, 0x0ULL, 4 },
++	{ 0x201610718ULL, 0x0ULL, 4 },
++	{ 0x2018007a4ULL, 0x0ULL, 4 },
++	{ 0x201810700ULL, 0x0ULL, 4 },
++	{ 0x201810704ULL, 0x0ULL, 4 },
++	{ 0x201810708ULL, 0x0ULL, 4 },
++	{ 0x20181070cULL, 0x0ULL, 4 },
++	{ 0x201810710ULL, 0x0ULL, 4 },
++	{ 0x201810714ULL, 0x0ULL, 4 },
++	{ 0x201810718ULL, 0x0ULL, 4 },
++	{ 0x2022007a0ULL, 0x0ULL, 4 },
++	{ 0x202460010ULL, 0x0ULL, 4 },
++	{ 0x202210700ULL, 0x0ULL, 4 },
++	{ 0x202210704ULL, 0x0ULL, 4 },
++	{ 0x202210708ULL, 0x0ULL, 4 },
++	{ 0x20221070cULL, 0x0ULL, 4 },
++	{ 0x202210710ULL, 0x0ULL, 4 },
++	{ 0x202210714ULL, 0x0ULL, 4 },
++	{ 0x202210718ULL, 0x0ULL, 4 },
++	{ 0x2024007a4ULL, 0x0ULL, 4 },
++	{ 0x202410700ULL, 0x0ULL, 4 },
++	{ 0x202410704ULL, 0x0ULL, 4 },
++	{ 0x202410708ULL, 0x0ULL, 4 },
++	{ 0x20241070cULL, 0x0ULL, 4 },
++	{ 0x202410710ULL, 0x0ULL, 4 },
++	{ 0x202410714ULL, 0x0ULL, 4 },
++	{ 0x202410718ULL, 0x0ULL, 4 },
++	{ 0x2026007a0ULL, 0x0ULL, 4 },
++	{ 0x202860010ULL, 0x0ULL, 4 },
++	{ 0x202610700ULL, 0x0ULL, 4 },
++	{ 0x202610704ULL, 0x0ULL, 4 },
++	{ 0x202610708ULL, 0x0ULL, 4 },
++	{ 0x20261070cULL, 0x0ULL, 4 },
++	{ 0x202610710ULL, 0x0ULL, 4 },
++	{ 0x202610714ULL, 0x0ULL, 4 },
++	{ 0x202610718ULL, 0x0ULL, 4 },
++	{ 0x2028007a4ULL, 0x0ULL, 4 },
++	{ 0x202810700ULL, 0x0ULL, 4 },
++	{ 0x202810704ULL, 0x0ULL, 4 },
++	{ 0x202810708ULL, 0x0ULL, 4 },
++	{ 0x20281070cULL, 0x0ULL, 4 },
++	{ 0x202810710ULL, 0x0ULL, 4 },
++	{ 0x202810714ULL, 0x0ULL, 4 },
++	{ 0x202810718ULL, 0x0ULL, 4 },
++	{ 0x2032007a0ULL, 0x0ULL, 4 },
++	{ 0x203460010ULL, 0x0ULL, 4 },
++	{ 0x203210700ULL, 0x0ULL, 4 },
++	{ 0x203210704ULL, 0x0ULL, 4 },
++	{ 0x203210708ULL, 0x0ULL, 4 },
++	{ 0x20321070cULL, 0x0ULL, 4 },
++	{ 0x203210710ULL, 0x0ULL, 4 },
++	{ 0x203210714ULL, 0x0ULL, 4 },
++	{ 0x203210718ULL, 0x0ULL, 4 },
++	{ 0x2034007a4ULL, 0x0ULL, 4 },
++	{ 0x203410700ULL, 0x0ULL, 4 },
++	{ 0x203410704ULL, 0x0ULL, 4 },
++	{ 0x203410708ULL, 0x0ULL, 4 },
++	{ 0x20341070cULL, 0x0ULL, 4 },
++	{ 0x203410710ULL, 0x0ULL, 4 },
++	{ 0x203410714ULL, 0x0ULL, 4 },
++	{ 0x203410718ULL, 0x0ULL, 4 },
++	{ 0x2036007a0ULL, 0x0ULL, 4 },
++	{ 0x203860010ULL, 0x0ULL, 4 },
++	{ 0x203610700ULL, 0x0ULL, 4 },
++	{ 0x203610704ULL, 0x0ULL, 4 },
++	{ 0x203610708ULL, 0x0ULL, 4 },
++	{ 0x20361070cULL, 0x0ULL, 4 },
++	{ 0x203610710ULL, 0x0ULL, 4 },
++	{ 0x203610714ULL, 0x0ULL, 4 },
++	{ 0x203610718ULL, 0x0ULL, 4 },
++	{ 0x2038007a4ULL, 0x0ULL, 4 },
++	{ 0x203810700ULL, 0x0ULL, 4 },
++	{ 0x203810704ULL, 0x0ULL, 4 },
++	{ 0x203810708ULL, 0x0ULL, 4 },
++	{ 0x20381070cULL, 0x0ULL, 4 },
++	{ 0x203810710ULL, 0x0ULL, 4 },
++	{ 0x203810714ULL, 0x0ULL, 4 },
++	{ 0x203810718ULL, 0x0ULL, 4 },
++	{ 0x280000a00ULL, 0x0ULL, 4 },
++	{ 0x300000a00ULL, 0x0ULL, 4 },
++	{ 0x380000a00ULL, 0x0ULL, 4 },
++	{ 0x400000a00ULL, 0x0ULL, 4 },
++	{ 0x340000a00ULL, 0x0ULL, 4 },
++	{ 0x28e0e0000ULL, 0x0ULL, 4 },
++	{ 0x28e0e8000ULL, 0x0ULL, 4 },
++	{ 0x28e0e8800ULL, 0x0ULL, 4 },
++	{ 0x28e0e9000ULL, 0x0ULL, 4 },
++	{ 0x28e0e9800ULL, 0x0ULL, 4 },
++	{ 0x28e0ea000ULL, 0x0ULL, 4 },
++	{ 0x28e070000ULL, 0x0ULL, 4 },
++	{ 0x2902ac000ULL, 0x0ULL, 4 },
++	{ 0x28e0e0000ULL, 0x0ULL, 4 },
++	{ 0x28e08c030ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c034ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c038ULL, 0x80000000ULL, 4 },
++	{ 0x28e3d1000ULL, 0x0ULL, 8 },
++	{ 0x28e08c030ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c034ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c038ULL, 0x80000000ULL, 4 },
++	{ 0x28e3d1000ULL, 0x0ULL, 8 },
++	{ 0x28e08c030ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c034ULL, 0x80000000ULL, 4 },
++	{ 0x28e08c038ULL, 0x80000000ULL, 4 },
++	{ 0x2902b0000ULL, 0x0ULL, 4 },
++	{ 0x28e0cc200ULL, 0x0ULL, 4 },
++	{ 0x28e0cc400ULL, 0x0ULL, 4 },
++	{ 0x28e0cc600ULL, 0x0ULL, 4 },
++	{ 0x28e0cc000ULL, 0x0ULL, 4 },
++	{ 0x28e0cc400ULL, 0x0ULL, 4 },
++	{ 0x28e038160ULL, 0x80100000ULL, 4 },
++	{ 0x28e038168ULL, 0x80100000ULL, 4 },
++	{ 0x28e038164ULL, 0x80100000ULL, 4 },
++	{ 0x28e038158ULL, 0x80100000ULL, 4 },
++	{ 0x28e03816cULL, 0x80100000ULL, 4 },
++};
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index af0d3146a3e6..956f3839db4c 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -3,16 +3,21 @@
+  * T6020 (M2 Pro) sleep profile, included by sleep.c after sleep-t8103.h.
+  *
+  * The CPU side is T8103's (the same ACC and CYC controls, the same last WFI, the same PAC
+- * restore), so those pieces are used as they are. The commit and wake sequence is the one
+- * that put a J414s into S2R and brought it back under Aura's SYSTEM_SUSPEND, in the order
+- * macOS takes it (docs/hv-pmgr-writes-sleep-*.txt of the porting notes): SEP, the held and
+- * display domains, ATC, always-on, the PMP, the fabric's auto-PM floor, the clusters, the
+- * clocks, AMCC, the clusters' DVFS, the SPMI notify, WD1, the S2R timer.
++ * restore), so those pieces are used as they are. The commit and wake are the ones Aura's
++ * SYSTEM_SUSPEND runs on a J414s (images 102 to 130, psci_ctl 0xc16dcb3f / 241), which has
++ * put it into S2R and brought it back since 2026-11-25, step for step: SEP, the coprocessors
++ * halted, AFR and SIO, the ATC domains, the PCIe root complex's teardown, the always-on and
++ * PMP domains, every other domain macOS has off (lowered only, never raised), the fabric's
++ * auto-PM floor, the clusters, the clocks, the AMCC error enables, macOS's memory-controller
++ * writes, the wake mask, the S2R timer twice. It writes no SPMI notify and no cluster APSC
++ * bit, which that entry does not either. The wake undoes it in Aura's order.
+  *
+- * It was derived from that recipe and from macOS traces, not from a macOS sleep under this
+- * driver: it is untested, so a deep sleep is a dry run unless apple_sleep.untested_commit=1.
++ * That entry ran from Aura, after Linux's own; under this driver it is untested, so a deep
++ * sleep is a dry run unless apple_sleep.untested_commit=1.
+  */
+ 
++#include "sleep-t6020-tables.h"
++
+ #define T6020_WAKE_MASK		0x0c
+ #define T6020_WAKE_STATUS	0x30
+ #define T6020_WAKE_WORDS	9
+@@ -24,41 +29,73 @@
+ #define T6020_CLUSTER_P0	0x8004
+ #define T6020_CLUSTER_P1	0x8008
+ #define T6020_CLUSTER_BUSY	BIT(4)
++/* The other complexes, in Aura's order: P0, P1, ANE, display, AVE (soc-clusters 1, 2, 3, 6, 4) */
++static const u32 t6020_clusters[] = { 0x8004, 0x8008, 0x800c, 0x8018, 0x8010 };
++/* ATCn_PCIE, then ATCn_COMMON (macOS has them off; Linux's DT keeps them on) */
++static const u32 t6020_atc[] = { 0x278, 0x288, 0x298, 0x2a8, 0x228, 0x230, 0x238, 0x240 };
++/* PMP, then PMS_SRAM */
++static const u32 t6020_pmp[] = { 0x2c8, 0x2d0 };
+ /* "ps-east" (0x290280000) */
+ #define T6020_EAST_SEP		0xc00
+ #define T6020_EAST_FABRIC0	0x178
+ #define T6020_EAST_FABRIC1	0x418
+ #define T6020_EAST_SIO		0x1c0
+ #define T6020_EAST_SIO_CPU	0x1e0
++#define T6020_EAST_ANS2		0x1a8
++#define T6020_EAST_APCIE_GP	0x198
+ #define T6020_SEP_GATE_US	500000
++/* "ps-mini" (0x29e280000): ATC1..3_USB_AON, then MSG */
++static const u32 t6020_aon[] = { 0x98, 0xa0, 0xa8, 0x78 };
+ /* "ps-aon" (0x29e5c0000) */
+ #define T6020_S2R_TIMER		0x4000
+-/* "spmi" (nub-spmi0, 0x29e114000) and nub-spmi1 */
+-#define T6020_SPMI_NOTIFY	0x40
+-#define T6020_SPMI_NOTIFY_SLEEP	0x2000001
+-#define T6020_SPMI1		0x29e154000ULL
++/* AFR, in GFX's PMGR block; off only when the mini word says nothing holds it */
++#define T6020_AFR		0x404e80100ULL
++#define T6020_GFX_PS		0x404e80108ULL
++#define T6020_MINI_AFR_HOLD	0x29e2cd010ULL
++#define T6020_MINI_AFR_BITS	0xc0000
++/* The PCIe root complex's teardown macOS writes before APCIE goes down */
++#define T6020_PCIE_RC		0x59e008000ULL
++#define T6020_PCIE_PHY		0x59c000400ULL
+ /* The PLL-off word and the clock generator's mux words, outside "ps"'s window */
+ #define T6020_PLL		0x28e224000ULL
+ #define T6020_CLKGEN		0x28e038000ULL
++/* AMCC: four instances of four planes; the error enables at +0x21000 */
++#define T6020_AMCC(i, p, w)	(0x200000000ULL + (i) * 0x1000000ULL + (p) * 0x40000 + 0x21000 + 8 * (w))
++#define T6020_AMCC_N		4
++#define T6020_AMCC_PLANES	4
++#define T6020_AMCC_DSID_AGE_OUT	BIT(26)
++#define T6020_AMCC_UNEXP_RT_HIT	BIT(8)
+ #define T6020_WDT_COMMIT_SECS	60
+ #define T6020_WDT_RESUME_SECS	35
+ #define T6020_TIMEOUT_US	10000
++#define T6020_LOWER_US		2000
+ 
+-/* Cluster DVFS: CLUSTER_PSTATE at +0x20020 in each CPU complex's block (E, P0, P1) */
+-static const u64 t6020_acc[3] = { 0x210e00000ULL, 0x211e00000ULL, 0x212e00000ULL };
+-#define T6020_DVFS		0x20020
+-#define T6020_DVFS_APSC_DIS	BIT(23)
+-#define T6020_DVFS_BUSY		BIT(7)
+-
+-/* Held domains lowered first, children before parents: display chains, then the USB ports */
+-static const u32 t6020_held_ps[] = { 0x2d8, 0x2c0, 0x258, 0x2b8, 0x2b0, 0x248 };
+-static const u32 t6020_held_east[] = { 0x1d8, 0x1d0, 0x1b0 };
+-static const u32 t6020_held_mini[] = { 0xc8, 0xd0, 0xd8 };
++/*
++ * The coprocessors macOS halts before the commit (after their RTKit idle): mailbox control
++ * (+0x8114) and CPU_CONTROL (+0x44) to 0. Only where the coprocessor's domain is still on: a
++ * gated block's registers never answer.
++ */
++static const struct {
++	u64 base;
++	u32 ctrl;
++	u64 ps;
++} t6020_asc[] = {
++	{ 0x406400000ULL, 0x21100, T6020_GFX_PS },		/* gfx-asc */
++	{ 0x347400000ULL, 0x24400, 0x290280000ULL + T6020_EAST_ANS2 },	/* ans */
++	{ 0x39bc00000ULL, 0x29900, 0x290280000ULL + T6020_EAST_SIO_CPU },	/* sio */
++	{ 0x28ec00000ULL, 0x21100, 0x28e080000ULL + 0x2c8 },	/* pmp */
++};
+ #define T6020_PS_CLEAR (BIT(31) | BIT(28) | BIT(12) | BIT(11) | BIT(10) | BIT(9) | BIT(8) | 0xf)
++/* What a PS word is written back with: not the reset, disable and flag bits */
++#define T6020_PS_BACK_MASK (BIT(11) | BIT(9) | BIT(8))
+ 
+-/* ClkGen-SOC words parked before the PLL goes off, in macOS's order */
+ static const u32 t6020_clkgen[] = { 0x160, 0x168, 0x164, 0x158, 0x16c };
+ 
++/* Every page the commit reaches by its physical address, mapped at probe */
++#define T6020_PAGE		SZ_16K
++#define T6020_PAGES_MAX		128
++#define T6020_LOWERED_MAX	ARRAY_SIZE(t6020_macos_off)
++
+ /* The 22 sources macOS leaves enabled (the ADT's ap-wake-sources), and the valid ones */
+ static const u32 t6020_wake_valid[T6020_WAKE_WORDS] = {
+ 	0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+@@ -69,17 +106,26 @@ static const u32 t6020_wake_sources[T6020_WAKE_WORDS] = {
+ };
+ 
+ static struct t6020_sleep {
+-	void __iomem *east, *mini, *clkgen, *pll, *spmi1, *acc[3];
++	void __iomem *east, *mini, *clkgen, *pll;
+ 	bool saved, attempt, committed, aic_masked;
+ 	u32 wake_mask[T6020_WAKE_WORDS];
+ 	u32 wake_entry[T6020_WAKE_WORDS];
+-	u32 sep, sio, sio_cpu, fabric[3], cluster[3], clkgen_val[ARRAY_SIZE(t6020_clkgen)], pll_val;
+-	u32 held_ps[ARRAY_SIZE(t6020_held_ps)];
+-	u32 held_east[ARRAY_SIZE(t6020_held_east)];
+-	u32 held_mini[ARRAY_SIZE(t6020_held_mini)];
+-	u64 dvfs[3];
+-	bool dvfs_set[3];
+-	u32 spmi0_notify, spmi1_notify;
++	u32 sep, sio, sio_cpu, afr, fabric[3], cluster_e, cluster[ARRAY_SIZE(t6020_clusters)];
++	u32 clkgen_val[ARRAY_SIZE(t6020_clkgen)], pll_val;
++	u32 atc[ARRAY_SIZE(t6020_atc)], aon[ARRAY_SIZE(t6020_aon)], pmp[ARRAY_SIZE(t6020_pmp)];
++	u32 amcc[T6020_AMCC_N][T6020_AMCC_PLANES][2];
++	struct {
++		u64 pa;
++		u32 val;
++	} lowered[T6020_LOWERED_MAX];
++	unsigned int nlowered;
++	struct {
++		phys_addr_t pa;
++		void __iomem *va;
++	} page[T6020_PAGES_MAX];
++	unsigned int npages;
++	/* For the report: macOS-off words on before the pass and after it, coprocessors halted */
++	unsigned int off_on_before, off_on_after, asc_halted, afr_lowered, pcie_rc;
+ 	u32 timeouts;
+ 	int sep_gated;
+ } t6020_sleep;
+@@ -98,20 +144,75 @@ static void __iomem *t6020_ioremap(struct apple_sleep *s, phys_addr_t pa, size_t
+ 	return base;
+ }
+ 
++static int t6020_page_add(struct apple_sleep *s, u64 pa)
++{
++	struct t6020_sleep *t = &t6020_sleep;
++	phys_addr_t page = pa & ~(phys_addr_t)(T6020_PAGE - 1);
++	unsigned int i;
++
++	for (i = 0; i < t->npages; i++)
++		if (t->page[i].pa == page)
++			return 0;
++	if (t->npages == T6020_PAGES_MAX)
++		return -ENOSPC;
++	t->page[t->npages].va = t6020_ioremap(s, page, T6020_PAGE);
++	if (!t->page[t->npages].va)
++		return -ENOMEM;
++	t->page[t->npages++].pa = page;
++	return 0;
++}
++
++/* A register by its physical address; every one used is mapped at probe */
++static void __iomem *t6020_reg(u64 pa)
++{
++	struct t6020_sleep *t = &t6020_sleep;
++	phys_addr_t page = pa & ~(phys_addr_t)(T6020_PAGE - 1);
++	unsigned int i;
++
++	for (i = 0; i < t->npages; i++)
++		if (t->page[i].pa == page)
++			return t->page[i].va + (pa - page);
++	return NULL;
++}
++
++static int t6020_map_pages(struct apple_sleep *s)
++{
++	unsigned int i, p, w;
++	int ret = 0;
++
++	for (i = 0; !ret && i < ARRAY_SIZE(t6020_macos_off); i++)
++		ret = t6020_page_add(s, t6020_macos_off[i]);
++	for (i = 0; !ret && i < ARRAY_SIZE(t6020_macos_mem); i++)
++		ret = t6020_page_add(s, t6020_macos_mem[i].pa);
++	for (i = 0; !ret && i < ARRAY_SIZE(t6020_asc); i++) {
++		ret = t6020_page_add(s, t6020_asc[i].base + 0x44) ?:
++		      t6020_page_add(s, t6020_asc[i].base + 0x8114) ?:
++		      t6020_page_add(s, t6020_asc[i].ps);
++	}
++	for (i = 0; !ret && i < T6020_AMCC_N; i++)
++		for (p = 0; !ret && p < T6020_AMCC_PLANES; p++)
++			for (w = 0; !ret && w < 2; w++)
++				ret = t6020_page_add(s, T6020_AMCC(i, p, w));
++	if (!ret)
++		ret = t6020_page_add(s, T6020_AFR) ?: t6020_page_add(s, T6020_MINI_AFR_HOLD) ?:
++		      t6020_page_add(s, T6020_PCIE_RC) ?: t6020_page_add(s, T6020_PCIE_PHY);
++	return ret;
++}
++
+ static int t6020_sleep_map_regs(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+ 	struct resource res;
+-	int i;
++	int ret;
+ 
+-	s->ps = t8103_map(s, "ps", T6020_CLUSTER_P1 + 4, &res);
++	s->ps = t8103_map(s, "ps", T6020_CLUSTER_E + 0x1c, &res);
+ 	t->east = t8103_map(s, "ps-east", T6020_EAST_FABRIC1 + 4, &res);
+ 	t->mini = t8103_map(s, "ps-mini", 0xdc, &res);
+ 	s->ps_aon = t8103_map(s, "ps-aon", T6020_S2R_TIMER + 4, &res);
+ 	s->wake = t8103_map(s, "wake", T6020_WAKE_STATUS + 4 * T6020_WAKE_WORDS, &res);
+ 	s->cpu_start = t8103_map(s, "cpu-start", CPU_START_CLUSTER(2) + 4, &res);
+ 	s->wdt = t8103_map(s, "wdt", WDT_WD1_CTL + 4, &res);
+-	s->spmi = t8103_map(s, "spmi", T6020_SPMI_NOTIFY + 4, &res);
++	s->spmi = t8103_map(s, "spmi", 0x44, &res);
+ 	if (IS_ERR(s->ps) || IS_ERR(t->east) || IS_ERR(t->mini) || IS_ERR(s->ps_aon) ||
+ 	    IS_ERR(s->wake) || IS_ERR(s->cpu_start) || IS_ERR(s->wdt) || IS_ERR(s->spmi))
+ 		return dev_err_probe(s->dev, -EINVAL,
+@@ -119,11 +220,12 @@ static int t6020_sleep_map_regs(struct apple_sleep *s)
+ 	/* Shared with their own drivers where they have one, so not claimed */
+ 	t->clkgen = t6020_ioremap(s, T6020_CLKGEN, 0x1000);
+ 	t->pll = t6020_ioremap(s, T6020_PLL, 0x100);
+-	t->spmi1 = t6020_ioremap(s, T6020_SPMI1, 0x100);
+-	for (i = 0; i < 3; i++)
+-		t->acc[i] = t6020_ioremap(s, t6020_acc[i] + T6020_DVFS - 0x20, 0x100);
+-	if (!t->clkgen || !t->pll || !t->spmi1 || !t->acc[0] || !t->acc[1] || !t->acc[2])
+-		return dev_err_probe(s->dev, -ENOMEM, "clock, PLL, SPMI or ACC block not mapped\n");
++	if (!t->clkgen || !t->pll)
++		return dev_err_probe(s->dev, -ENOMEM, "clock or PLL block not mapped\n");
++	t->npages = 0;
++	ret = t6020_map_pages(s);
++	if (ret)
++		return dev_err_probe(s->dev, ret, "the commit's register pages not mapped\n");
+ 	/* The commit word is the S2R timer; the clusters' words are in "ps". */
+ 	s->commit = s->ps_aon + T6020_S2R_TIMER;
+ 	s->cluster = s->ps;
+@@ -139,6 +241,12 @@ static int t6020_sleep_begin(struct apple_sleep *s)
+ 	t->saved = false;
+ 	t->aic_masked = false;
+ 	t->timeouts = 0;
++	t->nlowered = 0;
++	t->off_on_before = 0;
++	t->off_on_after = 0;
++	t->asc_halted = 0;
++	t->afr_lowered = 0;
++	t->pcie_rc = 0;
+ 	t->sep_gated = -ENODATA;
+ 	t8103_sleep.aic_masked = false;
+ 	return 0;
+@@ -166,7 +274,7 @@ static int t6020_sleep_display_off(struct apple_sleep *s)
+ 	return 0;
+ }
+ 
+-/* Reversible: every word the commit and the wake write, saved. Nothing is written. */
++/* Reversible: the words the wake puts back that the commit does not read itself. */
+ static void t6020_sleep_prepare_regs(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+@@ -175,25 +283,6 @@ static void t6020_sleep_prepare_regs(struct apple_sleep *s)
+ 	for (i = 0; i < T6020_WAKE_WORDS; i++)
+ 		t->wake_mask[i] = readl(s->wake + T6020_WAKE_MASK + 4 * i);
+ 	t->sep = readl(t->east + T6020_EAST_SEP);
+-	t->sio = readl(t->east + T6020_EAST_SIO);
+-	t->sio_cpu = readl(t->east + T6020_EAST_SIO_CPU);
+-	t->fabric[0] = readl(s->ps + T6020_PS_FABRIC);
+-	t->fabric[1] = readl(t->east + T6020_EAST_FABRIC0);
+-	t->fabric[2] = readl(t->east + T6020_EAST_FABRIC1);
+-	t->cluster[0] = readl(s->ps + T6020_CLUSTER_E);
+-	t->cluster[1] = readl(s->ps + T6020_CLUSTER_P0);
+-	t->cluster[2] = readl(s->ps + T6020_CLUSTER_P1);
+-	for (i = 0; i < ARRAY_SIZE(t6020_clkgen); i++)
+-		t->clkgen_val[i] = readl(t->clkgen + t6020_clkgen[i]);
+-	t->pll_val = readl(t->pll);
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_ps); i++)
+-		t->held_ps[i] = readl(s->ps + t6020_held_ps[i]);
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_east); i++)
+-		t->held_east[i] = readl(t->east + t6020_held_east[i]);
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_mini); i++)
+-		t->held_mini[i] = readl(t->mini + t6020_held_mini[i]);
+-	t->spmi0_notify = readl(s->spmi + T6020_SPMI_NOTIFY);
+-	t->spmi1_notify = readl(t->spmi1 + T6020_SPMI_NOTIFY);
+ 	t->saved = true;
+ }
+ 
+@@ -203,36 +292,97 @@ static void t6020_sleep_undo_regs(struct apple_sleep *s)
+ }
+ 
+ /* Poll (v & mask) == val; true on timeout, which the report counts */
+-static bool t6020_poll(void __iomem *reg, u32 mask, u32 val)
++static bool t6020_poll_us(void __iomem *reg, u32 mask, u32 val, unsigned int us)
+ {
+ 	u32 v;
+ 
+-	return readl_poll_timeout_atomic(reg, v, (v & mask) == val, 1, T6020_TIMEOUT_US);
++	return readl_poll_timeout_atomic(reg, v, (v & mask) == val, 1, us);
+ }
+ 
+-/* A PS word to target 0 as Linux's genpd does, then its actual state polled to 0 */
+-static void t6020_ps_off(struct t6020_sleep *t, void __iomem *reg, u32 old)
++static bool t6020_poll(void __iomem *reg, u32 mask, u32 val)
+ {
+-	writel(old & ~T6020_PS_CLEAR, reg);
+-	t->timeouts += t6020_poll(reg, 0xf0, 0);
++	return t6020_poll_us(reg, mask, val, T6020_TIMEOUT_US);
++}
++
++static bool t6020_ps_is_on(void __iomem *reg)
++{
++	return reg && FIELD_GET(PS_ACTUAL, readl(reg));
++}
++
++/* A PS word saved, then to target 0 with AUTO_ENABLE and the flags clear, polled down */
++static void t6020_ps_off(struct t6020_sleep *t, void __iomem *reg, u32 *saved)
++{
++	*saved = readl(reg);
++	writel(*saved & ~T6020_PS_CLEAR, reg);
++	t->timeouts += t6020_poll(reg, PS_ACTUAL, 0);
+ }
+ 
+ static void t6020_ps_back(void __iomem *reg, u32 old)
+ {
+-	writel(old, reg);
+-	readl(reg);
++	writel(old & ~T6020_PS_BACK_MASK, reg);
++}
++
++/* How many of macOS's off words read on now */
++static unsigned int t6020_macos_off_on(void)
++{
++	unsigned int i, n = 0;
++
++	for (i = 0; i < ARRAY_SIZE(t6020_macos_off); i++)
++		n += t6020_ps_is_on(t6020_reg(t6020_macos_off[i]));
++	return n;
+ }
+ 
+ /*
+- * The commit, in Aura's proven order: SEP, the held domains, the SIO and fabric floors, the
+- * clusters (E last of the three would leave the boot core's), the clocks, the clusters'
+- * DVFS, the SPMI notify, the watchdog, the wake mask. Nothing printed; a timeout is kept for
+- * the report. The shared commit then arms the mailbox and writes the S2R timer.
++ * Every word macOS has off that is still on, to target 0 and AUTO_ENABLE clear: last to
++ * first, twice, so a child goes before its parent and AUTO_ENABLE's domains (ANE, GFX)
++ * gate. Never raises one. Each is kept, the first time, for the wake.
++ */
++static void t6020_lower_macos_off(struct t6020_sleep *t)
++{
++	unsigned int pass;
++	int i;
++
++	for (pass = 0; pass < 2; pass++) {
++		for (i = ARRAY_SIZE(t6020_macos_off) - 1; i >= 0; i--) {
++			void __iomem *reg = t6020_reg(t6020_macos_off[i]);
++			u32 v = readl(reg);
++
++			if (!(v & 0xff))
++				continue;
++			if (!pass && t->nlowered < T6020_LOWERED_MAX) {
++				t->lowered[t->nlowered].pa = t6020_macos_off[i];
++				t->lowered[t->nlowered++].val = v;
++			}
++			writel(v & ~T6020_PS_CLEAR, reg);
++			t6020_poll_us(reg, PS_ACTUAL, 0, T6020_LOWER_US);
++		}
++	}
++}
++
++/* macOS's memory-controller and late device writes, in its order */
++static void t6020_replay_mem(void)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(t6020_macos_mem); i++) {
++		void __iomem *reg = t6020_reg(t6020_macos_mem[i].pa);
++
++		if (t6020_macos_mem[i].size == 8)
++			writeq(t6020_macos_mem[i].val, reg);
++		else
++			writel(t6020_macos_mem[i].val, reg);
++	}
++}
++
++/*
++ * The commit, in the order of Aura's proven entry (psci_system_suspend, clean mode). Nothing
++ * printed; timeouts and counts are kept for the report. The shared commit then arms the
++ * mailbox, writes the S2R timer, masks the AIC and writes the timer again.
+  */
+ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+-	unsigned int i;
++	unsigned int i, p, w;
+ 	u32 v;
+ 
+ 	t->committed = true;
+@@ -247,19 +397,59 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 							 !FIELD_GET(PS_ACTUAL, v), 10,
+ 							 T6020_SEP_GATE_US);
+ 	}
+-	/* Held domains, the USB ports' last */
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_ps); i++)
+-		t6020_ps_off(t, s->ps + t6020_held_ps[i], t->held_ps[i]);
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_east); i++)
+-		t6020_ps_off(t, t->east + t6020_held_east[i], t->held_east[i]);
+-	for (i = 0; i < ARRAY_SIZE(t6020_held_mini); i++)
+-		t6020_ps_off(t, t->mini + t6020_held_mini[i], t->held_mini[i]);
+-	/* SIO loses AUTO_ENABLE, then its actual state follows the target */
++	/* The coprocessors halted, as macOS does after their idle */
++	for (i = 0; i < ARRAY_SIZE(t6020_asc); i++) {
++		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps)))
++			continue;
++		writel(t6020_asc[i].ctrl, t6020_reg(t6020_asc[i].base + 0x8114));
++		writel(0, t6020_reg(t6020_asc[i].base + 0x44));
++		dsb(sy);
++		t->asc_halted |= BIT(i);
++	}
++	/* AFR (unless held), then SIO without AUTO_ENABLE, its actual state following the target */
++	t->afr = readl(t6020_reg(T6020_AFR));
++	if (~readl(t6020_reg(T6020_MINI_AFR_HOLD)) & T6020_MINI_AFR_BITS) {
++		writel(0, t6020_reg(T6020_AFR));
++		t->timeouts += t6020_poll(t6020_reg(T6020_AFR), PS_ACTUAL, 0);
++		t->afr_lowered = 1;
++	}
++	t->sio = readl(t->east + T6020_EAST_SIO);
++	t->sio_cpu = readl(t->east + T6020_EAST_SIO_CPU);
+ 	writel(t->sio & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO);
+-	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO, 0xf0, (t->sio & 0xf) << 4);
++	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO, PS_ACTUAL, (t->sio & 0xf) << 4);
+ 	writel(t->sio_cpu & ~PS_AUTO_ENABLE, t->east + T6020_EAST_SIO_CPU);
+-	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, 0xf0, (t->sio_cpu & 0xf) << 4);
++	t->timeouts += t6020_poll(t->east + T6020_EAST_SIO_CPU, PS_ACTUAL, (t->sio_cpu & 0xf) << 4);
++	/* ATC: PCIe children first, then the commons */
++	for (i = 0; i < ARRAY_SIZE(t6020_atc); i++)
++		t6020_ps_off(t, s->ps + t6020_atc[i], &t->atc[i]);
++	/* The PCIe root complex's teardown, with its block still powered */
++	if (t6020_ps_is_on(t->east + T6020_EAST_APCIE_GP)) {
++		void __iomem *rc = t6020_reg(T6020_PCIE_RC);
++
++		writel(0x1f0c383, rc);
++		writel(0x1f0c381, rc);
++		writel(0x1f0c380, rc);
++		writel(0x1f0c080, rc);
++		writel(1, rc + 4);
++		writel(0, rc + 4);
++		writel(0xc0f00010, t6020_reg(T6020_PCIE_PHY));
++		dsb(sy);
++		t->pcie_rc = 1;
++	}
++	/* Always-on: the USB ports' AON words, then MSG; then PMP and PMS_SRAM */
++	for (i = 0; i < ARRAY_SIZE(t6020_aon); i++)
++		t6020_ps_off(t, t->mini + t6020_aon[i], &t->aon[i]);
++	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
++		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
++	/* Every other word macOS has off */
++	t->off_on_before = t6020_macos_off_on();
++	t6020_lower_macos_off(t);
++	t->off_on_after = t6020_macos_off_on();
++	dsb(sy);
+ 	/* The fabric's auto-PM floor, macOS's value at its sleep entry */
++	t->fabric[0] = readl(s->ps + T6020_PS_FABRIC);
++	t->fabric[1] = readl(t->east + T6020_EAST_FABRIC0);
++	t->fabric[2] = readl(t->east + T6020_EAST_FABRIC1);
+ 	writel(T6020_FABRIC_VAL, s->ps + T6020_PS_FABRIC);
+ 	writel(T6020_FABRIC_VAL, t->east + T6020_EAST_FABRIC0);
+ 	writel(T6020_FABRIC_VAL, t->east + T6020_EAST_FABRIC1);
+@@ -277,43 +467,45 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 		writel(v, s->wake + T6020_WAKE_STATUS + 4 * i);
+ 	}
+ 
+-	/* The clusters: P1, P0, then E (the boot core's), each target 0 */
+-	writel(readl(s->ps + T6020_CLUSTER_P1) & ~PS_TARGET, s->ps + T6020_CLUSTER_P1);
+-	writel(readl(s->ps + T6020_CLUSTER_P0) & ~PS_TARGET, s->ps + T6020_CLUSTER_P0);
+-	writel(readl(s->ps + T6020_CLUSTER_E) & ~PS_TARGET, s->ps + T6020_CLUSTER_E);
+-	t->timeouts += t6020_poll(s->ps + T6020_CLUSTER_P1, T6020_CLUSTER_BUSY, 0);
++	/* The complexes: P0, P1, ANE, display, AVE to target 0 (the last two polled), then E */
++	for (i = 0; i < ARRAY_SIZE(t6020_clusters); i++) {
++		t->cluster[i] = readl(s->ps + t6020_clusters[i]);
++		writel(t->cluster[i] & ~PS_TARGET, s->ps + t6020_clusters[i]);
++		if (i >= 3)
++			t->timeouts += t6020_poll(s->ps + t6020_clusters[i], T6020_CLUSTER_BUSY, 0);
++	}
++	t->cluster_e = readl(s->ps + T6020_CLUSTER_E);
++	writel(t->cluster_e & ~PS_TARGET, s->ps + T6020_CLUSTER_E);
+ 
+ 	/* The clocks: the five ClkGen-SOC words parked, then the PLL off (mode 3) */
+ 	for (i = 0; i < ARRAY_SIZE(t6020_clkgen); i++) {
+ 		void __iomem *reg = t->clkgen + t6020_clkgen[i];
+ 
++		t->clkgen_val[i] = readl(reg);
+ 		writel((t->clkgen_val[i] & 0x70ffffff) | BIT(31), reg);
+ 		t->timeouts += t6020_poll(reg, BIT(30), 0);
+ 	}
+-	v = readl(t->pll);
+-	writel((v & ~0x38) | (3 << 3), t->pll);
++	t->pll_val = readl(t->pll);
++	writel((t->pll_val & ~0x38) | (3 << 3), t->pll);
+ 	writel(readl(t->pll) | 2, t->pll);
+ 	writel(readl(t->pll) & ~1, t->pll);
+ 	t->timeouts += t6020_poll(t->pll, BIT(31), 0);
+ 
+-	/* The clusters' DVFS off, then the SPMI notify, WD1 and the wake-time heartbeat */
+-	/*
+-	 * Only a cluster that still reads powered: P0 and P1 are gated by now, and an access
+-	 * to a gated cluster's DVFS block never returns (GH-5 R20b; Aura patch 0014 touches
+-	 * only the powered E cluster).
+-	 */
+-	for (i = 0; i < 3; i++) {
+-		void __iomem *reg = t->acc[i] + 0x20;
++	/* The AMCC errors a sleeping DRAM raises, disabled */
++	for (i = 0; i < T6020_AMCC_N; i++)
++		for (p = 0; p < T6020_AMCC_PLANES; p++) {
++			for (w = 0; w < 2; w++)
++				t->amcc[i][p][w] = readl(t6020_reg(T6020_AMCC(i, p, w)));
++			writel(t->amcc[i][p][0] & ~T6020_AMCC_DSID_AGE_OUT,
++			       t6020_reg(T6020_AMCC(i, p, 0)));
++			writel(t->amcc[i][p][1] & ~T6020_AMCC_UNEXP_RT_HIT,
++			       t6020_reg(T6020_AMCC(i, p, 1)));
++		}
++
++	/* macOS's memory-controller drain and late writes, in its order */
++	t6020_replay_mem();
++	t->saved = true;
+ 
+-		t->dvfs_set[i] = FIELD_GET(PS_ACTUAL, readl(s->ps + s->soc->cluster_cpu[i])) != 0;
+-		if (!t->dvfs_set[i])
+-			continue;
+-		t->dvfs[i] = readq(reg);
+-		writeq(t->dvfs[i] | T6020_DVFS_APSC_DIS, reg);
+-		t->timeouts += t6020_poll(reg, T6020_DVFS_BUSY, 0);
+-	}
+-	writel(T6020_SPMI_NOTIFY_SLEEP, s->spmi + T6020_SPMI_NOTIFY);
+-	writel(T6020_SPMI_NOTIFY_SLEEP, t->spmi1 + T6020_SPMI_NOTIFY);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 	/* Every interrupt line masked, then one already raised taken */
+ 	t8103_aic_mask_all();
+@@ -328,50 +520,57 @@ static void t6020_post_timer(struct apple_sleep *s)
+ 	writel(1, s->commit);
+ }
+ 
+-/* The wake, on the boot core with the AIC restored, before any driver resumes */
++/* The wake, on the boot core with the AIC restored, before any driver resumes: Aura's undo */
+ static void t6020_sleep_wake(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+-	unsigned int i;
++	unsigned int i, p, w;
++	int j;
+ 
+-	/* Clusters back first, E before the others, as the wake logic leaves them off */
+-	writel((readl(s->ps + T6020_CLUSTER_E) & ~PS_TARGET) | CLUSTER_ON,
+-	       s->ps + T6020_CLUSTER_E);
+-	t->timeouts += t6020_poll(s->ps + T6020_CLUSTER_E, T6020_CLUSTER_BUSY, 0);
+-	writel(t->cluster[1], s->ps + T6020_CLUSTER_P0);
+-	writel(t->cluster[2], s->ps + T6020_CLUSTER_P1);
+-	t->timeouts += t6020_poll(s->ps + T6020_CLUSTER_P0, T6020_CLUSTER_BUSY, 0);
+-	t->timeouts += t6020_poll(s->ps + T6020_CLUSTER_P1, T6020_CLUSTER_BUSY, 0);
+-	writel(t->cluster[0], s->ps + T6020_CLUSTER_E);
++	writel(t->fabric[0] & ~T6020_PS_BACK_MASK, s->ps + T6020_PS_FABRIC);
++	writel(t->fabric[1] & ~T6020_PS_BACK_MASK, t->east + T6020_EAST_FABRIC0);
++	writel(t->fabric[2] & ~T6020_PS_BACK_MASK, t->east + T6020_EAST_FABRIC1);
++	for (j = ARRAY_SIZE(t6020_pmp) - 1; j >= 0; j--)
++		t6020_ps_back(s->ps + t6020_pmp[j], t->pmp[j]);
++	for (j = ARRAY_SIZE(t6020_aon) - 1; j >= 0; j--)
++		t6020_ps_back(t->mini + t6020_aon[j], t->aon[j]);
++	for (j = ARRAY_SIZE(t6020_atc) - 1; j >= 0; j--)
++		t6020_ps_back(s->ps + t6020_atc[j], t->atc[j]);
+ 
+-	/* The clocks as they were: PLL on, the muxes back */
+-	writel(readl(t->pll) | 1, t->pll);
+-	writel(readl(t->pll) & ~2, t->pll);
++	/* The clocks as they were: the PLL, then the muxes, last first */
+ 	writel(t->pll_val, t->pll);
+-	t->timeouts += t6020_poll(t->pll, BIT(31), BIT(31));
+-	for (i = ARRAY_SIZE(t6020_clkgen); i > 0; i--)
+-		writel(t->clkgen_val[i - 1], t->clkgen + t6020_clkgen[i - 1]);
+-	for (i = 0; i < 3; i++)
+-		if (t->dvfs_set[i])
+-			writeq(t->dvfs[i], t->acc[i] + 0x20);
++	for (j = ARRAY_SIZE(t6020_clkgen) - 1; j >= 0; j--)
++		writel(t->clkgen_val[j], t->clkgen + t6020_clkgen[j]);
+ 
+-	/* The fabric floor, SIO and SEP as they were, then the held domains, parents first */
+-	writel(t->fabric[0], s->ps + T6020_PS_FABRIC);
+-	writel(t->fabric[1], t->east + T6020_EAST_FABRIC0);
+-	writel(t->fabric[2], t->east + T6020_EAST_FABRIC1);
+-	writel(t->sio, t->east + T6020_EAST_SIO);
++	/* The complexes: E, then the others */
++	writel(t->cluster_e, s->ps + T6020_CLUSTER_E);
++	for (i = 0; i < ARRAY_SIZE(t6020_clusters); i++)
++		writel(t->cluster[i], s->ps + t6020_clusters[i]);
++
++	/* SIO, AFR and SEP as they were */
+ 	writel(t->sio_cpu, t->east + T6020_EAST_SIO_CPU);
++	writel(t->sio, t->east + T6020_EAST_SIO);
++	writel(t->afr, t6020_reg(T6020_AFR));
+ 	if (apple_sleep_enclave.stop)
+ 		writel((readl(t->east + T6020_EAST_SEP) & ~0x0f000700U) | (0xfU << 24) | BIT(9),
+ 		       t->east + T6020_EAST_SEP);
+-	for (i = ARRAY_SIZE(t6020_held_mini); i > 0; i--)
+-		t6020_ps_back(t->mini + t6020_held_mini[i - 1], t->held_mini[i - 1]);
+-	for (i = ARRAY_SIZE(t6020_held_east); i > 0; i--)
+-		t6020_ps_back(t->east + t6020_held_east[i - 1], t->held_east[i - 1]);
+-	for (i = ARRAY_SIZE(t6020_held_ps); i > 0; i--)
+-		t6020_ps_back(s->ps + t6020_held_ps[i - 1], t->held_ps[i - 1]);
+-	writel(t->spmi0_notify, s->spmi + T6020_SPMI_NOTIFY);
+-	writel(t->spmi1_notify, t->spmi1 + T6020_SPMI_NOTIFY);
++
++	/* The words macOS has off, back as they were, parents first */
++	for (j = t->nlowered - 1; j >= 0; j--) {
++		void __iomem *reg = t6020_reg(t->lowered[j].pa);
++		u32 v = t->lowered[j].val & ~T6020_PS_BACK_MASK;
++
++		writel(v, reg);
++		if (v & PS_TARGET)
++			t->timeouts += t6020_poll_us(reg, PS_ACTUAL, (v & PS_TARGET) << 4,
++						     T6020_LOWER_US);
++	}
++	t->nlowered = 0;
++
++	for (i = 0; i < T6020_AMCC_N; i++)
++		for (p = 0; p < T6020_AMCC_PLANES; p++)
++			for (w = 0; w < 2; w++)
++				writel(t->amcc[i][p][w], t6020_reg(T6020_AMCC(i, p, w)));
+ 
+ 	/* What woke the SoC, for the report; then the wake mask as it was */
+ 	for (i = 0; i < T6020_WAKE_WORDS; i++)
+@@ -396,6 +595,9 @@ static void t6020_sleep_finish(struct apple_sleep *s)
+ 	dev_info(s->dev, "T6020: wake status at entry %08x %08x %08x %08x %08x, SEP gate %d, timeouts %u\n",
+ 		 t->wake_entry[0], t->wake_entry[1], t->wake_entry[2], t->wake_entry[3],
+ 		 t->wake_entry[4], t->sep_gated, t->timeouts);
++	dev_info(s->dev, "T6020: macOS-off words on %u before the pass, %u after; coprocessors halted %#x, AFR %s, PCIe RC %s\n",
++		 t->off_on_before, t->off_on_after, t->asc_halted,
++		 t->afr_lowered ? "lowered" : "held", t->pcie_rc ? "torn down" : "already off");
+ 	dev_info(s->dev, "T6020: wake status %08x %08x %08x %08x %08x\n", s->wake_status[0],
+ 		 s->wake_status[1], s->wake_status[2], s->wake_status[3], s->wake_status[4]);
+ }

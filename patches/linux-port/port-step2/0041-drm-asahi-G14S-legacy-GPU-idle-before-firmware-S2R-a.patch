@@ -1,0 +1,275 @@
+From 8a2a2153d682ad72dc5d5fae30deff4b092ca8c0 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 19:39:36 -0500
+Subject: [PATCH 41/46] drm/asahi: G14S/legacy GPU idle before firmware S2R and
+ warm restart after it (R62X, from the old route)
+
+---
+ drivers/gpu/drm/asahi/driver.rs | 36 +++++++++++++---
+ drivers/gpu/drm/asahi/gpu.rs    | 74 +++++++++++++++++++++++++++++++++
+ drivers/gpu/drm/asahi/regs.rs   | 22 ++++++++++
+ 3 files changed, 126 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/gpu/drm/asahi/driver.rs b/drivers/gpu/drm/asahi/driver.rs
+index 9ef3dc8d5a14..a19381125b3d 100644
+--- a/drivers/gpu/drm/asahi/driver.rs
++++ b/drivers/gpu/drm/asahi/driver.rs
+@@ -50,6 +50,8 @@ pub(crate) struct AsahiPlatformDriverData<'bound> {
+     _reg: drm::Registration<'bound, AsahiDrmDriver>,
+     /// The G17 GPU, whose coprocessors must be stopped when the driver is unbound.
+     g17: Option<Arc<g17::Gpu>>,
++    legacy: Option<Arc<dyn gpu::Gpu>>,
++    asc: Option<regs::AscControl<'bound>>,
+     #[cfg(CONFIG_DRM_ASAHI_G16)]
+     pub(crate) g16: Option<Arc<crate::g16::Gpu>>,
+     m3: Option<M3Backend>,
+@@ -283,11 +285,15 @@ unsafe fn sleep_data<'a>(dev: *mut bindings::device) -> &'a AsahiPlatformDriverD
+     if !unsafe { bindings::pm_suspend_via_firmware() } {
+         return 0;
+     }
+-    match data.g17.as_ref() {
+-        Some(gpu) => kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0)),
+-        // SAFETY: Reads a flag the sleep driver sets before any device's prepare.
+-        None if unsafe { apple_sleep_dry_run() } => 0,
+-        None => EBUSY.to_errno(),
++    if let Some(gpu) = data.g17.as_ref() {
++        kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
++    } else if let Some(gpu) = data.legacy.as_ref() {
++        kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
++    // SAFETY: Reads a flag the sleep driver sets before any device's prepare.
++    } else if unsafe { apple_sleep_dry_run() } {
++        0
++    } else {
++        EBUSY.to_errno()
+     }
+ }
+ 
+@@ -330,6 +336,8 @@ fn sleep_pd_init(dev: &kernel::device::Device<Core<'_>>) -> Result {
+     }
+     if let Some(gpu) = data.g17.as_ref() {
+         gpu.sleep_complete();
++    } else if let (Some(gpu), Some(asc)) = (data.legacy.as_ref(), data.asc.as_ref()) {
++        gpu.sleep_complete(&|| asc.start_cpu());
+     }
+ }
+ 
+@@ -465,7 +473,8 @@ fn probe<'bound>(
+         resources.init_mmio()?;
+ 
+         // Start the coprocessor CPU, so UAT can initialize the handoff
+-        regs::Resources::start_cpu(pdev)?;
++        let asc = regs::AscControl::new(pdev)?;
++        asc.start_cpu();
+ 
+         let drm = drm::UnregisteredDevice::<AsahiDrmDriver>::new(pdev, Ok(()))?;
+         // SAFETY: Every adapter calls close_binding in unbind before devres;
+@@ -503,6 +512,7 @@ fn probe<'bound>(
+ 
+         let stats = gpu.stats_snapshot();
+         let debug_stats = gpu.raw_stats_snapshot();
++        let legacy = Some(gpu.clone());
+         let data = try_pin_init!(AsahiDrmRegistrationData { gpu, resources });
+ 
+         // SAFETY: `reg` is stored in `AsahiPlatformDriverData` and dropped when the driver is
+@@ -531,6 +541,8 @@ fn probe<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy,
++            asc: Some(asc),
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -577,6 +589,8 @@ fn probe_g14_v27_2<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             #[cfg(CONFIG_DRM_ASAHI_G16)]
+             g16: None,
+             m3: None,
+@@ -613,6 +627,8 @@ pub(crate) fn probe_g15<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -657,6 +673,8 @@ fn probe_t8122<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: Some(backend),
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -740,6 +758,8 @@ fn probe_g17<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: Some(gpu),
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -789,6 +809,8 @@ fn probe_m5<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -831,6 +853,8 @@ pub(crate) fn probe_g16<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+diff --git a/drivers/gpu/drm/asahi/gpu.rs b/drivers/gpu/drm/asahi/gpu.rs
+index fb5359137b66..9fccea8848b3 100644
+--- a/drivers/gpu/drm/asahi/gpu.rs
++++ b/drivers/gpu/drm/asahi/gpu.rs
+@@ -337,6 +337,7 @@ pub(crate) struct GpuManager {
+     next_mmio_iova: u64,
+     #[pin]
+     rtkit: Mutex<Option<rtkit::RtKit<GpuManager::ver>>>,
++    sleep_idled: AtomicBool,
+     #[pin]
+     rx_channels: Mutex<RxChannels::ver>,
+     rx_work_state: AtomicU32,
+@@ -538,6 +539,12 @@ fn map_timestamp_buffer(
+     fn timestamp_window_size(&self) -> u64 {
+         0
+     }
++    /// Prepare the GPU firmware for a firmware-driven system sleep (S2R).
++    fn sleep_prepare(&self) -> Result {
++        Err(EBUSY)
++    }
++    /// Restart or wake the GPU firmware after a system sleep.
++    fn sleep_complete(&self, _start_cpu: &dyn Fn()) {}
+ }
+ 
+ /// Trait used to abstract the firmware/GPU-dependent variants of the GpuManager.
+@@ -1129,6 +1136,7 @@ fn make_mgr(
+                 io_mappings: KVec::new(),
+                 next_mmio_iova: IOVA_KERN_MMIO_RANGE.start,
+                 rtkit <- new_mutex!(None, "rtkit"),
++                sleep_idled: AtomicBool::new(false),
+                 crashed: AtomicBool::new(false),
+                 garbage_held: AtomicBool::new(false),
+                 event_manager,
+@@ -1819,6 +1827,72 @@ fn map_timestamp_buffer(
+             window.into_share(),
+         )
+     }
++
++    fn sleep_prepare(&self) -> Result {
++        if self.is_crashed() {
++            dev_warn!(
++                self.dev.as_ref(),
++                "s2r: GPU firmware already crashed before sleep; skipping idle\n"
++            );
++            return Ok(());
++        }
++        let mut guard = self.rtkit.lock();
++        let rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        rtk.idle()?;
++        self.sleep_idled.store(true, Ordering::Release);
++        dev_info!(self.dev.as_ref(), "s2r: GPU firmware idled for sleep\n");
++        Ok(())
++    }
++
++    fn sleep_complete(&self, start_cpu: &dyn Fn()) {
++        if !self.sleep_idled.swap(false, Ordering::AcqRel) {
++            return;
++        }
++        // SAFETY: Reads a global PM flag word.
++        let real = unsafe { kernel::bindings::pm_resume_via_firmware() };
++        let res = {
++            let mut guard = self.rtkit.lock();
++            if guard.is_none() {
++                Err(ENODEV)
++            } else if !real {
++                guard.as_mut().as_pin_mut().unwrap().wake()
++            } else {
++                guard
++                    .as_mut()
++                    .as_pin_mut()
++                    .unwrap()
++                    .warm_restart()
++                    .and_then(|()| {
++                        start_cpu();
++                        guard.as_mut().as_pin_mut().unwrap().boot()
++                    })
++            }
++        };
++        match res {
++            Ok(()) => {
++                let kick = self.kick_firmware();
++                dev_info!(
++                    self.dev.as_ref(),
++                    "s2r: GPU firmware {} (kick {:?})\n",
++                    if real {
++                        "restarted warm"
++                    } else {
++                        "woken after refused sleep"
++                    },
++                    kick
++                );
++            }
++            Err(e) => {
++                self.crashed.store(true, Ordering::Relaxed);
++                dev_err!(
++                    self.dev.as_ref(),
++                    "s2r: GPU firmware {} failed: {:?}\n",
++                    if real { "warm restart" } else { "wake" },
++                    e
++                );
++            }
++        }
++    }
+ }
+ 
+ #[versions(AGX)]
+diff --git a/drivers/gpu/drm/asahi/regs.rs b/drivers/gpu/drm/asahi/regs.rs
+index bbe92ff8181b..1f2870a2791a 100644
+--- a/drivers/gpu/drm/asahi/regs.rs
++++ b/drivers/gpu/drm/asahi/regs.rs
+@@ -315,6 +315,28 @@ pub(crate) fn state(&self) -> Result<(u32, u32)> {
+     }
+ }
+ 
++/// Mapped ASC CPU control register for starting/restarting the legacy GPU coprocessor.
++pub(crate) struct AscControl<'drm> {
++    mmio: IoMem<'drm, ASC_CTL_SIZE>,
++}
++
++impl AscControl<'_> {
++    pub(crate) fn new<'bound>(
++        pdev: &'bound platform::Device<Core<'_>>,
++    ) -> Result<AscControl<'bound>> {
++        let asc_req = pdev.io_request_by_name(c_str!("asc")).ok_or(EINVAL)?;
++        let mmio = asc_req.iomap_sized::<ASC_CTL_SIZE>()?;
++        Ok(AscControl { mmio })
++    }
++
++    pub(crate) fn start_cpu(&self) {
++        self.mmio
++            .as_view()
++            .relaxed()
++            .update(ASC_CPU_CONTROL, |r| r.with_const_cpu_run::<1>());
++    }
++}
++
+ /// Device resources for this GPU instance.
+ pub(crate) struct Resources<'drm> {
+     dev: ARef<platform::Device>,

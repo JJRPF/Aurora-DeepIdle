@@ -1,0 +1,63 @@
+From bfc15abbe15afba80f35906f5014b6291db397aa Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:30:29 -0500
+Subject: [PATCH 29/46] soc: apple: sleep: t6020: each core cleans its caches
+ by set/way before its last WFI, as Aura
+
+---
+ drivers/soc/apple/sleep-t6020.h | 35 +++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 3c75bc1a4e20..a8335ceb4e59 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -693,6 +693,34 @@ static bool t6020_sleep_cpu_valid(u64 mpidr)
+ 	       cluster <= 2 && MPIDR_AFFINITY_LEVEL(mpidr, 2) == !!cluster;
+ }
+ 
++/* Every cache level cleaned and invalidated by set/way, as Aura's dcsw_op_all(DCSW_OP_DCCISW) */
++static void t6020_dcsw_all(void)
++{
++	u64 clidr = read_sysreg(clidr_el1);
++	unsigned int loc = (clidr >> 24) & 7, level;
++
++	for (level = 0; level < loc; level++) {
++		unsigned int ctype = (clidr >> (3 * level)) & 7, ls, ways, sets, wshift, w, st;
++		u64 ccsidr;
++
++		if (ctype < 2)
++			continue;
++		write_sysreg(level << 1, csselr_el1);
++		isb();
++		ccsidr = read_sysreg(ccsidr_el1);
++		ls = (ccsidr & 7) + 4;
++		ways = (ccsidr >> 3) & 0x3ff;
++		sets = (ccsidr >> 13) & 0x7fff;
++		wshift = ways ? __builtin_clz(ways) : 0;
++		for (w = 0; w <= ways; w++)
++			for (st = 0; st <= sets; st++)
++				asm volatile("dc cisw, %0" :: "r"(((u64)w << wshift) | ((u64)st << ls) |
++								 (level << 1)) : "memory");
++	}
++	dsb(sy);
++	isb();
++}
++
+ /*
+  * Each core's last WFI as in Aura 130's (cpu_sleep_deep_extra, psci_ctl[5] bit 4): the EL1 timers
+  * off too (a pending one, even masked, aborts the power down; with VHE the shared arm reaches
+@@ -722,6 +750,13 @@ static void t6020_deep_wfi_arm(void)
+ 	acc |= FIELD_PREP(T8103_ACC_PWR_DN_SRM, 3) | FIELD_PREP(T8103_ACC_DIS_L2_FLUSH, 2) |
+ 	       FIELD_PREP(T8103_ACC_TRAIN_DOWN_LINK, 3) | FIELD_PREP(T8103_ACC_POWER_DOWN_CPM, 3) |
+ 	       T8103_ACC_DISABLE_PIO_ON_WFI | T8103_ACC_DEEP_SLEEP;
++	/* The set/way ops reach the L2 only with HID4's block cleared, on every core (the boot core's already is) */
++	if (read_cpuid_mpidr() & SLEEP_MPIDR_P_CORE)
++		write_sysreg_s(read_sysreg_s(SLEEP_SYS_HID4) & ~SLEEP_HID4_DISABLE_DC_SW_L2, SLEEP_SYS_HID4);
++	else
++		write_sysreg_s(read_sysreg_s(SLEEP_SYS_EHID4) & ~SLEEP_HID4_DISABLE_DC_SW_L2, SLEEP_SYS_EHID4);
++	isb();
++	t6020_dcsw_all();
+ 	t8103_cpu_off(cyc, acc);
+ 	unreachable();
+ }

@@ -1,0 +1,86 @@
+From 33dfee0ed9cad6807a3a2218476a18fe1bce70c2 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 22:13:45 -0500
+Subject: [PATCH 3/3] C37 debug: t6020_replay and t6020_asc_late switches (Aura
+ 130 parity tests)
+
+---
+ drivers/soc/apple/sleep-t6020.h | 37 ++++++++++++++++++++++++---------
+ 1 file changed, 27 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 5d9dab0d9765..271c9002b05c 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -107,6 +107,12 @@ static const u32 t6020_wake_sources[T6020_WAKE_WORDS] = {
+ 
+ static bool t6020_wake_mask_write = true;
+ module_param_named(t6020_wake_mask, t6020_wake_mask_write, bool, 0644);
++/* DEBUG (GH-5 C37): Aura 130's working entry (psci_ctl[5] = 241) has no memory replay (bit 2) */
++static bool t6020_replay = true;
++module_param_named(t6020_replay, t6020_replay, bool, 0644);
++/* DEBUG (GH-5 C37): Aura 130 halts the coprocessors last, after the AMCC step (psci_quiesce_asc) */
++static bool t6020_asc_late;
++module_param_named(t6020_asc_late, t6020_asc_late, bool, 0644);
+ MODULE_PARM_DESC(t6020_wake_mask, "T6020: write the wake mask and clear the latched status at the commit (0 = leave iBoot's, as Aura)");
+ 
+ static struct t6020_sleep {
+@@ -394,6 +400,21 @@ static void t6020_sample(struct apple_sleep *s, unsigned int k)
+ 	sleep_pmu_write(s, 0x600a + 2 * k, readl(t6020_reg(0x28e0801b8ULL)) & 0xff);
+ }
+ 
++/* The coprocessors halted, as macOS does after their idle */
++static void t6020_halt_ascs(struct t6020_sleep *t)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(t6020_asc); i++) {
++		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps)))
++			continue;
++		writel(t6020_asc[i].ctrl, t6020_reg(t6020_asc[i].base + 0x8114));
++		writel(0, t6020_reg(t6020_asc[i].base + 0x44));
++		dsb(sy);
++		t->asc_halted |= BIT(i);
++	}
++}
++
+ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
+@@ -414,15 +435,8 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 							 T6020_SEP_GATE_US);
+ 	}
+ 	sleep_note(s, 0x91);
+-	/* The coprocessors halted, as macOS does after their idle */
+-	for (i = 0; i < ARRAY_SIZE(t6020_asc); i++) {
+-		if (!t6020_ps_is_on(t6020_reg(t6020_asc[i].ps)))
+-			continue;
+-		writel(t6020_asc[i].ctrl, t6020_reg(t6020_asc[i].base + 0x8114));
+-		writel(0, t6020_reg(t6020_asc[i].base + 0x44));
+-		dsb(sy);
+-		t->asc_halted |= BIT(i);
+-	}
++	if (!READ_ONCE(t6020_asc_late))
++		t6020_halt_ascs(t);
+ 	sleep_note(s, 0x92);
+ 	/* AFR (unless held), then SIO without AUTO_ENABLE, its actual state following the target */
+ 	t->afr = readl(t6020_reg(T6020_AFR));
+@@ -535,6 +549,8 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 		}
+ 
+ 	t->saved = true;
++	if (READ_ONCE(t6020_asc_late))
++		t6020_halt_ascs(t);
+ 
+ 	/* For a reset: the commit's poll timeouts, the macOS-off words still on, the parked cores' stop */
+ 	if (sleep_notes_on(s)) {
+@@ -633,7 +649,8 @@ static void t6020_pre_commit(struct apple_sleep *s)
+ 	t8103_pre_commit(s);
+ 	t6020_compare_macos(s);
+ 	sleep_note(s, 0xb8);
+-	t6020_replay_mem();
++	if (READ_ONCE(t6020_replay))
++		t6020_replay_mem();
+ }
+ 
+ /* After the timer and the AIC's mask, the timer once more, as macOS writes it again then */

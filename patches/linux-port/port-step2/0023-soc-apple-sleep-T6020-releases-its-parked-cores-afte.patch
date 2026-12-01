@@ -1,0 +1,70 @@
+From e5405c94fc68d92636783552a1d2d76742199da9 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:53:59 -0500
+Subject: [PATCH 23/46] soc: apple: sleep: T6020 releases its parked cores
+ after the timer
+
+As Aura's proven entry (PSCI_S2R_LATEREL, XNU's arm64_stall_sleep order):
+the parked cores stay in their retention WFI until after the S2R timer
+and go deep with the boot core then. Released into deep WFI before the
+commit, the boot core reached its last WFI but the entry never completed
+and the commit's WD2 reset the SoC. Drop the bring-up notes after the
+timer.
+---
+ drivers/soc/apple/sleep-t6020.h | 7 ++++++-
+ drivers/soc/apple/sleep.c       | 9 ---------
+ 2 files changed, 6 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index b5236ebf4bf2..97b3dc802724 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -669,7 +669,12 @@ static const struct apple_sleep_ops t6020_sleep_ops = {
+ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	.ops = &t6020_sleep_ops,
+ 	.early_context = true,
+-	.early_cpu_wfi = true,
++	/*
++	 * No early_cpu_wfi: the parked cores stay in their retention WFI until after the timer and
++	 * go deep with the boot core then, as Aura's proven entry (PSCI_S2R_LATEREL, XNU's
++	 * arm64_stall_sleep order). Sent deep before the commit, the entry never completed and the
++	 * commit's WD2 reset the SoC (GH-5 C9).
++	 */
+ 	.boot_wfi_delay_ms = 3,
+ 	.own_wake = true,
+ 	.wdt_wd1 = true,
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 5263dcd7a1ee..17a9820adf1f 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5903,17 +5903,12 @@ static int apple_sleep_commit(unsigned long unused)
+ 	dsb(sy);
+ 
+ 	writel(1, s->commit);
+-	/* Bring-up (a SoC with a reset-proof note byte only): how far the boot core gets after the timer */
+-	if (s->soc->pmu_note_mirror)
+-		sleep_note(s, 0x9e);
+ 
+ 	/* As on macOS: a raised line would end the last WFI, and the engine waits for it. */
+ 	s->soc->ops->aic_mask_all();
+ 	/* Optional: a SoC's own traffic after the timer, every line masked, finished before the release */
+ 	if (s->soc->ops->post_timer)
+ 		s->soc->ops->post_timer(s);
+-	if (s->soc->pmu_note_mirror)
+-		sleep_note(s, 0x9f);
+ 
+ 	/* Each core's deep WFI comes after the commit, this one last. No SPMI from here on. */
+ 	if (!early) {
+@@ -5921,12 +5916,8 @@ static int apple_sleep_commit(unsigned long unused)
+ 					(s->soc->el1_wfi || READ_ONCE(sleep_el1_wfi) >= 2));
+ 		spin_table_release_stopped();
+ 	}
+-	if (s->soc->pmu_note_mirror)
+-		sleep_note(s, 0xb0);
+ 	if (s->soc->boot_wfi_delay_ms)
+ 		mdelay(s->soc->boot_wfi_delay_ms);
+-	if (s->soc->pmu_note_mirror)
+-		sleep_note(s, 0xb1);
+ 	if (s->soc->ops->last_mile == t8142_last_mile && READ_ONCE(sleep_post_commit_ms))
+ 		t8142_post_commit_probe(s, READ_ONCE(sleep_post_commit_ms));
+ 	sleep_boot_wfi(s);

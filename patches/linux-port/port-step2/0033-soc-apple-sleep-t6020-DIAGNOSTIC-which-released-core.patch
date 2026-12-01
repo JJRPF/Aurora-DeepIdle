@@ -1,0 +1,46 @@
+From 4afb3806127922215ca25c51302e6c1c890b5833 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:49:16 -0500
+Subject: [PATCH 33/46] soc: apple: sleep: t6020 DIAGNOSTIC: which released
+ cores reached their CPU-off
+
+---
+ drivers/soc/apple/sleep.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 9a70df39229e..887e9feb2037 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -2771,11 +2771,17 @@ static void t8142_observe(struct apple_sleep *s, unsigned int ms)
+ 	sleep_note(s, 0x6a);
+ }
+ 
++/* GH-5 C22 DIAGNOSTIC: which released cores got to their CPU-off callback (bit = cluster * 4 + core) */
++static u32 sleep_cpu_off_seen;
++
+ static void sleep_cpu_off(u64 mpidr)
+ {
+ 	struct apple_sleep *s = apple_sleep;
+ 	unsigned int ms = READ_ONCE(sleep_observer_ms);
+ 
++	atomic_or(BIT(MPIDR_AFFINITY_LEVEL(mpidr, 1) * 4 + MPIDR_AFFINITY_LEVEL(mpidr, 0)),
++		  (atomic_t *)&sleep_cpu_off_seen);
++
+ 	/* T6020 (GH-5 C21): the boot core is E core 0 there, so E core 1 watches */
+ 	if (ms && s && s->soc->ops->deep_wfi_arm == t8142_deep_wfi_arm &&
+ 	    (mpidr & MPIDR_HWID_BITMASK) == 0)
+@@ -5929,6 +5935,13 @@ static int apple_sleep_commit(unsigned long unused)
+ 	}
+ 	if (s->soc->boot_wfi_delay_ms)
+ 		mdelay(s->soc->boot_wfi_delay_ms);
++	if (s->soc->pmu_note_mirror && READ_ONCE(sleep_observer_ms)) {
++		/* DIAGNOSTIC: which cores reached their CPU-off, 20 ms after the release */
++		mdelay(20);
++		sleep_note_at(s, 5, READ_ONCE(sleep_cpu_off_seen) & 0xff);
++		sleep_note_at(s, 6, READ_ONCE(sleep_cpu_off_seen) >> 8);
++		sleep_note_at(s, 7, 0x5a);
++	}
+ 	if (s->soc->ops->last_mile == t8142_last_mile && READ_ONCE(sleep_post_commit_ms))
+ 		t8142_post_commit_probe(s, READ_ONCE(sleep_post_commit_ms));
+ 	sleep_boot_wfi(s);

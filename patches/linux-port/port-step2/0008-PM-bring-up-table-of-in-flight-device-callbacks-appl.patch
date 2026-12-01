@@ -1,0 +1,159 @@
+From 173cbadbac6a2c3f853e3cfb2cd96bf50f1ad2ae Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 28 Nov 2026 16:50:03 -0500
+Subject: [PATCH 08/46] PM: bring-up table of in-flight device callbacks;
+ apple-sleep: dead-man pinned to another CPU, prints them, optional hold
+ before restart
+
+---
+ drivers/base/power/main.c | 47 +++++++++++++++++++++++++++++++++++++++
+ drivers/soc/apple/sleep.c | 29 +++++++++++++++++++++---
+ include/linux/suspend.h   |  6 +++++
+ 3 files changed, 79 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
+index e130da428141..609ecf6937ae 100644
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -497,21 +497,68 @@ static void dpm_show_time(ktime_t starttime, pm_message_t state, int error,
+ 		  usecs / USEC_PER_MSEC, usecs % USEC_PER_MSEC);
+ }
+ 
++#ifdef CONFIG_PM_SLEEP_DEBUG
++/*
++ * Bring-up: which PM callbacks are running right now, readable from another CPU when this one is stalled in
++ * one of them (a bus stall leaves no log: userspace is frozen). Printed by dpm_dump_inflight().
++ */
++#define DPM_INFLIGHT 16
++static struct {
++	char name[48];
++	const char *info;
++	u64 t0;
++	bool busy;
++} dpm_inflight[DPM_INFLIGHT];
++static atomic_t dpm_inflight_next;
++
++void dpm_dump_inflight(void)
++{
++	int i, n = 0;
++
++	for (i = 0; i < DPM_INFLIGHT; i++) {
++		if (!READ_ONCE(dpm_inflight[i].busy))
++			continue;
++		pr_emerg("PM: in flight: %s %s for %llu ms\n", dpm_inflight[i].name,
++			 dpm_inflight[i].info ? dpm_inflight[i].info : "",
++			 div_u64(ktime_get_mono_fast_ns() - dpm_inflight[i].t0, NSEC_PER_MSEC));
++		n++;
++	}
++	if (!n)
++		pr_emerg("PM: no device callback in flight\n");
++}
++EXPORT_SYMBOL_GPL(dpm_dump_inflight);
++#endif
++
+ static int dpm_run_callback(pm_callback_t cb, struct device *dev,
+ 			    pm_message_t state, const char *info)
+ {
+ 	ktime_t calltime;
+ 	int error;
++#ifdef CONFIG_PM_SLEEP_DEBUG
++	int slot;
++#endif
+ 
+ 	if (!cb)
+ 		return 0;
+ 
++#ifdef CONFIG_PM_SLEEP_DEBUG
++	slot = atomic_inc_return(&dpm_inflight_next) & (DPM_INFLIGHT - 1);
++	strscpy(dpm_inflight[slot].name, dev_name(dev), sizeof(dpm_inflight[slot].name));
++	dpm_inflight[slot].info = info;
++	dpm_inflight[slot].t0 = ktime_get_mono_fast_ns();
++	smp_wmb();
++	WRITE_ONCE(dpm_inflight[slot].busy, true);
++#endif
++
+ 	calltime = initcall_debug_start(dev, cb);
+ 
+ 	pm_dev_dbg(dev, state, info);
+ 	trace_device_pm_callback_start(dev, info, state.event);
+ 	error = cb(dev);
+ 	trace_device_pm_callback_end(dev, error);
++#ifdef CONFIG_PM_SLEEP_DEBUG
++	WRITE_ONCE(dpm_inflight[slot].busy, false);
++#endif
+ 	suspend_report_result(dev, cb, error);
+ 
+ 	initcall_debug_report(dev, calltime, cb, error);
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index f98ddb9a3106..ddd8b0e92bab 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -6919,25 +6919,48 @@ static int apple_sleep_enter(suspend_state_t state)
+ static unsigned int sleep_deadman_s;
+ module_param_named(deadman_s, sleep_deadman_s, uint, 0644);
+ MODULE_PARM_DESC(deadman_s, "Bring-up only: restart the machine if a deep sleep has not ended after this many seconds (0 = off)");
++static unsigned int sleep_deadman_hold_s;
++module_param_named(deadman_hold_s, sleep_deadman_hold_s, uint, 0644);
++MODULE_PARM_DESC(deadman_hold_s, "Bring-up only: after the dead-man printed which callbacks are in flight, wait this long before restarting, so the console can be read");
+ static struct hrtimer sleep_deadman_timer;
+ static bool sleep_deadman_ready;
+ 
++/*
++ * Pinned to a CPU other than the one suspending: a hard stall (a read from a gated block) leaves that CPU unable to
++ * run its own timer, and the watchdog core is fed by the other CPUs meanwhile, so neither ever reset the machine.
++ */
+ static enum hrtimer_restart sleep_deadman_fire(struct hrtimer *t)
+ {
+-	pr_emerg("apple-sleep: dead-man: the sleep did not end in %u s, restarting\n", READ_ONCE(sleep_deadman_s));
++	pr_emerg("apple-sleep: dead-man: the sleep did not end in %u s (fired on CPU %d)\n",
++		 READ_ONCE(sleep_deadman_s), smp_processor_id());
++	dpm_dump_inflight();
++	if (READ_ONCE(sleep_deadman_hold_s))
++		mdelay(READ_ONCE(sleep_deadman_hold_s) * 1000);
++	pr_emerg("apple-sleep: dead-man: restarting\n");
+ 	emergency_restart();
+ 	return HRTIMER_NORESTART;
+ }
+ 
++static void sleep_deadman_arm(void *unused)
++{
++	hrtimer_start(&sleep_deadman_timer, ktime_set(READ_ONCE(sleep_deadman_s), 0), HRTIMER_MODE_REL_PINNED_HARD);
++}
++
+ static void sleep_deadman_start(void)
+ {
++	int cpu;
++
+ 	if (!READ_ONCE(sleep_deadman_s))
+ 		return;
+ 	if (!sleep_deadman_ready) {
+-		hrtimer_setup(&sleep_deadman_timer, sleep_deadman_fire, CLOCK_MONOTONIC, HRTIMER_MODE_REL_HARD);
++		hrtimer_setup(&sleep_deadman_timer, sleep_deadman_fire, CLOCK_MONOTONIC, HRTIMER_MODE_REL_PINNED_HARD);
+ 		sleep_deadman_ready = true;
+ 	}
+-	hrtimer_start(&sleep_deadman_timer, ktime_set(READ_ONCE(sleep_deadman_s), 0), HRTIMER_MODE_REL_HARD);
++	cpu = cpumask_any_but(cpu_online_mask, smp_processor_id());
++	if (cpu < nr_cpu_ids)
++		smp_call_function_single(cpu, sleep_deadman_arm, NULL, 1);
++	else
++		sleep_deadman_arm(NULL);
+ }
+ 
+ static void sleep_deadman_stop(void)
+diff --git a/include/linux/suspend.h b/include/linux/suspend.h
+index 365437ce2cc0..a250f6fd80fd 100644
+--- a/include/linux/suspend.h
++++ b/include/linux/suspend.h
+@@ -471,6 +471,12 @@ static inline int is_hibernate_resume_dev(dev_t dev) { return 0; }
+ 
+ extern struct mutex system_transition_mutex;
+ 
++#ifdef CONFIG_PM_SLEEP_DEBUG
++extern void dpm_dump_inflight(void);
++#else
++static inline void dpm_dump_inflight(void) {}
++#endif
++
+ #ifdef CONFIG_PM_SLEEP
+ void save_processor_state(void);
+ void restore_processor_state(void);

@@ -1,0 +1,25 @@
+From 664499c302acdb40ad215469eb9b76e32331b7e0 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 08:09:04 -0500
+Subject: [PATCH 16/24] bisect-psci B9: the SEP's noirq leaves an ungated
+ domain to Aura's SEP step
+
+---
+ drivers/soc/apple/pm_shim.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/pm_shim.c b/drivers/soc/apple/pm_shim.c
+index c6a67a2cd006..5bb94c02eac6 100644
+--- a/drivers/soc/apple/pm_shim.c
++++ b/drivers/soc/apple/pm_shim.c
+@@ -492,7 +492,9 @@ static int __maybe_unused sep_pm_suspend_noirq(struct device *dev)
+ 	if (ret == -ENOENT)
+ 		return 0;
+ 	if (ret) {
+-		dev_err(dev, "the enclave did not gate its power domain: %d\n", ret);
++		/* bisect-psci B9: with ps_afr kept on it never gates; Aura's SEP step gates it at the commit (old route) */
++		dev_warn(dev, "the enclave did not gate its power domain: %d; left to the firmware\n", ret);
++		return 0;
+ 	} else {
+ 		struct regmap *regmap;
+ 		u32 offset, val = 0;

@@ -1,0 +1,39 @@
+From 9d674248467d2977bb037d995c1c7706f7309f62 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Thu, 26 Nov 2026 23:12:03 -0500
+Subject: [PATCH 03/46] soc: apple: sleep: T6020 clusters are MPIDR level 1
+
+---
+ drivers/soc/apple/sleep-t6020.h | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 576317eb4601..ced9e44c521a 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -392,11 +392,11 @@ static void t6020_sleep_finish(struct apple_sleep *s)
+ 
+ static bool t6020_sleep_cpu_valid(u64 mpidr)
+ {
+-	/* E 0.0.0.n, P0 0.1.1.n, P1 0.2.1.n: MPIDR 0x0-0x3, 0x10100-3, 0x10200-1 */
+-	unsigned int cluster = MPIDR_AFFINITY_LEVEL(mpidr, 2);
++	/* E 0.0.0.n, P0 0.1.1.n, P1 0.1.2.n (aff2.aff1.aff0): MPIDR 0x0-0x3, 0x10100-3, 0x10200-1 */
++	unsigned int cluster = MPIDR_AFFINITY_LEVEL(mpidr, 1);
+ 
+ 	return !(mpidr & ~MPIDR_HWID_BITMASK) && !MPIDR_AFFINITY_LEVEL(mpidr, 3) &&
+-	       cluster <= 2 && MPIDR_AFFINITY_LEVEL(mpidr, 1) == !!cluster;
++	       cluster <= 2 && MPIDR_AFFINITY_LEVEL(mpidr, 2) == !!cluster;
+ }
+ 
+ static const struct apple_sleep_ops t6020_sleep_ops = {
+@@ -430,8 +430,8 @@ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	.untested = true,
+ 	.boot_mpidr = 0x0,
+ 	.cpu_count = 10,
+-	/* The cluster is MPIDR's level 2; start bits 4 * cluster + core */
+-	.cpu_cluster_affinity = 0,
++	/* The cluster is MPIDR's level 1; start bits 4 * cluster + core */
++	.cpu_cluster_affinity = 1,
+ 	.cpu_clusters = 3,
+ 	.cpu_cores_per_cluster = 4,
+ 	.cpu_start_stride = 4,

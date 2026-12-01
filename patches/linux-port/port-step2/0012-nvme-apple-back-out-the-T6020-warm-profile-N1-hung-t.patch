@@ -1,0 +1,182 @@
+From 5028a21436a95fedae11d83f3d33e00d0d13590d Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 09:17:36 -0500
+Subject: [PATCH 12/46] nvme-apple: back out the T6020 warm profile (N1 hung
+ the RAM-root platform level); ANS keeps its RTKit buffers across a firmware
+ sleep (aurora-silicon/linux#3381)
+
+---
+ drivers/nvme/host/apple.c | 26 +++++++++---------
+ drivers/soc/apple/rtkit.c | 57 ++++++++++++++++++++++++++-------------
+ 2 files changed, 52 insertions(+), 31 deletions(-)
+
+diff --git a/drivers/nvme/host/apple.c b/drivers/nvme/host/apple.c
+index 778e4fe1afe8..5cfed251de1a 100644
+--- a/drivers/nvme/host/apple.c
++++ b/drivers/nvme/host/apple.c
+@@ -2065,7 +2065,14 @@ static void apple_nvme_reset_work_impl(struct work_struct *work)
+ 		if (ret)
+ 			goto out;
+ 
+-		ret = apple_rtkit_reinit(anv->rtk);
++		/*
++		 * ANS was idled for the sleep, not shut down, and comes back with the
++		 * buffers it had: it logs to its syslog buffer without asking again.
++		 */
++		if (fw_sleep)
++			ret = apple_rtkit_reinit_retaining_buffers(anv->rtk);
++		else
++			ret = apple_rtkit_reinit(anv->rtk);
+ 		if (ret)
+ 			goto out;
+ 
+@@ -3495,8 +3502,6 @@ static int apple_nvme_suspend(struct device *dev)
+ 		    !apple_sleep_dry_run()) {
+ 			anv->sleep_failed = false;
+ 			anv->sleep_restarted = false;
+-			if (anv->sart)
+-				apple_sart_save_now(anv->sart);
+ 			ret = apple_rtkit_idle(anv->rtk);
+ 			if (ret) {
+ 				dev_err(dev, "ANS warm idle failed: %d\n", ret);
+@@ -3515,6 +3520,11 @@ static int apple_nvme_suspend(struct device *dev)
+ 			 * after its power-on it then brings its flash links back itself.
+ 			 * In IDLE it gates its SART, so the SART's entries and the word
+ 			 * that gates it are read before that.
++			 *
++			 * An idled ANS keeps its state, and after the wake it goes on
++			 * writing to the buffers it was given without asking for them
++			 * again. They stay allocated and in the SART: only the session's
++			 * handshake state is reset.
+ 			 */
+ 			anv->sart_power = readl(anv->mmio_nvme + APPLE_ANS_SART_POWER);
+ 			if (anv->sart)
+@@ -3522,7 +3532,7 @@ static int apple_nvme_suspend(struct device *dev)
+ 			anv->fw_sleep_idled = true;
+ 			ret = apple_rtkit_idle(anv->rtk);
+ 			if (!ret)
+-				ret = apple_rtkit_reinit(anv->rtk);
++				ret = apple_rtkit_reinit_retaining_buffers(anv->rtk);
+ 		} else {
+ 			ret = apple_rtkit_shutdown(anv->rtk);
+ 		}
+@@ -3563,13 +3573,6 @@ static const struct apple_nvme_hw apple_nvme_t8122_hw = {
+ 	.max_queue_depth = 64,
+ };
+ 
+-static const struct apple_nvme_hw apple_nvme_t6020_hw = {
+-	.has_lsq_nvmmu = true,
+-	.has_queue_count = true,
+-	.warm_sleep = true,
+-	.max_queue_depth = 64,
+-};
+-
+ /*
+  * The post-M4 (T8132 and later) I/O queue setup follows Yureka Lilian's T8132
+  * support in m1n1 (commit 53f8ee9b54ba, "nvme: support T8132").
+@@ -3677,7 +3680,6 @@ static const struct apple_nvme_hw apple_nvme_t8152_hw = {
+ };
+ 
+ static const struct of_device_id apple_nvme_of_match[] = {
+-	{ .compatible = "apple,t6020-nvme-ans2", .data = &apple_nvme_t6020_hw },
+ 	{ .compatible = "apple,t6041-nvme-ans2", .data = &apple_nvme_t6040_hw },
+ 	{ .compatible = "apple,t6050-nvme-ans2", .data = &apple_nvme_t6050_hw },
+ 	{ .compatible = "apple,t8015-nvme-ans2", .data = &apple_nvme_t8015_hw },
+diff --git a/drivers/soc/apple/rtkit.c b/drivers/soc/apple/rtkit.c
+index 4b873f1fdd46..616ed4bf7b7a 100644
+--- a/drivers/soc/apple/rtkit.c
++++ b/drivers/soc/apple/rtkit.c
+@@ -2684,8 +2684,11 @@ int apple_rtkit_port_restart(struct apple_rtkit *rtk)
+ }
+ EXPORT_SYMBOL_GPL(apple_rtkit_port_restart);
+ 
+-/* Everything of a firmware session but the mailbox hardware. */
+-static void apple_rtkit_reset_session(struct apple_rtkit *rtk)
++/*
++ * Everything of a firmware session but the mailbox hardware and, with
++ * @keep_buffers, the shared buffers and the syslog geometry.
++ */
++static void apple_rtkit_reset_session(struct apple_rtkit *rtk, bool keep_buffers)
+ {
+ 	unsigned long flags;
+ 
+@@ -2694,23 +2697,25 @@ static void apple_rtkit_reset_session(struct apple_rtkit *rtk)
+ 	flush_workqueue(rtk->wq);
+ 	cancel_delayed_work_sync(&rtk->crashlog_late_work);
+ 
+-	apple_rtkit_free_buffer(rtk, &rtk->coreanalytics_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->ioreport_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->crashlog_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->oslog_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->pmp_aux_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->syslog_buffer);
+-	apple_rtkit_free_buffer(rtk, &rtk->kdebug_buffer0);
+-	apple_rtkit_free_buffer(rtk, &rtk->kdebug_buffer1);
++	if (!keep_buffers) {
++		apple_rtkit_free_buffer(rtk, &rtk->coreanalytics_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->ioreport_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->crashlog_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->oslog_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->pmp_aux_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->syslog_buffer);
++		apple_rtkit_free_buffer(rtk, &rtk->kdebug_buffer0);
++		apple_rtkit_free_buffer(rtk, &rtk->kdebug_buffer1);
+ 
+-	kfree(rtk->syslog_msg_buffer);
++		kfree(rtk->syslog_msg_buffer);
+ 
+-	rtk->syslog_msg_buffer = NULL;
+-	rtk->syslog_n_entries = 0;
+-	rtk->syslog_msg_size = 0;
+-	rtk->syslog_inherited = false;
+-	rtk->crashlog_inherited = false;
+-	rtk->oslog_inherited = false;
++		rtk->syslog_msg_buffer = NULL;
++		rtk->syslog_n_entries = 0;
++		rtk->syslog_msg_size = 0;
++		rtk->syslog_inherited = false;
++		rtk->crashlog_inherited = false;
++		rtk->oslog_inherited = false;
++	}
+ 
+ 	bitmap_zero(rtk->endpoints, APPLE_RTKIT_MAX_ENDPOINTS);
+ 	set_bit(APPLE_RTKIT_EP_MGMT, rtk->endpoints);
+@@ -2739,7 +2744,7 @@ int apple_rtkit_reinit(struct apple_rtkit *rtk)
+ {
+ 	int ret;
+ 
+-	apple_rtkit_reset_session(rtk);
++	apple_rtkit_reset_session(rtk, false);
+ 	ret = apple_mbox_start(rtk->mbox);
+ 	if (ret) {
+ 		apple_rtkit_detach_rx(rtk);
+@@ -2749,6 +2754,20 @@ int apple_rtkit_reinit(struct apple_rtkit *rtk)
+ }
+ EXPORT_SYMBOL_GPL(apple_rtkit_reinit);
+ 
++int apple_rtkit_reinit_retaining_buffers(struct apple_rtkit *rtk)
++{
++	int ret;
++
++	apple_rtkit_reset_session(rtk, true);
++	ret = apple_mbox_start(rtk->mbox);
++	if (ret) {
++		apple_rtkit_detach_rx(rtk);
++		flush_workqueue(rtk->wq);
++	}
++	return ret;
++}
++EXPORT_SYMBOL_GPL(apple_rtkit_reinit_retaining_buffers);
++
+ static int apple_rtkit_set_ap_power_state(struct apple_rtkit *rtk,
+ 					  unsigned int state)
+ {
+@@ -3075,7 +3094,7 @@ int apple_rtkit_cold_restart(struct apple_rtkit *rtk, int (*start)(void *), void
+ 	int ret;
+ 
+ 	/* A fresh boot: no warm or port-only restart may answer its endpoint map. */
+-	apple_rtkit_reset_session(rtk);
++	apple_rtkit_reset_session(rtk, false);
+ 	rtk->warm_restart = false;
+ 	rtk->port_only = false;
+ 	rtk->warm_last_mask = U32_MAX;

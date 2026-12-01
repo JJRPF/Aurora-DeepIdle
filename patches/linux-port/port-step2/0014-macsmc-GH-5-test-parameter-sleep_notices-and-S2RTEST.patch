@@ -1,0 +1,64 @@
+From 4cd30fa7c67778f3a560bb313912aff288e9a29c Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 13:44:23 -0500
+Subject: [PATCH 14/46] macsmc: GH-5 test parameter sleep_notices and S2RTEST
+ notice logging
+
+---
+ drivers/mfd/macsmc.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/drivers/mfd/macsmc.c b/drivers/mfd/macsmc.c
+index 94c833c9c28d..f07285ea38e4 100644
+--- a/drivers/mfd/macsmc.c
++++ b/drivers/mfd/macsmc.c
+@@ -997,6 +997,7 @@ static void apple_smc_sleep_warn(struct apple_smc *smc)
+ {
+ 	apple_smc_write_mbse(smc, SMC_KEY(slpw));
+ 	smc->sleep_warned = true;
++	dev_info(smc->dev, "S2RTEST: slpw sent\n");
+ }
+ 
+ static int apple_smc_notice_idle(struct apple_smc *smc)
+@@ -1078,6 +1079,7 @@ static int apple_smc_sleep_commit(struct apple_smc *smc)
+ 	mdelay(SMC_SLEEP_ARM_MS);
+ 
+ 	ret = apple_smc_notice_idle(smc);
++	dev_info(smc->dev, "S2RTEST: slpa sent, AP idle notice: %d\n", ret);
+ 	if (!ret)
+ 		mdelay(SMC_SLEEP_IDLE_MS);
+ 
+@@ -1113,6 +1115,7 @@ static int apple_smc_notice_on(struct apple_smc *smc, bool *mbsw, bool later)
+ 		ret = apple_smc_ap_power(smc, true);
+ 		if (ret)
+ 			dev_err(smc->dev, "SMC did not take the wake notice: %d\n", ret);
++		dev_info(smc->dev, "S2RTEST: AP ON notice: %d\n", ret);
+ 		apple_smc_set_ap_notified(smc, false);
+ 	}
+ 
+@@ -1833,6 +1836,14 @@ static int apple_smc_prepare_guard(struct apple_smc *smc)
+ 	return ret;
+ }
+ 
++/*
++ * GH-5 test: 0 sends the SMC none of the sleep notices (slpw, slpa, AP idle) on the plain
++ * (no saved-context policy) path, so a refused or pm_test sleep leaves the SMC as it was.
++ */
++static bool sleep_notices = true;
++module_param(sleep_notices, bool, 0644);
++MODULE_PARM_DESC(sleep_notices, "GH-5 test: send the SMC its sleep notices (default 1)");
++
+ static int apple_smc_sleep_prepare(struct apple_smc *smc)
+ {
+ 	if (smc->saved_enabled) {
+@@ -1859,6 +1870,10 @@ static int apple_smc_sleep_prepare(struct apple_smc *smc)
+ 			smc->sleep_policy = NULL;
+ 		return ret;
+ 	}
++	if (!READ_ONCE(sleep_notices)) {
++		dev_info(smc->dev, "S2RTEST: sleep notices skipped (sleep_notices=0)\n");
++		return 0;
++	}
+ 	if (apple_sleep_debug_link_up())
+ 		smc->sleep_warn_late = true;
+ 	else

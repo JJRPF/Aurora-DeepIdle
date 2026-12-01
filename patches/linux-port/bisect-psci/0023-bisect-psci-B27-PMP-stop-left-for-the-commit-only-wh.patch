@@ -1,0 +1,28 @@
+From 4694e2307e65975549dfad63ee5b1ced2fb58896 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 20:58:09 -0500
+Subject: [PATCH 23/24] bisect-psci B27: PMP stop left for the commit only
+ where a commit stage runs; else stopped in suspend_late (old route)
+
+---
+ drivers/soc/apple/pmp-export.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index 79e1a70e515a..dafc32ac05af 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -226,7 +226,12 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 	guard(mutex)(&pmp_lock);
+ 	if (pmp_device != dev || pmp_asleep)
+ 		return 0;
+-	at_commit = apple_pmp_commit_available(dev);
++	/*
++	 * Left for the commit only where a commit stage runs (the sleep driver's): a firmware
++	 * sleep entered otherwise (PSCI SYSTEM_SUSPEND) never calls the coprocessor stops, and the
++	 * PMP would still be running at the monitor's commit (T6020: the SoC resets, WD2).
++	 */
++	at_commit = apple_sleep_commit_stops_coprocs() && apple_pmp_commit_available(dev);
+ 	/* Idled any earlier, a refusal after it would leave it stopped. */
+ 	if (!at_commit && apple_sleep_commit_stops_coprocs()) {
+ 		dev_err(dev, "no stop at the sleep's commit: refusing the sleep\n");

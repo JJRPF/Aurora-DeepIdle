@@ -1,0 +1,80 @@
+From 96b6382a477268ae40b7e1e56759a5d871dc9759 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Fri, 27 Nov 2026 13:18:50 -0500
+Subject: [PATCH 05/46] apple-sleep: clear HID4/EHID4 DC-op blocks before the
+ commit cleans on T6020
+
+---
+ drivers/soc/apple/sleep-t6020.h |  1 +
+ drivers/soc/apple/sleep.c       | 32 ++++++++++++++++++++++++++++++++
+ 2 files changed, 33 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index ced9e44c521a..9c3647ad88bf 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -427,6 +427,7 @@ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	.boot_wfi_delay_ms = 3,
+ 	.own_wake = true,
+ 	.wdt_wd1 = true,
++	.hid4_unblock = true,
+ 	.untested = true,
+ 	.boot_mpidr = 0x0,
+ 	.cpu_count = 10,
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 37d6c1900a9e..df97f66deda3 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -845,6 +845,8 @@ struct apple_sleep_soc {
+ 	 * bit 2), which apple_wdt also drives: the one it had is put back at .end.
+ 	 */
+ 	bool wdt_wd1;
++	/* M2 cores: Aura leaves HID4/EHID4 DISABLE_DC_MVA and DISABLE_DC_SW_L2_OPS set, which turns dc cvac into a no-op */
++	bool hid4_unblock;
+ 	/* The SMC gets pmVC and WKTP before slpa (gen 1, as t6000 has them) */
+ 	bool smc_gen1_keys;
+ };
+@@ -5791,6 +5793,35 @@ static bool sleep_v27_selected_for(struct apple_sleep *s);
+ static void t8142_last_mile(struct apple_sleep *s);
+ static void t8142_post_commit_probe(struct apple_sleep *s, unsigned int ms);
+ 
++#define SLEEP_SYS_HID4			sys_reg(3, 0, 15, 4, 0)
++#define SLEEP_SYS_EHID4			sys_reg(3, 0, 15, 4, 1)
++#define SLEEP_HID4_DISABLE_DC_MVA	BIT_ULL(11)
++#define SLEEP_HID4_DISABLE_DC_SW_L2	BIT_ULL(44)
++#define SLEEP_MPIDR_P_CORE		BIT(16)
++
++/*
++ * The commit's cleans reach the PoC only with the maintenance ops enabled. Left cleared to the deep WFI:
++ * the commit does not return, and the cores come back through Aura's own setup.
++ */
++static void sleep_hid4_unblock_clean(struct apple_sleep *s)
++{
++	u64 mask = SLEEP_HID4_DISABLE_DC_MVA | SLEEP_HID4_DISABLE_DC_SW_L2;
++
++	if (!s->soc->hid4_unblock)
++		return;
++	if (read_cpuid_mpidr() & SLEEP_MPIDR_P_CORE)
++		write_sysreg_s(read_sysreg_s(SLEEP_SYS_HID4) & ~mask, SLEEP_SYS_HID4);
++	else
++		write_sysreg_s(read_sysreg_s(SLEEP_SYS_EHID4) & ~mask, SLEEP_SYS_EHID4);
++	isb();
++	/* what the resume reads: the driver's state, the mailbox, the saved contexts, the kernel image and its tables */
++	dcache_clean_poc((unsigned long)s, (unsigned long)(s + 1));
++	dcache_clean_poc((unsigned long)_text, (unsigned long)_end);
++	dcache_clean_poc((unsigned long)sleep_save_stash,
++			 (unsigned long)sleep_save_stash + mpidr_hash_size() * sizeof(*sleep_save_stash));
++	dsb(sy);
++}
++
+ static int apple_sleep_commit(unsigned long unused)
+ {
+ 	struct apple_sleep *s = apple_sleep;
+@@ -5839,6 +5870,7 @@ static int apple_sleep_commit(unsigned long unused)
+ 	/* aura reads this with the MMU off. */
+ 	s->resumes_before = READ_ONCE(s->mbox->resumes);
+ 	WRITE_ONCE(s->mbox->resume_pa, __pa_symbol(s->soc->ops->resume));
++	sleep_hid4_unblock_clean(s);
+ 	dcache_clean_poc((unsigned long)s->mbox, (unsigned long)(s->mbox + 1));
+ 	if (s->soc->ops->pre_commit)
+ 		s->soc->ops->pre_commit(s);

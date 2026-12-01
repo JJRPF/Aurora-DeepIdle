@@ -1,0 +1,83 @@
+From 76a2496aa792161b89148b6b4f98f4c8f351fb87 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 16:22:45 -0500
+Subject: [PATCH 15/46] soc: apple: sleep: T6020 sends the SMC slpa only at the
+ commit; DVFS APSC only on powered clusters; deadman start with the CPU held
+
+---
+ drivers/soc/apple/sleep-t6020.h | 18 +++++++++++++++++-
+ drivers/soc/apple/sleep.c       |  4 +++-
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 9c3647ad88bf..af0d3146a3e6 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -78,6 +78,7 @@ static struct t6020_sleep {
+ 	u32 held_east[ARRAY_SIZE(t6020_held_east)];
+ 	u32 held_mini[ARRAY_SIZE(t6020_held_mini)];
+ 	u64 dvfs[3];
++	bool dvfs_set[3];
+ 	u32 spmi0_notify, spmi1_notify;
+ 	u32 timeouts;
+ 	int sep_gated;
+@@ -296,9 +297,17 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	t->timeouts += t6020_poll(t->pll, BIT(31), 0);
+ 
+ 	/* The clusters' DVFS off, then the SPMI notify, WD1 and the wake-time heartbeat */
++	/*
++	 * Only a cluster that still reads powered: P0 and P1 are gated by now, and an access
++	 * to a gated cluster's DVFS block never returns (GH-5 R20b; Aura patch 0014 touches
++	 * only the powered E cluster).
++	 */
+ 	for (i = 0; i < 3; i++) {
+ 		void __iomem *reg = t->acc[i] + 0x20;
+ 
++		t->dvfs_set[i] = FIELD_GET(PS_ACTUAL, readl(s->ps + s->soc->cluster_cpu[i])) != 0;
++		if (!t->dvfs_set[i])
++			continue;
+ 		t->dvfs[i] = readq(reg);
+ 		writeq(t->dvfs[i] | T6020_DVFS_APSC_DIS, reg);
+ 		t->timeouts += t6020_poll(reg, T6020_DVFS_BUSY, 0);
+@@ -343,7 +352,8 @@ static void t6020_sleep_wake(struct apple_sleep *s)
+ 	for (i = ARRAY_SIZE(t6020_clkgen); i > 0; i--)
+ 		writel(t->clkgen_val[i - 1], t->clkgen + t6020_clkgen[i - 1]);
+ 	for (i = 0; i < 3; i++)
+-		writeq(t->dvfs[i], t->acc[i] + 0x20);
++		if (t->dvfs_set[i])
++			writeq(t->dvfs[i], t->acc[i] + 0x20);
+ 
+ 	/* The fabric floor, SIO and SEP as they were, then the held domains, parents first */
+ 	writel(t->fabric[0], s->ps + T6020_PS_FABRIC);
+@@ -428,6 +438,12 @@ static const struct apple_sleep_soc t6020_sleep_soc = {
+ 	.own_wake = true,
+ 	.wdt_wd1 = true,
+ 	.hid4_unblock = true,
++	/*
++	 * WKTP, slpa and the AP idle notice go out at the commit, after the peers stop, never in
++	 * a sleep that is refused or a pm_test run: the SMC takes the storage down on slpa, and a
++	 * running kernel cannot bring it back (GH-5 s2idle step 7, 2026-10-22; M series).
++	 */
++	.smc_gen1_keys = true,
+ 	.untested = true,
+ 	.boot_mpidr = 0x0,
+ 	.cpu_count = 10,
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index ddd8b0e92bab..ec954ffbe5d1 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -6956,11 +6956,13 @@ static void sleep_deadman_start(void)
+ 		hrtimer_setup(&sleep_deadman_timer, sleep_deadman_fire, CLOCK_MONOTONIC, HRTIMER_MODE_REL_PINNED_HARD);
+ 		sleep_deadman_ready = true;
+ 	}
+-	cpu = cpumask_any_but(cpu_online_mask, smp_processor_id());
++	/* .begin runs preemptible: hold this CPU so "another CPU" stays another one */
++	cpu = cpumask_any_but(cpu_online_mask, get_cpu());
+ 	if (cpu < nr_cpu_ids)
+ 		smp_call_function_single(cpu, sleep_deadman_arm, NULL, 1);
+ 	else
+ 		sleep_deadman_arm(NULL);
++	put_cpu();
+ }
+ 
+ static void sleep_deadman_stop(void)

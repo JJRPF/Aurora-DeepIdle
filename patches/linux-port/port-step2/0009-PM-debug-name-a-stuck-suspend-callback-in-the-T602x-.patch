@@ -1,0 +1,321 @@
+From 36c08342dc55a0823d116ad420c961b18110cf3c Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 28 Nov 2026 17:16:33 -0500
+Subject: [PATCH 09/46] PM: debug: name a stuck suspend callback in the T602x
+ PMU scratch (from the muness patch, merged with the in-flight table)
+
+---
+ drivers/base/power/main.c | 255 +++++++++++++++++++++++++++++++++++++-
+ include/linux/pm_crumb.h  |  23 ++++
+ 2 files changed, 277 insertions(+), 1 deletion(-)
+ create mode 100644 include/linux/pm_crumb.h
+
+diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
+index 609ecf6937ae..b992312cc486 100644
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -31,6 +31,14 @@
+ #include <linux/sysctl.h>
+ #include <linux/async.h>
+ #include <linux/suspend.h>
++#include <linux/delay.h>
++#include <linux/of.h>
++#include <linux/of_address.h>
++#include <linux/io.h>
++#include <linux/module.h>
++#include <linux/pm_crumb.h>
++#include <linux/stacktrace.h>
++#include <asm/sections.h>
+ #include <trace/events/power.h>
+ #include <linux/cpufreq.h>
+ #include <linux/devfreq.h>
+@@ -65,6 +73,243 @@ static LIST_HEAD(dpm_noirq_list);
+ static DEFINE_MUTEX(dpm_list_mtx);
+ static pm_message_t pm_transition;
+ 
++/*
++ * Debug only: stage and device crumbs in the T602x PMU scratch (0x6000..0x6027), which survives
++ * a reset and a forced power-off, so the next boot can read where a suspend stopped. Off unless
++ * pm_crumb=1. The registers are mapped on first use from process context: write
++ * /sys/module/kernel/parameters/pm_crumb_selftest once after boot, which also proves the watch.
++ * Raw SPMI writes to the PMU (USID 0xb) behind the SPMI driver's back.
++ */
++static bool pm_crumb_on;
++core_param(pm_crumb, pm_crumb_on, bool, 0644);
++static void __iomem *pm_crumb_regs;
++
++static bool pm_crumb_held;	/* a stack record is in the scratch: nothing overwrites it */
++
++static void pm_crumb_write(u16 reg, const u8 *v, int len)
++{
++	void __iomem *b = pm_crumb_regs;
++	u32 data = 0;
++	int i;
++
++	if (!b || READ_ONCE(pm_crumb_held))
++		return;
++	for (i = 0; i < 1000 && !(readl(b) & BIT(8)); i++)
++		udelay(5);
++	if (i == 1000)
++		return;
++	for (i = 0; i < 16 && !(readl(b) & BIT(24)); i++)
++		readl(b + 8);
++	writel(((u32)reg << 16) | BIT(15) | (0xb << 8) | 0x30 | (len - 1), b + 4);
++	for (i = 0; i < len; i++)
++		data |= (u32)v[i] << (8 * i);
++	writel(data, b + 4);
++	for (i = 0; i < 1000; i++) {
++		if (!(readl(b) & BIT(24))) {
++			readl(b + 8);
++			writel(1, b + 0x80);
++			readl(b + 0x80);
++			return;
++		}
++		udelay(5);
++	}
++}
++
++static bool pm_crumb_ready(void)
++{
++	struct device_node *np;
++
++	if (!pm_crumb_on)
++		return false;
++	if (pm_crumb_regs)
++		return true;
++	if (irqs_disabled())
++		return false;
++	np = of_find_node_by_path("/soc/spmi@29e114000");
++	if (np && of_device_is_compatible(np, "apple,t6020-spmi"))
++		pm_crumb_regs = of_iomap(np, 0);
++	of_node_put(np);
++	if (!pm_crumb_regs)
++		pm_crumb_on = false;
++	return pm_crumb_regs;
++}
++
++/* Raw bytes into the PMU scratch (at most 4), for callers outside the PM core. */
++void pm_crumb_raw(u16 reg, const u8 *v, int len)
++{
++	if (pm_crumb_ready())
++		pm_crumb_write(reg, v, len);
++}
++EXPORT_SYMBOL_GPL(pm_crumb_raw);
++
++/*
++ * The stack of a task stuck past a watch, in the slots Aura's reset record uses.
++ * 0x6004 = code, 0x6005 = frames, then 3 bytes LE per frame (scheduler frames skipped):
++ * bit 23 clear: (pc - _text) >> 2; bit 23 set: bits 20-22 the module (see pm_crumb_mods,
++ * 7 = another), bits 0-19 (pc - the module's text) >> 2. 0x6025: the task's state letter,
++ * its CPU, and whether it was on that CPU (then the frames are where it last slept, not
++ * where it is). Later crumbs are dropped so the record survives a forced power-off.
++ */
++static const u16 pm_crumb_slot[8] = {0x6006, 0x6009, 0x600c, 0x6011, 0x6014, 0x6017, 0x601a, 0x6020};
++static const char * const pm_crumb_mods[] = {
++	"thunderbolt", "thunderbolt_apple", "appledrm", "phy_apple_atc", "apple_dart", "pcie_apple", "macsmc",
++};
++
++static u32 pm_crumb_encode(unsigned long pc)
++{
++	struct module *mod;
++	unsigned long off;
++	unsigned int i;
++
++	if (pc >= (unsigned long)_text && pc < (unsigned long)_etext) {
++		off = (pc - (unsigned long)_text) >> 2;
++		return off < BIT(23) ? off : BIT(23) - 1;
++	}
++	rcu_read_lock();
++	mod = __module_address(pc);
++	if (!mod) {
++		rcu_read_unlock();
++		return 0xffffff;
++	}
++	for (i = 0; i < ARRAY_SIZE(pm_crumb_mods); i++)
++		if (!strcmp(mod->name, pm_crumb_mods[i]))
++			break;
++	off = (pc - (unsigned long)mod->mem[MOD_TEXT].base) >> 2;
++	rcu_read_unlock();
++	return BIT(23) | (min(i, 7U) << 20) | min(off, BIT(20) - 1);
++}
++
++void pm_crumb_stack(struct task_struct *tsk, u8 code)
++{
++	unsigned long pcs[24];
++	unsigned int n, i, k = 0;
++	u8 v[3];
++
++	if (!pm_crumb_ready() || READ_ONCE(pm_crumb_held))
++		return;
++	n = stack_trace_save_tsk(tsk, pcs, ARRAY_SIZE(pcs), 0);
++	for (i = 0; i < n && k < ARRAY_SIZE(pm_crumb_slot); i++) {
++		u32 x;
++
++		if (in_sched_functions(pcs[i]))
++			continue;
++		x = pm_crumb_encode(pcs[i]);
++		v[0] = x; v[1] = x >> 8; v[2] = x >> 16;
++		pm_crumb_write(pm_crumb_slot[k++], v, 3);
++	}
++	v[0] = task_state_to_char(tsk);
++	v[1] = task_cpu(tsk);
++	v[2] = READ_ONCE(tsk->on_cpu);
++	pm_crumb_write(0x6025, v, 3);
++	v[0] = k;
++	pm_crumb_write(0x6005, v, 1);
++	pm_crumb_write(0x6004, &code, 1);
++	WRITE_ONCE(pm_crumb_held, true);
++	pr_emerg("pm_crumb: task %s stuck (code %#x): %u frame(s) in the PMU scratch\n", tsk->comm, code, k);
++}
++EXPORT_SYMBOL_GPL(pm_crumb_stack);
++
++static void pm_crumb_watch_fn(struct timer_list *t)
++{
++	struct pm_crumb_watch *w = timer_container_of(w, t, timer);
++
++	pm_crumb_stack(w->tsk, w->code);
++}
++
++void pm_crumb_watch_start(struct pm_crumb_watch *w, unsigned int secs, u8 code)
++{
++	unsigned int cpu;
++
++	w->tsk = NULL;
++	if (!pm_crumb_ready())
++		return;
++	w->tsk = current;
++	w->code = code;
++	/* On another CPU: one stuck with its interrupts blocked never runs its own timers. */
++	cpu = cpumask_any_but(cpu_online_mask, raw_smp_processor_id());
++	timer_setup_on_stack(&w->timer, pm_crumb_watch_fn, TIMER_PINNED);
++	w->timer.expires = jiffies + secs * HZ;
++	if (cpu < nr_cpu_ids)
++		add_timer_on(&w->timer, cpu);
++	else
++		add_timer(&w->timer);
++}
++EXPORT_SYMBOL_GPL(pm_crumb_watch_start);
++
++void pm_crumb_watch_stop(struct pm_crumb_watch *w)
++{
++	if (!w->tsk)
++		return;
++	timer_delete_sync(&w->timer);
++	timer_destroy_on_stack(&w->timer);
++	w->tsk = NULL;
++}
++EXPORT_SYMBOL_GPL(pm_crumb_watch_stop);
++
++/* Writing it proves the recorder: a 1 s watch over a 1.5 s sleep must record (code 0x55). */
++static int pm_crumb_selftest_set(const char *val, const struct kernel_param *kp)
++{
++	struct pm_crumb_watch w;
++	bool held;
++
++	if (!pm_crumb_ready() || READ_ONCE(pm_crumb_held))
++		return -ENODEV;
++	pm_crumb_watch_start(&w, 1, 0x55);
++	msleep(1500);
++	pm_crumb_watch_stop(&w);
++	held = READ_ONCE(pm_crumb_held);
++	WRITE_ONCE(pm_crumb_held, false);
++	pr_info("pm_crumb: self-test: %s\n", held ? "the watch fired on another CPU and recorded the stack" :
++		"the watch did not fire");
++	return held ? 0 : -EIO;
++}
++static const struct kernel_param_ops pm_crumb_selftest_ops = { .set = pm_crumb_selftest_set };
++__core_param_cb(pm_crumb_selftest, &pm_crumb_selftest_ops, NULL, 0200);
++
++/* A step inside a driver's callback. 0x6004 = 0xc0 | step, 0x6006 = the tag's first 7 characters; the whole tag goes to the kernel log. */
++void dpm_s2r_mark(u8 step, const char *tag);
++void dpm_s2r_mark(u8 step, const char *tag)
++{
++	u8 name[8] = {}, code = 0xc0 | (step & 0xf);
++
++	if (!pm_crumb_ready())
++		return;
++	pr_info("s2r mark %#x %s\n", code, tag);
++	/* 0x6006..0x600c only: 0x600f is the PMU's shutdown-flag and 0x6001..0x6003 its boot fields */
++	strscpy_pad(name, tag, sizeof(name));
++	pm_crumb_write(0x6006, name, 4);
++	pm_crumb_write(0x600a, name + 4, 3);
++	pm_crumb_write(0x6004, &code, 1);
++}
++EXPORT_SYMBOL_GPL(dpm_s2r_mark);
++
++static void pm_crumb_dev(struct device *dev, pm_message_t state, const char *info, bool done)
++{
++	u8 name[8] = {}, code = 0xd0;
++	const char *n;
++	size_t len;
++
++	if (!pm_crumb_ready())
++		return;
++	if (state.event & PM_EVENT_RESUME)
++		code |= 4;
++	if (info && !strncmp(info, "noirq", 5))
++		code |= 2;
++	else if (info && (!strncmp(info, "late", 4) || !strncmp(info, "early", 5)))
++		code |= 1;
++	if (done) {
++		code |= 8;
++	} else {
++		/* the first 7 characters: unit addresses come first in platform device names */
++		n = dev_name(dev);
++		len = min(strlen(n), sizeof(name) - 1);
++		memcpy(name, n, len);
++		pm_crumb_write(0x6006, name, 4);
++		pm_crumb_write(0x600a, name + 4, 3);
++	}
++	pm_crumb_write(0x6004, &code, 1);
++}
++
+ static DEFINE_MUTEX(async_wip_mtx);
+ static int async_error;
+ 
+@@ -554,7 +799,15 @@ static int dpm_run_callback(pm_callback_t cb, struct device *dev,
+ 
+ 	pm_dev_dbg(dev, state, info);
+ 	trace_device_pm_callback_start(dev, info, state.event);
+-	error = cb(dev);
++	pm_crumb_dev(dev, state, info, false);
++	{
++		struct pm_crumb_watch w;
++
++		pm_crumb_watch_start(&w, 15, 0x52);
++		error = cb(dev);
++		pm_crumb_watch_stop(&w);
++	}
++	pm_crumb_dev(dev, state, info, true);
+ 	trace_device_pm_callback_end(dev, error);
+ #ifdef CONFIG_PM_SLEEP_DEBUG
+ 	WRITE_ONCE(dpm_inflight[slot].busy, false);
+diff --git a/include/linux/pm_crumb.h b/include/linux/pm_crumb.h
+new file mode 100644
+index 000000000000..8cf16e74ccd2
+--- /dev/null
++++ b/include/linux/pm_crumb.h
+@@ -0,0 +1,23 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* Debug only: T602x PMU scratch crumbs (drivers/base/power/main.c). */
++#ifndef _LINUX_PM_CRUMB_H
++#define _LINUX_PM_CRUMB_H
++
++#include <linux/timer.h>
++#include <linux/types.h>
++
++struct task_struct;
++
++struct pm_crumb_watch {
++	struct timer_list timer;
++	struct task_struct *tsk;
++	u8 code;
++};
++
++void dpm_s2r_mark(u8 step, const char *tag);
++void pm_crumb_raw(u16 reg, const u8 *v, int len);
++void pm_crumb_stack(struct task_struct *tsk, u8 code);
++void pm_crumb_watch_start(struct pm_crumb_watch *w, unsigned int secs, u8 code);
++void pm_crumb_watch_stop(struct pm_crumb_watch *w);
++
++#endif

@@ -1,0 +1,67 @@
+From 6fa0302a7ca736472a8e27a53a203b63c0e81576 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:25:25 -0500
+Subject: [PATCH 28/46] soc: apple: sleep: t6020: Aura 130's last WFI (EL1
+ timers off, IRQ/FIQ_MODE 2 on secondaries) and its 0.52 ms between the timer
+ writes
+
+---
+ drivers/soc/apple/sleep-t6020.h | 37 ++++++++++++++++++++++++++++++++-
+ 1 file changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index f09bc7478b9c..3c75bc1a4e20 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -594,6 +594,8 @@ static void t6020_pre_commit(struct apple_sleep *s)
+ /* After the timer and the AIC's mask, the timer once more, as macOS writes it again then */
+ static void t6020_post_timer(struct apple_sleep *s)
+ {
++	/* Aura 130 (psci_ctl[5] bit 5): about 0.52 ms between the mask and the second write */
++	udelay(520);
+ 	dsb(sy);
+ 	writel(1, s->commit);
+ }
+@@ -691,8 +693,41 @@ static bool t6020_sleep_cpu_valid(u64 mpidr)
+ 	       cluster <= 2 && MPIDR_AFFINITY_LEVEL(mpidr, 2) == !!cluster;
+ }
+ 
++/*
++ * Each core's last WFI as in Aura 130's (cpu_sleep_deep_extra, psci_ctl[5] bit 4): the EL1 timers
++ * off too (a pending one, even masked, aborts the power down; with VHE the shared arm reaches
++ * only the EL2 pair), and IRQ/FIQ_MODE 2 on the secondaries, 0 on the boot core so its wake
++ * sources stay routed. The rest is t8103_deep_wfi_arm's.
++ */
++static void t6020_deep_wfi_arm(void)
++{
++	bool boot = (read_cpuid_mpidr() & MPIDR_HWID_BITMASK) == READ_ONCE(t8142_boot_mpidr);
++	u64 cyc = read_sysreg_s(T8103_CYC_OVRD), acc = read_sysreg_s(T8103_ACC_OVRD);
++
++	if (is_kernel_in_hyp_mode()) {
++		write_sysreg_s(0, SYS_CNTP_CTL_EL02);
++		write_sysreg_s(0, SYS_CNTV_CTL_EL02);
++	}
++	write_sysreg(0, cntp_ctl_el0);
++	write_sysreg(0, cntv_ctl_el0);
++	isb();
++
++	cyc &= ~(T8103_CYC_WFI_MODE | T8103_CYC_IRQ_MODE | T8103_CYC_FIQ_MODE);
++	cyc |= FIELD_PREP(T8103_CYC_WFI_MODE, 3) | T8103_CYC_DISABLE_WFI_RET;
++	if (!boot)
++		cyc |= FIELD_PREP(T8103_CYC_IRQ_MODE, 2) | FIELD_PREP(T8103_CYC_FIQ_MODE, 2);
++	write_sysreg_s(0, T8103_PMCR0);
++	acc &= ~(T8103_ACC_PWR_DN_SRM | T8103_ACC_DIS_L2_FLUSH | T8103_ACC_TRAIN_DOWN_LINK |
++		 T8103_ACC_POWER_DOWN_CPM);
++	acc |= FIELD_PREP(T8103_ACC_PWR_DN_SRM, 3) | FIELD_PREP(T8103_ACC_DIS_L2_FLUSH, 2) |
++	       FIELD_PREP(T8103_ACC_TRAIN_DOWN_LINK, 3) | FIELD_PREP(T8103_ACC_POWER_DOWN_CPM, 3) |
++	       T8103_ACC_DISABLE_PIO_ON_WFI | T8103_ACC_DEEP_SLEEP;
++	t8103_cpu_off(cyc, acc);
++	unreachable();
++}
++
+ static const struct apple_sleep_ops t6020_sleep_ops = {
+-	.deep_wfi_arm = t8103_deep_wfi_arm,
++	.deep_wfi_arm = t6020_deep_wfi_arm,
+ 	.resume = t8103_resume_stub,
+ 	.aic_mask_all = t8103_aic_mask_all,
+ 	.aic_ack = aic_sleep_ack,

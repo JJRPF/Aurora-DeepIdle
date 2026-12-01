@@ -1,0 +1,41 @@
+From bfbf0a9ef6de923f2655539e34045b4650902fe9 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 07:48:57 -0500
+Subject: [PATCH 14/24] bisect-psci B8: ps_afr always-on (old route
+ s2r_sleep_keep), mark 8 after SYSTEM_SUSPEND returns
+
+---
+ arch/arm64/boot/dts/apple/t602x-pmgr.dtsi | 1 +
+ drivers/firmware/psci/psci.c              | 7 +++++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi b/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
+index dabcd0640d55..7f042bb292ee 100644
+--- a/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
++++ b/arch/arm64/boot/dts/apple/t602x-pmgr.dtsi
+@@ -2273,6 +2273,7 @@ DIE_NODE(ps_afr): power-controller@100 {
+ 		label = DIE_LABEL(afr);
+ 		/* Apple Fabric, media stuff: this can power down */
+ 		apple,min-state = <4>;
++		apple,always-on; /* bisect-psci B8: kept for Aura, as the old route's s2r_sleep_keep */
+ 	};
+ 
+ 	DIE_NODE(ps_gfx): power-controller@108 {
+diff --git a/drivers/firmware/psci/psci.c b/drivers/firmware/psci/psci.c
+index 28d08d97661b..91855fdea916 100644
+--- a/drivers/firmware/psci/psci.c
++++ b/drivers/firmware/psci/psci.c
+@@ -611,6 +611,13 @@ static int psci_system_suspend_enter(suspend_state_t state)
+ 
+ 	dpm_s2r_mark(5, "psci");
+ 	ret = cpu_suspend(0, psci_system_suspend);
++	{
++		char tag[8] = "ret ";
++
++		tag[4] = ret ? '-' : '0';
++		tag[5] = '0' + (abs(ret) % 10);
++		dpm_s2r_mark(8, tag);	/* bisect-psci: Aura returned */
++	}
+ #if IS_ENABLED(CONFIG_EFI) && IS_ENABLED(CONFIG_ARM64)
+ 	/* A successful suspend resumed at cpu_resume: the EFI call never unwound */
+ 	if (!ret && psci_conduit == SMCCC_CONDUIT_EFI)

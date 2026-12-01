@@ -1,0 +1,36 @@
+From adcf5fc3b939b4381009afaa3415a3c46174c805 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 20:13:37 -0500
+Subject: [PATCH 08/24] bisect-psci: SEP's unlisted DART force-suspended before
+ its SLEEP (B2 hung in its noirq save)
+
+---
+ drivers/soc/apple/pm_shim.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/pm_shim.c b/drivers/soc/apple/pm_shim.c
+index 23047b0f1924..c6a67a2cd006 100644
+--- a/drivers/soc/apple/pm_shim.c
++++ b/drivers/soc/apple/pm_shim.c
+@@ -23,6 +23,7 @@
+ #include <linux/pm.h>
+ #include <linux/panic.h>
+ #include <linux/pm_domain.h>
++#include <linux/pm_runtime.h>
+ #include <linux/regmap.h>
+ #include <linux/soc/apple/dart.h>
+ #include <linux/soc/apple/mailbox.h>
+@@ -180,9 +181,11 @@ int sep_pm_dart_prepare(void *ptr)
+ 		return -ENODEV;
+ 	if (!apple_dart_sleep_listed(dart)) {
+ 		/* bisect-psci only: T6020 lists none; the old route's firmware suspend slept it anyway */
+-		dev_warn(dart, "no apple,sleep-restore list: the enclave sleeps with its DART unsaved\n");
++		/* B2 hung in this DART's noirq force-suspend: after the SLEEP its registers are gone. Saved now instead. */
++		ret = pm_runtime_force_suspend(dart);
++		dev_warn(dart, "no apple,sleep-restore list: the enclave's DART saved before its SLEEP: %d\n", ret);
+ 		put_device(dart);
+-		return 0;
++		return ret;
+ 	}
+ 	ret = apple_dart_sleep_prepare(dart);
+ 	put_device(dart);

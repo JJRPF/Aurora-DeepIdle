@@ -1,0 +1,48 @@
+From d789c7d9df103b1cebf26796134f5764c00f99ba Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:39:38 -0500
+Subject: [PATCH 31/46] soc: apple: sleep: t6020: count the macOS-off words
+ still on before the commit, as Aura's qs_zero_ps_still_on
+
+---
+ drivers/soc/apple/sleep-t6020.h | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index a8335ceb4e59..8c1c049862a7 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -580,6 +580,33 @@ static void t6020_compare_macos(struct apple_sleep *s)
+ 		n++;
+ 	}
+ 	sleep_pmu_write(s, 0x600f, min(n, 255U));
++
++	/* Aura's qs_zero_ps_still_on: macOS-off words whose actual state is still on (R56A needed 0) */
++	{
++		static const u64 key[8] = { 0x28e080260ULL, 0x28e0802e0ULL, 0x2902801c8ULL, 0x404e80108ULL,
++					    0x29e2800e0ULL, 0x290280420ULL, 0x290280408ULL, 0x2902801a8ULL };
++		unsigned int on = 0, first = 0;
++		u8 km = 0;
++
++		for (i = 15; i < ARRAY_SIZE(t6020_macos_ps); i++) {
++			u64 pa = t6020_macos_ps[i].pa;
++
++			if (pa == 0x29e280000ULL || (t6020_macos_ps[i].val & 0xf))
++				continue;
++			if (readl(t6020_reg(pa)) & 0xf0) {
++				if (!on)
++					first = i;
++				on++;
++			}
++		}
++		for (i = 0; i < 8; i++)
++			if (t6020_reg(key[i]) && (readl(t6020_reg(key[i])) & 0xf0))
++				km |= BIT(i);
++		sleep_pmu_write(s, 0x6022, min(on, 255U));
++		sleep_pmu_write(s, 0x6023, km);
++		sleep_pmu_write(s, 0x6009, first & 0xff);
++		sleep_pmu_write(s, 0x600a, first >> 8);
++	}
+ }
+ 
+ static void t6020_pre_commit(struct apple_sleep *s)

@@ -1,0 +1,24 @@
+From e435160c2225eea5fb53eb387250309e26b477d4 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 18:58:23 -0500
+Subject: [PATCH 35/46] soc: apple: sleep: t6020 DIAGNOSTIC: the observer on P1
+ core 0
+
+---
+ drivers/soc/apple/sleep.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index f2908fe47194..f8de2e047b06 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -2799,7 +2799,8 @@ static void sleep_cpu_down_off(u64 mpidr)
+ 
+ 	atomic_or(BIT(MPIDR_AFFINITY_LEVEL(mpidr, 1) * 4 + MPIDR_AFFINITY_LEVEL(mpidr, 0)),
+ 		  (atomic_t *)&sleep_cpu_off_seen);
+-	if (ms && s && s->soc->pmu_note_mirror && (mpidr & MPIDR_HWID_BITMASK) == 1)
++	/* C24: on P1's core 0, so the E complex (the boot core's) can be watched going down */
++	if (ms && s && s->soc->pmu_note_mirror && (mpidr & MPIDR_HWID_BITMASK) == 0x10200)
+ 		t8142_observe(s, ms);
+ 	if (apple_sleep && apple_sleep->soc->ops->cpu_down)
+ 		apple_sleep->soc->ops->cpu_down(apple_sleep, mpidr);

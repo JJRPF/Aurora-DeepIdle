@@ -1,0 +1,67 @@
+From 516e781938f51bdb0c88b4983616adba35f9735b Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sun, 29 Nov 2026 17:32:05 -0500
+Subject: [PATCH 19/46] soc: apple: sleep: T6020 bring-up notes past the timer
+
+Where a SoC has a reset-proof note byte, note the timer write, the second
+write, the cores' release and the boot core's last WFI, and leave the
+commit's poll timeouts, the macOS-off words still on and the parked
+cores' stop result in legacy scratch 0x6024 to 0x6026.
+---
+ drivers/soc/apple/sleep-t6020.h | 7 ++++++-
+ drivers/soc/apple/sleep.c       | 9 +++++++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 1dc45d0fbb37..3a9345a1c8ba 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -518,7 +518,12 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	t6020_replay_mem();
+ 	t->saved = true;
+ 
+-	/* The last note: no SPMI after the timer */
++	/* For a reset: the commit's poll timeouts, the macOS-off words still on, the parked cores' stop */
++	if (sleep_notes_on(s)) {
++		sleep_pmu_write(s, 0x6024, min_t(u32, t->timeouts, 0xff));
++		sleep_pmu_write(s, 0x6025, min_t(u32, t->off_on_after, 0xff));
++		sleep_pmu_write(s, 0x6026, (u8)s->cpus_stop_ret);
++	}
+ 	sleep_note(s, 0x9d);
+ 	apple_sleep_set_wd2(s, T6020_WDT_COMMIT_SECS);
+ 	/* Every interrupt line masked, then one already raised taken */
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index e7522e2519cf..5eafa3653cd0 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5881,12 +5881,17 @@ static int apple_sleep_commit(unsigned long unused)
+ 	dsb(sy);
+ 
+ 	writel(1, s->commit);
++	/* Bring-up (a SoC with a reset-proof note byte only): how far the boot core gets after the timer */
++	if (s->soc->pmu_note_mirror)
++		sleep_note(s, 0x9e);
+ 
+ 	/* As on macOS: a raised line would end the last WFI, and the engine waits for it. */
+ 	s->soc->ops->aic_mask_all();
+ 	/* Optional: a SoC's own traffic after the timer, every line masked, finished before the release */
+ 	if (s->soc->ops->post_timer)
+ 		s->soc->ops->post_timer(s);
++	if (s->soc->pmu_note_mirror)
++		sleep_note(s, 0x9f);
+ 
+ 	/* Each core's deep WFI comes after the commit, this one last. No SPMI from here on. */
+ 	if (!early) {
+@@ -5894,8 +5899,12 @@ static int apple_sleep_commit(unsigned long unused)
+ 					(s->soc->el1_wfi || READ_ONCE(sleep_el1_wfi) >= 2));
+ 		spin_table_release_stopped();
+ 	}
++	if (s->soc->pmu_note_mirror)
++		sleep_note(s, 0xb0);
+ 	if (s->soc->boot_wfi_delay_ms)
+ 		mdelay(s->soc->boot_wfi_delay_ms);
++	if (s->soc->pmu_note_mirror)
++		sleep_note(s, 0xb1);
+ 	if (s->soc->ops->last_mile == t8142_last_mile && READ_ONCE(sleep_post_commit_ms))
+ 		t8142_post_commit_probe(s, READ_ONCE(sleep_post_commit_ms));
+ 	sleep_boot_wfi(s);
