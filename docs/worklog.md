@@ -6820,3 +6820,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C45 (2026-12-01 07:05): Aura 130 SEP quiesce write `0x1000030f` + `t6020_raise_on=0` (`c36`)
 - Updated `t6020_sleep_commit_regs()` to match Aura 130's `psci_quiesce_sep()` write (`0x1000030f` instead of `(v & ~0x0f000700U) | BIT(10)`). Gated `t6020_raise_macos_on()` behind `t6020_raise_on` (default 0).
 - Job `jobs/c37-parity` (`T6020_REPLAY=0`, `T6020_WAKE_MASK=0`), `boot-test.bin.port5`. Arming and rebooting now.
+- **Result (`20261201-070914`, away 162 s, `0x8308=a5b8020100000000`, `0x6004=da`, `0x600b=c4`, `n_tot=27`)**: still WD2 at 60 s. Aura's SEP quiesce write alone is not the blocker.
+
+### C46 (2026-12-01 07:10): `c36-core` (`pm_test=core` + `ps_dump=1`) MSD/PSD diff vs `msd-old.txt`
+- Rebuilt `deeptest.efi` with `ps_dump=1` (same `c36` kernel `414302c60f01`), job `jobs/c36-core`, `boot-test.bin.port5`. Arming and rebooting now.
