@@ -6873,3 +6873,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C51 (2026-12-01 17:46): Rebased `t6020-main` (`aurora/main` `d148fbda6dca` + exact `linux#3811` `eef84285dab8`) + `aura#639` (`boot-test.bin.port6`)
 - Rebased T6020 S2R onto `aurora/main` + exact `linux#3811` (including `#3811`'s `pmp-export.c` verbatim) on branch `t6020-main` (`6acab3f36b1d`): `rtc-macsmc` latch fix (`fe55c639b6d1`), `aic2_info.fw_suspend`, `HW_CFG_T6020` in `pmp.rs`, `dcp.c` `s2r_cold_13_5`, `sleep-t6020*.h`, `sleep.c` hooks, `rtkit.c` polled-fail telemetry, keeping `main`'s `nvme-apple`.
 - `7.3.0-port+`, `root.sfs` `140153bba49bb1ec`, UKI `9cbf113d9067d53d` (NO `ps_dump=1`), `boot-test.bin.port6` `8cd452070cb8f128` (`aura#639` `ae08762a`), `jobs/c49-pmp-late` (`WAKE_S=30`, `PMP_DEFER_COMMIT=0`). Arming and rebooting now.
+- **Result (2026-12-01 17:48, `rc=1`, `wall=15.83 s`, NVMe 3.1 GB/s, refused cleanly before commit):**
+  - Refused 3x by `aurora 406400000.gpu: PM: device_prepare(): genpd_prepare returns -16` because G14S S2R idle wasn't ported onto `t6020-main` yet and `UNBIND_DEVS` was empty in `jobs/c49-pmp-late`.
+
+### C52 (2026-12-01 17:50): Rebased `t6020-main` + `UNBIND_DEVS="aurora/406400000.gpu"` (`jobs/c52-rebased`)
+- Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), with `jobs/c52-rebased` (`UNBIND_DEVS="aurora/406400000.gpu"`, `WAKE_S=30`, `PMP_DEFER_COMMIT=0`). Arming and rebooting now.
