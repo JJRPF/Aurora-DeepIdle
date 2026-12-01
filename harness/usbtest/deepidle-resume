@@ -56,7 +56,9 @@ for p in ps:
     done
 
     if [ -n "$ipane" ]; then
-        read -r agy_pid has_skip <<< "$($H pane process-info --pane "$ipane" 2>/dev/null | python3 -c 'import sys,json
+        agy_pid=""; has_skip=""
+        for _ in $(seq 1 30); do
+            read -r agy_pid has_skip <<< "$($H pane process-info --pane "$ipane" 2>/dev/null | python3 -c 'import sys,json
 try: procs=json.load(sys.stdin)["result"]["process_info"]["foreground_processes"]
 except Exception: procs=[]
 for pr in procs:
@@ -66,8 +68,8 @@ for pr in procs:
         skip = "--dangerously-skip-permissions" in argv or "--dangerously-skip-permissions" in cmd
         print(pr.get("pid",""), "1" if skip else "0")
         break' 2>/dev/null)"
-        if [ -z "$agy_pid" ]; then
-            read -r agy_pid has_skip <<< "$(ps -eo pid=,args= | AGY_SID="$AGY_SID" python3 -c 'import sys,os
+            if [ -z "$agy_pid" ]; then
+                read -r agy_pid has_skip <<< "$(ps -eo pid=,args= | AGY_SID="$AGY_SID" python3 -c 'import sys,os
 sid=os.environ.get("AGY_SID","")
 for line in sys.stdin:
     line=line.strip()
@@ -78,7 +80,10 @@ for line in sys.stdin:
     if "agy" in cmd.split()[0] and sid and sid in cmd:
         print(pid, "1" if "--dangerously-skip-permissions" in cmd else "0")
         break' 2>/dev/null)"
-        fi
+            fi
+            [ -n "$agy_pid" ] && break
+            sleep 1
+        done
         if [ "$has_skip" = 1 ]; then
             sent=0
             for _ in $(seq 1 90); do

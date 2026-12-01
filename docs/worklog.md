@@ -6806,3 +6806,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C42 (2026-11-30 23:27): full two-way PMGR parity (`c36` `f39ec19ece7e`)
 - Added `t6020_raise_macos_on()` (2 passes, ascending `i = 15..373`, clears `PS_AUTO_ENABLE`, sets `PS_TARGET` to macOS's target, polls `PS_ACTUAL` when macOS has `actual == target`) right after `t6020_lower_macos_off()`. Moved `on_bmap[12]` from `0x6020` to `0x600c` so all 103 bits survive reset.
 - Job `jobs/c41-parity`, `boot-test.bin.port5`. Arming and rebooting now.
+- **Result (`20261130-233136`, away 163 s, `0x6004=da`, `0x600b=c4`, `0x8308=a5b8020100000000`)**: still WD2 at 60 s. Mismatches dropped from 27 to 3 (`n_tot=3`, `n_on=3`, `n_off=0`): `APCIE_ST1_SYS` (`0x30f` vs `0xff`), `APCIE_GP_SYS` (`0x24f` vs `0xff`), plus 1 unprinted `0xff` mismatch (index `>= 234` or `bit` 78/79 + 1). All 24 `0xff` macOS-ON domains (`DWI`, `PMGR_SOC_OCLA`, `AFNC1_*`, `ATC0_COMMON`, `APCIE_ST`, `ANS2`, `FPWM0`, `UART*`, `DPA*`, `ATC1_USB_AON`, `ATC0_USB`) and all 256 macOS-OFF domains now match macOS.
+
+### C43 (2026-12-01 06:51): `T6020_REPLAY=0` on C42 full-parity kernel (`c36` `f39ec19ece7e`)
+- Reusing UKI `abc5eb40fdc9f455` + `boot-test.bin.port5` with `jobs/c37-parity` (`T6020_REPLAY=0`, `T6020_WAKE_MASK=0`). Arming and rebooting now.
