@@ -1,7 +1,7 @@
 From f39ec19ece7e9748bb5b4b1522c664a2a0af1ba8 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Mon, 30 Nov 2026 23:27:34 -0500
-Subject: [PATCH 5/5] C42: raise macOS-on PMGR words at commit for full two-way
+Subject: [PATCH 5/6] C42: raise macOS-on PMGR words at commit for full two-way
  parity; move on_bmap[12] to 0x600c
 
 ---

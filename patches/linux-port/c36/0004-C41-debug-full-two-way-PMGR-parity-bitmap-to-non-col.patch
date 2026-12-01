@@ -1,7 +1,7 @@
 From 93d013e0b397f199b84e9838f9ed942e510a1b11 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Mon, 30 Nov 2026 23:20:15 -0500
-Subject: [PATCH 4/5] C41 debug: full two-way PMGR parity bitmap to
+Subject: [PATCH 4/6] C41 debug: full two-way PMGR parity bitmap to
  non-colliding PMU scratch
 
 ---

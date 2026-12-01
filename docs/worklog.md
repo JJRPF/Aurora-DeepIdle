@@ -6810,3 +6810,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C43 (2026-12-01 06:51): `T6020_REPLAY=0` on C42 full-parity kernel (`c36` `f39ec19ece7e`)
 - Reusing UKI `abc5eb40fdc9f455` + `boot-test.bin.port5` with `jobs/c37-parity` (`T6020_REPLAY=0`, `T6020_WAKE_MASK=0`). Arming and rebooting now.
+- **Result (`20261201-065519`, away 167 s, `0x8308=a5b8020100000000`, `0x6004=da`, `0x600b=c4`, `n_tot=3`)**: still WD2 at 60 s. `t6020_replay_mem()` is ruled out.
+
+### C44 (2026-12-01 06:57): `clk-apple-nco.c` S2R fix (`c36` `dd487bc2eef1` port)
+- Ported `applnco_pm_ops` (`applnco_suspend_noirq` / `applnco_resume_noirq`) from `linux-aurora-73` (`dd487bc2eef1`): enables `CTRL_ENABLE` on all NCO channels before firmware S2R and restores on `resume_noirq` (one of the 3 B29 culprit files).
+- Rebuilt `clk-apple-nco.ko` + repacked `root.sfs`; UKI `abc5eb40fdc9f455`, `boot-test.bin.port5`, `jobs/c37-parity` (`T6020_REPLAY=0`, `T6020_WAKE_MASK=0`). Arming and rebooting now.
