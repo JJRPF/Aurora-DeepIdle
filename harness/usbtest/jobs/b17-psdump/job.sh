@@ -127,7 +127,7 @@ if [ -n "$BD" ] && mkdir -p /mnt/pwboot && mount -t ext4 -o rw,noatime "$BD" /mn
     umount /mnt/pwboot || WOK=0
 fi
 [ -n "$BD" ] && blockdev --setro "$BD" 2>/dev/null
-log "B17 saved=$WOK mount.err: $(head -c 600 $PWD_/mount.err 2>/dev/null | tr '\n' '|')"; push "B17 PSD" "$(cat $PWD_/psd.txt)"; push "B17 PMSEQ" "$(dmesg | grep -E 'PM: calling|PM: .*returned [^0]|Disabling non-boot|Enabling non-boot|psci:|PM: suspend|PM: resume|apple-sleep|cold for sleep' | sed -E 's/^\[ *[0-9.]+\] //; s/ @ [0-9]+, parent: .*//')"; push "B17 saved=$WOK" "$(tail -1 $LOG)"
+log "B17 saved=$WOK mount.err: $(head -c 600 $PWD_/mount.err 2>/dev/null | tr '\n' '|')"; push "B17 PSD" "$(cat $PWD_/psd.txt)"; push "B17 PMSEQ" "$(dmesg | grep -E 'PM: calling|PM: .*returned [^0]|Disabling non-boot|Enabling non-boot|psci:|PM: suspend|PM: resume|apple-sleep|cold for sleep' | sed -E 's/^\[ *[0-9.]+\] //; s/ @ [0-9]+, parent: .*//')"; push "B17 DMESG" "$(dmesg)"; push "B17 saved=$WOK" "$(tail -1 $LOG)"
 sleep 8
 log "SLP> $(dmesg | grep -E 'apple-sleep|T6020|dry run|refused|committed|woke|wake status|S2RTEST|SMC|PM: suspend|PM: resume|Suspended for|timekeeping' | sed -E 's/^\[ *([0-9.]+)\] /\1 /' | cut -c1-150 | tr '\n' '|' | cut -c1-3500)"
 log "DEV> nvme=$(nv); ANS booted=$(dmesg | grep -c 'ANS booted successfully'); sio: $(dmesg | grep -E 'apple-sio' | cut -c1-120 | tail -3 | tr '\n' '|'); aic/irq: $(dmesg | grep -iE 'irq.*(nobody|disabl)|aic' | tail -3 | cut -c1-120 | tr '\n' '|')"
