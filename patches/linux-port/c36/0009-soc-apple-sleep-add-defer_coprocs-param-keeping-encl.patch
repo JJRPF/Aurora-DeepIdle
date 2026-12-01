@@ -1,0 +1,53 @@
+From 3b7bc7bc64d4b8176d2a1d4bb0e6e2f428b83d5f Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 07:53:39 -0500
+Subject: [PATCH 9/9] soc: apple: sleep: add defer_coprocs param keeping
+ enclave stop active
+
+---
+ drivers/soc/apple/sleep.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 74f1dd1b05d3..1e28590bfa06 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -1647,6 +1647,8 @@ int apple_sleep_coproc_set_last_check(struct device *dev, int (*last_check)(void
+ }
+ EXPORT_SYMBOL_GPL(apple_sleep_coproc_set_last_check);
+ 
++static bool apple_sleep_external_commit;
++
+ int apple_sleep_enclave_register(struct device *dev, int (*stop)(void *data), void *data)
+ {
+ 	if (!is_kernel_in_hyp_mode())
+@@ -1654,7 +1656,8 @@ int apple_sleep_enclave_register(struct device *dev, int (*stop)(void *data), vo
+ 
+ 	if (!stop)
+ 		return -EINVAL;
+-	if (!apple_sleep_commit_stops_coprocs())
++	if (!(READ_ONCE(apple_sleep) || READ_ONCE(apple_sleep_external_commit)) ||
++	    !pm_suspend_via_firmware())
+ 		return -EOPNOTSUPP;
+ 
+ 	guard(mutex)(&apple_sleep_coprocs_lock);
+@@ -1731,7 +1734,8 @@ int apple_sleep_coproc_wake_error(struct device *dev)
+ }
+ EXPORT_SYMBOL_GPL(apple_sleep_coproc_wake_error);
+ 
+-static bool apple_sleep_external_commit;
++static bool sleep_defer_coprocs = true;
++module_param_named(defer_coprocs, sleep_defer_coprocs, bool, 0644);
+ 
+ void apple_sleep_set_commit_stops_coprocs(bool enable)
+ {
+@@ -1741,7 +1745,8 @@ EXPORT_SYMBOL_GPL(apple_sleep_set_commit_stops_coprocs);
+ 
+ bool apple_sleep_commit_stops_coprocs(void)
+ {
+-	return (READ_ONCE(apple_sleep) || READ_ONCE(apple_sleep_external_commit)) &&
++	return READ_ONCE(sleep_defer_coprocs) &&
++	       (READ_ONCE(apple_sleep) || READ_ONCE(apple_sleep_external_commit)) &&
+ 	       pm_suspend_via_firmware();
+ }
+ EXPORT_SYMBOL_GPL(apple_sleep_commit_stops_coprocs);

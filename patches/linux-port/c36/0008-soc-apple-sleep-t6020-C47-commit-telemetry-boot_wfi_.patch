@@ -1,7 +1,7 @@
 From 549bde03bc0bf00efd2aff2fd92f80594baa509e Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Tue, 1 Dec 2026 07:41:53 -0500
-Subject: [PATCH 8/8] soc: apple: sleep-t6020: C47 commit telemetry,
+Subject: [PATCH 8/9] soc: apple: sleep-t6020: C47 commit telemetry,
  boot_wfi_delay_ms=10, sio_cpu_off toggle
 
 ---

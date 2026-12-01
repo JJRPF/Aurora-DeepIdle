@@ -1,7 +1,7 @@
 From 7dad20ec25512a89c0454f1fdc2c29b1b0697fb8 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Tue, 1 Dec 2026 06:57:50 -0500
-Subject: [PATCH 6/8] clk: apple-nco: save/enable NCO channels in suspend_noirq
+Subject: [PATCH 6/9] clk: apple-nco: save/enable NCO channels in suspend_noirq
  and restore on resume_noirq
 
 ---
