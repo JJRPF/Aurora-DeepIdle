@@ -6796,3 +6796,8 @@ Next, when the owner unpauses:
 2. Raise the macOS-on words we leave off, in the same image as the existing lowering.
 3. Long-alarm control to tell a real stage-1 pass from a stall.
 Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC), drain the SLC before the commit, undo our lowering early in .wake, and restore gated clocks before PHY domains.
+
+### C41 (2026-11-30 23:21): full two-way PMGR parity bitmap at the commit (`c36` `93d013e0b397`)
+- UKI `b80e0370d4bd861d`, `boot-test.bin.port5`, job `jobs/c41-parity` (`apple_sleep.deep=1 pm_crumb=1 no_console_suspend log_buf_len=8M`, `WAKE_S=30`).
+- `t6020_compare_macos()` now records all 374 words (both directions, `i >= 15`, `pa != 0x29e280000`) to non-colliding PMU scratch (`0x6005` total, `0x6006` macOS-ON mismatches, `0x6007` macOS-OFF mismatches, `0x6008..0x6009` first off idx, `0x600a` first off val, `0x600b=0xc4`, `0x6011..0x601c` + `0x6020` 13-byte bitmap of all 103 macOS-ON words, `0x6021..0x6026` first 6 mismatched macOS-ON low bytes). Avoids `0x6004`, `0x600f`, `0x6010`, `0x601d..0x601f`, `0x6027`.
+- Resuming GH-5 under Neon (`agy-session` updated to `c6aa2a3c-13ba-44ba-a1d8-61dcb836469e`). Arming and rebooting now.

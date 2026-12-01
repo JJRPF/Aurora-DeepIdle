@@ -1,0 +1,134 @@
+From 93d013e0b397f199b84e9838f9ed942e510a1b11 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 23:20:15 -0500
+Subject: [PATCH 4/4] C41 debug: full two-way PMGR parity bitmap to
+ non-colliding PMU scratch
+
+---
+ drivers/soc/apple/sleep-t6020.h | 94 +++++++++++++++++++--------------
+ 1 file changed, 55 insertions(+), 39 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 271c9002b05c..b2b1f1737a88 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -570,61 +570,77 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+  * boot core, GH-5 C4/C5); Aura's entry, too, has only the timer after them.
+  */
+ /*
+- * Bring-up: the power words that differ from macOS's at its timer write (bits 0-7), outside
+- * the cores and complexes, left in the PMU's legacy scratch for after a reset: 0x600f the
+- * count (255 at most), then the first ten as two-byte indexes into t6020_macos_ps from 0x6010.
++ * Bring-up (C41): full two-way PMGR parity against macOS at the commit (bits 0-7),
++ * written to non-colliding PMU legacy scratch bytes (avoids 0x6004, 0x600f, 0x6010,
++ * 0x601d..0x601f, 0x6027):
++ *   0x6005: total mismatches (both directions, i >= 15, pa != 0x29e280000)
++ *   0x6006: macOS-ON mismatches (mac_lo != 0 && v != mac_lo)
++ *   0x6007: macOS-OFF mismatches (mac_lo == 0 && v != 0)
++ *   0x6008..0x6009: first_off_idx (u16 LE, 0xffff if none); 0x600a: first_off_val
++ *   0x600b: 0xc4 marker
++ *   0x6011..0x601c (bytes 0..11) + 0x6020 (byte 12): 13-byte (104-bit) bitmap of
++ *     all 103 macOS-ON words (in t6020_macos_ps[] order) that differ from mac_lo
++ *   0x6021..0x6026: actual low bytes of the first 6 mismatched macOS-ON words
+  */
+ static void t6020_compare_macos(struct apple_sleep *s)
+ {
+-	unsigned int i, n = 0;
++	u8 on_bmap[13] = { 0 };
++	u8 on_vals[6] = { 0 };
++	unsigned int i, on_idx = 0, n_tot = 0, n_on = 0, n_off = 0;
++	u16 first_off_idx = 0xffff;
++	u8 first_off_val = 0;
+ 
+ 	if (!sleep_notes_on(s))
+ 		return;
+ 	for (i = 15; i < ARRAY_SIZE(t6020_macos_ps); i++) {
+ 		u64 pa = t6020_macos_ps[i].pa;
++		u8 mac_lo = t6020_macos_ps[i].val & 0xff;
++		void __iomem *r;
++		u8 v;
+ 
+ 		if (pa == 0x29e280000ULL)
+ 			continue;
+-		u32 v = readl(t6020_reg(pa));
++		r = t6020_reg(pa);
++		if (mac_lo) {
++			unsigned int bit = on_idx++;
+ 
+-		if ((v & 0xff) == (t6020_macos_ps[i].val & 0xff))
+-			continue;
+-		/* Index (u16) then this kernel's low byte, six of them, before 0x6024 */
+-		if (n < 6) {
+-			sleep_pmu_write(s, 0x6010 + 3 * n, i & 0xff);
+-			sleep_pmu_write(s, 0x6011 + 3 * n, i >> 8);
+-			sleep_pmu_write(s, 0x6012 + 3 * n, v & 0xff);
+-		}
+-		n++;
+-	}
+-	sleep_pmu_write(s, 0x600f, min(n, 255U));
+-
+-	/* Aura's qs_zero_ps_still_on: macOS-off words whose actual state is still on (R56A needed 0) */
+-	{
+-		static const u64 key[8] = { 0x28e080260ULL, 0x28e0802e0ULL, 0x2902801c8ULL, 0x404e80108ULL,
+-					    0x29e2800e0ULL, 0x290280420ULL, 0x290280408ULL, 0x2902801a8ULL };
+-		unsigned int on = 0, first = 0;
+-		u8 km = 0;
+-
+-		for (i = 15; i < ARRAY_SIZE(t6020_macos_ps); i++) {
+-			u64 pa = t6020_macos_ps[i].pa;
+-
+-			if (pa == 0x29e280000ULL || (t6020_macos_ps[i].val & 0xf))
++			if (!r)
+ 				continue;
+-			if (readl(t6020_reg(pa)) & 0xf0) {
+-				if (!on)
+-					first = i;
+-				on++;
++			v = readl(r) & 0xff;
++			if (v != mac_lo) {
++				if (bit < sizeof(on_bmap) * 8)
++					on_bmap[bit >> 3] |= BIT(bit & 7);
++				if (n_on < ARRAY_SIZE(on_vals))
++					on_vals[n_on] = v;
++				n_on++;
++				n_tot++;
++			}
++		} else {
++			if (!r)
++				continue;
++			v = readl(r) & 0xff;
++			if (v != 0) {
++				if (!n_off) {
++					first_off_idx = i;
++					first_off_val = v;
++				}
++				n_off++;
++				n_tot++;
+ 			}
+ 		}
+-		for (i = 0; i < 8; i++)
+-			if (t6020_reg(key[i]) && (readl(t6020_reg(key[i])) & 0xf0))
+-				km |= BIT(i);
+-		sleep_pmu_write(s, 0x6022, min(on, 255U));
+-		sleep_pmu_write(s, 0x6023, km);
+-		sleep_pmu_write(s, 0x6009, first & 0xff);
+-		sleep_pmu_write(s, 0x600a, first >> 8);
+ 	}
++	sleep_pmu_write(s, 0x6005, min(n_tot, 255U));
++	sleep_pmu_write(s, 0x6006, min(n_on, 255U));
++	sleep_pmu_write(s, 0x6007, min(n_off, 255U));
++	sleep_pmu_write(s, 0x6008, first_off_idx & 0xff);
++	sleep_pmu_write(s, 0x6009, first_off_idx >> 8);
++	sleep_pmu_write(s, 0x600a, first_off_val);
++	sleep_pmu_write(s, 0x600b, 0xc4);
++	for (i = 0; i < 12; i++)
++		sleep_pmu_write(s, 0x6011 + i, on_bmap[i]);
++	sleep_pmu_write(s, 0x6020, on_bmap[12]);
++	for (i = 0; i < ARRAY_SIZE(on_vals); i++)
++		sleep_pmu_write(s, 0x6021 + i, on_vals[i]);
+ }
+ 
+ static void t6020_pre_commit(struct apple_sleep *s)
+-- 
+2.56.1
+

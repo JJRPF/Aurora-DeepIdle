@@ -1,7 +1,7 @@
 From 33dfee0ed9cad6807a3a2218476a18fe1bce70c2 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Mon, 30 Nov 2026 22:13:45 -0500
-Subject: [PATCH 3/3] C37 debug: t6020_replay and t6020_asc_late switches (Aura
+Subject: [PATCH 3/4] C37 debug: t6020_replay and t6020_asc_late switches (Aura
  130 parity tests)
 
 ---
@@ -84,3 +84,6 @@ index 5d9dab0d9765..271c9002b05c 100644
  }
  
  /* After the timer and the AIC's mask, the timer once more, as macOS writes it again then */
+-- 
+2.56.1
+
