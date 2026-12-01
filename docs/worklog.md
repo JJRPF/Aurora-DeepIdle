@@ -6878,3 +6878,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C52 (2026-12-01 17:50): Rebased `t6020-main` + `UNBIND_DEVS="aurora/406400000.gpu"` (`jobs/c52-rebased`)
 - Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), with `jobs/c52-rebased` (`UNBIND_DEVS="aurora/406400000.gpu"`, `WAKE_S=30`, `PMP_DEFER_COMMIT=0`). Arming and rebooting now.
+- **Result (2026-12-01 17:52, `0x8308 = a5 7e 01 01 00 00 00 00`, `0x6004 = 52`, `0x6027 = 00`):**
+  - Woke out of `SLP_S2R` via `aura#639` into Linux `apple_sleep_report()` (`0x7e`), then hung/lost Wi-Fi with PCIe endpoints (`brcmfmac`/`hci_bcm4377`/`sdhci-pci`) still bound (`PCI_UNBIND` unset, and no `/boot/deeptest/postwake/` capture in `job.sh`).
+
+### C53 (2026-12-01 18:12): `PCI_UNBIND=1` + `/boot/deeptest/postwake/` capture (`jobs/c53-pci-unbind`)
+- Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), with `jobs/c53-pci-unbind` (`PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `WAKE_S=30`, `PMP_DEFER_COMMIT=0`, plus `/boot/deeptest/postwake/` capture of `dmesg.txt`, `log`, and 64 MiB NVMe read). Arming and rebooting now.
