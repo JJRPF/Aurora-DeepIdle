@@ -11,8 +11,6 @@ static int which = 7;
 module_param(which, int, 0444);
 static int delay_ms = 30;
 module_param(delay_ms, int, 0444);
-static int all_domains;	/* 1: require every power domain on, not just the first */
-module_param(all_domains, int, 0444);
 
 static int pd_state(struct device_node *np, int idx)
 {
@@ -23,12 +21,18 @@ static int pd_state(struct device_node *np, int idx)
 
 	if (!pd)
 		return -ENOENT;
+	if (!of_device_is_compatible(pd, "apple,pmgr-pwrstate") &&
+	    !of_device_is_compatible(pd, "apple,t6020-pmgr-pwrstate")) {
+		of_node_put(pd);
+		return 0x100;	/* not a PMGR power state (e.g. a PMP report entry): no register */
+	}
 	if (!of_address_to_resource(pd, 0, &r)) {
+		if (r.start & 3) { of_node_put(pd); return -EINVAL; }
 		ps = ioremap_np(r.start, 4);
 	} else {
 		pp = of_get_parent(pd);
 		if (pp && !of_address_to_resource(pp, 0, &pr) &&
-		    !of_property_read_u32_index(pd, "reg", 0, &off))
+		    !of_property_read_u32_index(pd, "reg", 0, &off) && !(off & 3))
 			ps = ioremap_np(pr.start + off, 4);
 		of_node_put(pp);
 	}
@@ -45,34 +49,27 @@ static int n_ok, n_skip;
 static void probe(const char *what, struct device_node *np, phys_addr_t pa)
 {
 	void __iomem *reg;
-	int i, s, first = pd_state(np, 0);
+	int i, s, npm = 0;
 	u32 v;
 
-	if (first < 0) {
-		n_skip++;
-		return;
-	}
-	if (first != 0xf) {
-		pr_info("msdprobe: skip %s %pOF @%llx: pd0 state %x\n", what, np, (u64)pa, first);
-		n_skip++;
-		return;
-	}
-	for (i = 1; ; i++) {
-		s = pd_state(np, i);
-		if (s < 0)
-			break;
-		if (s != 0xf) {
-			pr_info("msdprobe: NOTE %s %pOF: pd%d state %x (pd0 on)\n", what, np, i, s);
-			if (all_domains) {
-				n_skip++;
-				return;
-			}
+	for (i = 0; (s = pd_state(np, i)) != -ENOENT; i++) {
+		if (s == 0x100)
+			continue;
+		if (s < 0 || s != 0xf) {
+			pr_info("msdprobe: skip %s %pOF @%llx: pmgr pd%d state %d\n", what, np, (u64)pa, i, s);
+			n_skip++;
+			return;
 		}
+		npm++;
+	}
+	if (!npm) {
+		n_skip++;
+		return;
 	}
 	reg = ioremap_np(pa, 4);
 	if (!reg)
 		return;
-	pr_emerg("msdprobe: reading %s %pOF @%llx\n", what, np, (u64)pa);
+	pr_emerg("msdprobe: reading %s %pOF @%llx (%d pmgr domains on)\n", what, np, (u64)pa, npm);
 	msleep(delay_ms);
 	v = readl(reg);
 	pr_info("msdprobe:   = %08x\n", v);
@@ -86,7 +83,7 @@ static int __init msdprobe_init(void)
 	struct resource r;
 	int i;
 
-	pr_emerg("msdprobe: start which=%d all_domains=%d\n", which, all_domains);
+	pr_emerg("msdprobe: start which=%d\n", which);
 	if (which & 1)
 		for_each_compatible_node(np, NULL, "apple,asc-mailbox-v4") {
 			if (of_address_to_resource(np, 0, &r))

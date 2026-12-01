@@ -59,50 +59,60 @@ static int psd_n;
 
 /* B25: more than PMGR: mailbox A2I/I2A control, each ASC's CPU_CONTROL (mailbox - 0x8000 + 0x44), DART words. */
 #define MSD_MAX 2048
-static struct { const char *name; void __iomem *reg, *ps; u32 pre, core; } *msd;
+static struct { const char *name; void __iomem *reg, *ps[8]; int nps; u32 pre, core; } *msd;
 static int msd_n;
 
-/* The PS register of @np's first power domain (NULL: none, read always), as psd_map() finds it. */
-static void __iomem *msd_ps(struct device_node *np)
+/* The PS registers of @np's apple,pmgr-pwrstate power domains (other domain kinds, e.g. PMP report
+ * entries, are not registers: skipped). Returns how many were mapped into @ps (at most 8). */
+static int msd_ps(struct device_node *np, void __iomem **ps)
 {
-	struct device_node *pd = of_parse_phandle(np, "power-domains", 0), *pp;
+	struct device_node *pd, *pp;
 	struct resource r, pr;
-	void __iomem *ps = NULL;
+	int i, n = 0;
 	u32 off;
 
-	if (!pd)
-		return NULL;
-	if (!of_address_to_resource(pd, 0, &r)) {
-		ps = ioremap_np(r.start, 4);
-	} else {
-		pp = of_get_parent(pd);
-		if (pp && !of_address_to_resource(pp, 0, &pr) &&
-		    !of_property_read_u32_index(pd, "reg", 0, &off))
-			ps = ioremap_np(pr.start + off, 4);
-		of_node_put(pp);
+	for (i = 0; n < 8 && (pd = of_parse_phandle(np, "power-domains", i)); i++) {
+		void __iomem *p = NULL;
+
+		if (of_device_is_compatible(pd, "apple,pmgr-pwrstate") ||
+		    of_device_is_compatible(pd, "apple,t6020-pmgr-pwrstate")) {
+			if (!of_address_to_resource(pd, 0, &r)) {
+				if (!(r.start & 3))
+					p = ioremap_np(r.start, 4);
+			} else {
+				pp = of_get_parent(pd);
+				if (pp && !of_address_to_resource(pp, 0, &pr) &&
+				    !of_property_read_u32_index(pd, "reg", 0, &off) && !(off & 3))
+					p = ioremap_np(pr.start + off, 4);
+				of_node_put(pp);
+			}
+		}
+		of_node_put(pd);
+		if (p)
+			ps[n++] = p;
 	}
-	of_node_put(pd);
-	return ps ?: ERR_PTR(-ENODEV);
+	return n;
 }
 
 /* Reading a block whose domain is off is an SError: only when its PS reads fully on. */
 static u32 msd_read(int i)
 {
-	if (msd[i].ps && (IS_ERR(msd[i].ps) || ((readl(msd[i].ps) >> 4) & 0xf) != 0xf))
-		return 0xdeadd00d;
+	int j;
+
+	for (j = 0; j < msd[i].nps; j++)
+		if (((readl(msd[i].ps[j]) >> 4) & 0xf) != 0xf)
+			return 0xdeadd00d;
 	return readl(msd[i].reg);
 }
 
 static void msd_add(const char *what, struct device_node *np, phys_addr_t pa)
 {
-	void __iomem *ps;
-
 	if (msd_n >= MSD_MAX)
 		return;
-	ps = msd_ps(np);
-	if (!ps || IS_ERR(ps))	/* no domain to check: not read at all */
+	/* no PMGR domain to check: not read at all */
+	msd[msd_n].nps = msd_ps(np, msd[msd_n].ps);
+	if (!msd[msd_n].nps)
 		return;
-	msd[msd_n].ps = ps;
 	msd[msd_n].reg = ioremap_np(pa, 4);
 	if (!msd[msd_n].reg)
 		return;

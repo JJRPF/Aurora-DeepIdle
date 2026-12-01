@@ -6,6 +6,16 @@
 # Saved to main's /boot/deeptest/postwake/<ts>-b17-<kernel>/ (the R60A channel).
 J=/run/usbtest/job; P=/sys/module/apple_sleep/parameters; PM=/sys/power
 [ -f $J/env ] && . $J/env
+# B26b: first the MSD reads one by one with no sleep (msdprobe.ko, old kernel only), so a read that would
+# hang inside the suspend is named on netconsole instead; the sleep runs only if every read went through.
+if [ -n "${MSDPROBE:-}" ] && [ "$(uname -r)" = 7.3.0-s2r73+ ]; then
+    for i in $(seq 1 60); do lsmod | grep -q netconsole && break; sleep 1; done
+    sleep 2; insmod $J/mod/msdprobe.ko which=7 delay_ms=10 >/dev/null 2>&1
+    MP=$(dmesg | grep 'msdprobe: done' | tail -1)
+    log "B26b msdprobe: ${MP:-NO done line (oops)}; $(dmesg | grep -c 'msdprobe: reading') reads"
+    push "B26b MSDPROBE" "$(dmesg | grep -E 'msdprobe|Unable to handle|pc :' | sed -E 's/^\[ *[0-9.]+\] //')"
+    [ -n "$MP" ] || { log "B26b: msdprobe failed, no sleep"; return 0; }
+fi
 w() { echo "$2" > "$1" 2>/dev/null || log "write of $2 to $1 FAILED"; }
 grep -q deep $PM/mem_sleep || { log "no deep in mem_sleep, stopping"; return 0; }
 w $PM/mem_sleep deep
