@@ -14,6 +14,7 @@ if [ "${1:-}" = remove ]; then
     strip; rm -f $ESP/EFI/Linux/deeptest.efi; limine-enroll-config; echo removed; exit 0
 fi
 UKI=${1:?uki.efi}
+rm -f $ESP/EFI/Linux/deeptest.efi $ESP/EFI/Linux/deeptest.efi.tmp
 cp "$UKI" $ESP/EFI/Linux/deeptest.efi.tmp && sync && mv $ESP/EFI/Linux/deeptest.efi.tmp $ESP/EFI/Linux/deeptest.efi
 H=$(b2sum $ESP/EFI/Linux/deeptest.efi | cut -d' ' -f1)
 strip
