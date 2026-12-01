@@ -6823,4 +6823,17 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - **Result (`20261201-070914`, away 162 s, `0x8308=a5b8020100000000`, `0x6004=da`, `0x600b=c4`, `n_tot=27`)**: still WD2 at 60 s. Aura's SEP quiesce write alone is not the blocker.
 
 ### C46 (2026-12-01 07:10): `c36-core` (`pm_test=core` + `ps_dump=1`) MSD/PSD diff vs `msd-old.txt`
-- Rebuilt `deeptest.efi` with `ps_dump=1` (same `c36` kernel `414302c60f01`), job `jobs/c36-core`, `boot-test.bin.port5`. Arming and rebooting now.
+- Rebuilt `deeptest.efi` with `ps_dump=1` (same `c36` kernel `414302c60f01`), job `jobs/c36-core`, `boot-test.bin.port5`.
+- **Result (`20261201-121347`, away 214 s, `rc=0`, saved to `/boot/deeptest/postwake/20261201-121347-b17-7.3.0-port+/`)**: 196 PSD + 575 MSD lines (`~/Work/audit-t6020/b17/msd-c46.txt`).
+  - **MSD diff vs `msd-old.txt`**: ZERO unexpected diffs — only PMP (`cpu:pmp@28ec00044 = 0x10`, `a2i=0x2ee01`, `i2a=0x2dd01`, deferred to commit) and 3 DART TTE words; DCPs/GPU/ISP/ANS all `deadd00d`.
+  - **PSD diff vs `msd-old.txt`**: 13 diffs, all accounted for by deferred stops + AFR/GPU lowering:
+    - SIO deferred (`sio_cpu@2902801e0 = 1400024f` vs `0f000200`, `audio_p/spi_p/uart_p = ff` vs `00` because `apple-sio.c` calls `device_set_wakeup_path`);
+    - SEP deferred (`sep@290280c00 = 1000030f` vs `1f0003ff`);
+    - AFR/AFNC2 (`afr=0f040300` vs `1404024f`, `afnc2_*=1000030f` vs `1f0000ff`), `afnc0_ioa=1f0000ff` vs `1f0003ff`, `nub_fabric=1f00030f` vs `1f0003ff`.
+  - Confirmed `applnco_suspend_noirq` ran (`clk-apple-nco.ko` in `root.sfs`).
+  - **Critical audit findings from comparing working B28 (`bisect-psci` + Aura 130) vs failing C45 (`c36`, `apple_sleep.deep=1`)**:
+    1. **Job env mismatch**: B28 (`b17-psdump`) sets **`USB_NOWAKE=1`** and `KEEPALIVE=`, whereas C41–C45 (`c41-parity`/`c37-parity`) left `USB_NOWAKE` unset (USB-C xhci/dwc3 wakeup enabled) and `KEEPALIVE=1`.
+    2. **SMC path (`macsmc.c` + `t6020_sleep_soc.smc_gen1_keys = true`)**: Working B28 runs `apple_smc_sleep_commit()` in `suspend_noirq` (`MBSE=slpa`, `mdelay`, `AP IDLE`, `mdelay`, NO `WKTP=2`, NO `m5_saved` transport). `c36` defers to `apple_smc_sleep_after_peers()` via `apple_rtkit_m5_saved_*`, writing **`WKTP=2`** + `apple_smc_saved_drain()` AFTER SEP/SIO/PMP stop. Also `macsmc.c` and `pmp.rs` are the remaining two B29 culprit files.
+    3. **SIO `sio_cpu` bug in `t6020_sleep_commit_regs()`**: Because SIO defers its stop to commit, `sio_cpu` is `1400024f` (not `0f000200` as in B28). `sleep-t6020.h:489` clears `PS_AUTO_ENABLE` while leaving target=`0xf`, **forcing `sio_cpu` UP to `0xff`** (`spi_p/uart_p/audio_p` also stay `0xff`), AND `sio_commit_stop`/`apple_pmp_commit_stop_fn` `stop_ret` have never been logged to PMU scratch.
+    4. **Commit tail & CPU stop order vs Aura 130**: `sleep.c` stops parked cores BEFORE `commit_regs()` (Aura does it AFTER all quiesce/replay), runs whole-image `sleep_hid4_unblock_clean()` AFTER `commit_regs()` drops clusters/clocks/AMCC (Aura cleans before), has a `boot_wfi_delay_ms=3` race against P0.2/P1.2's own `mdelay(3)` inside `t6020_deep_wfi_arm()`, and `t8103_cpu_off()` clears `SCTLR_EL1.C` + double-flushes L1/L2 (Aura keeps `SCTLR_EL1.C=1` and flushes L1-only on non-last cores).
+    5. **Correction to C37/Aura 130 note**: In `psci130.c:1997-2025`, `clean_mode` (`ctl5 = 0xf1`, bit 7 set) DOES run BOTH `psci_force_ps_lower()` and `psci_replay_mem_clean()`. So `T6020_REPLAY=1` matches Aura 130.
