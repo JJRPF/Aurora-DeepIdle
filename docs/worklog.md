@@ -6850,3 +6850,12 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - `drivers/soc/apple/sleep.c`: added `apple_sleep.defer_coprocs` module parameter (default `true`). When `0`, `apple_sleep_commit_stops_coprocs()` returns `false` so PMP and SIO stop in `suspend_late` via `apple_rtkit_sleep_stop()` (matching working B28), while `apple_sleep_enclave_register()` still allows SEP's commit-time enclave stop.
 - New job `harness/usbtest/jobs/c48-nodefer` (`DEFER_COPROCS=0`, `WAKE_S=30`, `DEADMAN=90`, `KEEPALIVE=`, `SEP=1`, `SEP_SETTLE=60`, `AXI2AF=1`, `USB_NOWAKE=1`, `T6020_REPLAY=1`, `T6020_WAKE_MASK=1`, `T6020_RAISE_ON=0`, `T6020_SIO_CPU_OFF=0`).
 - Rebuilt `deeptest.efi` WITHOUT `ps_dump=1`, staged `boot-test.bin.port5`. Arming and rebooting now.
+- **Result (2026-12-01 07:58, `rc=1`, `wall=17.05 s`, refused cleanly before commit, NVMe 3.2 GB/s):**
+  - Refused in `sep_pm_suspend` with `apple_sep 396400000.sep: sleep refused: its DART could not be saved (EOPNOTSUPP)` because `drivers/soc/apple/pm_shim.c:198` (`sep_pm_platform_commit()`) also calls `apple_sleep_commit_stops_coprocs()`. Confirmed we must NOT disable `apple_sleep_commit_stops_coprocs()` globally — isolate PMP only (`apple_pmp.defer_commit`).
+
+### C49 (2026-12-01 08:06): PMP-only `apple_pmp.defer_commit=0` + `rtkit.c` polled-idle fail-stage telemetry (`c36`)
+- Reverted C48's global `defer_coprocs` in `sleep.c` so SEP (`pm_shim.c`), SIO (`0x01` OK in C47), DCP, and GPU stay on their normal commit paths.
+- `drivers/soc/apple/pmp-export.c`: added `apple_pmp.defer_commit` module parameter (default `true`). When `0`, `apple_pmp_suspend_late()` calls `apple_pmp_sleep()` -> `apple_rtkit_sleep_stop()` with IRQs ON (exact working B28 path, 22 ms, zero errors) instead of deferring to `apple_rtkit_sleep_idle_polled()` at commit.
+- `drivers/soc/apple/rtkit.c` + `sleep-t6020.h`: added lightweight `apple_rtkit_sleep_idle_polled()` failure-stage telemetry (`stage/seen/ep/status` in safe scratch `0x6014..0x6017`) for diagnosing why PMP timed out (`0xee`) in polled mode once needed for the upstream fix.
+- New job `harness/usbtest/jobs/c49-pmp-late` (`PMP_DEFER_COMMIT=0`, `WAKE_S=30`, `DEADMAN=90`, `KEEPALIVE=`, `SEP=1`, `SEP_SETTLE=60`, `AXI2AF=1`, `USB_NOWAKE=1`, `T6020_REPLAY=1`, `T6020_WAKE_MASK=1`, `T6020_RAISE_ON=0`, `T6020_SIO_CPU_OFF=0`).
+- Rebuilt `Image` + `apple-pmp.ko`, updated `/usr/lib/modules/7.3.0-port+` and `root.sfs`, rebuilt `deeptest.efi` WITHOUT `ps_dump=1`, staged `boot-test.bin.port5`. Arming and rebooting now.

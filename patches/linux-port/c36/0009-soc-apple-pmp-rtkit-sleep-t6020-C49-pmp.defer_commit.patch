@@ -1,0 +1,215 @@
+From afaff5c6e16793f4739c7f6c93104ecc08358db0 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 08:06:49 -0500
+Subject: [PATCH 9/9] soc: apple: pmp/rtkit/sleep-t6020: C49 pmp.defer_commit
+ toggle and rtkit polled-fail telemetry
+
+---
+ drivers/soc/apple/pmp-export.c  | 17 +++++++++++-----
+ drivers/soc/apple/rtkit.c       | 35 ++++++++++++++++++++++++++++++---
+ drivers/soc/apple/sleep-t6020.h | 18 +++++++++++++++--
+ include/linux/soc/apple/rtkit.h |  4 ++++
+ 4 files changed, 64 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index dafc32ac05af..7752864707f4 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -2,6 +2,7 @@
+ #include <linux/device.h>
+ #include <linux/export.h>
+ #include <linux/io.h>
++#include <linux/moduleparam.h>
+ #include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+@@ -131,6 +132,8 @@ EXPORT_SYMBOL_GPL(apple_pmp_t6030_gpu_ready);
+  */
+ static struct apple_pmp_commit_stop pmp_commit;
+ static bool pmp_commit_registered, pmp_commit_used;
++static bool pmp_defer_commit = true;
++module_param_named(defer_commit, pmp_defer_commit, bool, 0644);
+ 
+ /* Interrupts off, one CPU: what apple_pmp_sleep() does, through pointers taken before. */
+ static int apple_pmp_commit_stop_fn(void *unused)
+@@ -231,11 +234,15 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 	 * sleep entered otherwise (PSCI SYSTEM_SUSPEND) never calls the coprocessor stops, and the
+ 	 * PMP would still be running at the monitor's commit (T6020: the SoC resets, WD2).
+ 	 */
+-	at_commit = apple_sleep_commit_stops_coprocs() && apple_pmp_commit_available(dev);
+-	/* Idled any earlier, a refusal after it would leave it stopped. */
+-	if (!at_commit && apple_sleep_commit_stops_coprocs()) {
+-		dev_err(dev, "no stop at the sleep's commit: refusing the sleep\n");
+-		return -EBUSY;
++	{
++		bool defer = READ_ONCE(pmp_defer_commit) && apple_sleep_commit_stops_coprocs();
++
++		at_commit = defer && apple_pmp_commit_available(dev);
++		/* Idled any earlier, a refusal after it would leave it stopped. */
++		if (!at_commit && defer) {
++			dev_err(dev, "no stop at the sleep's commit: refusing the sleep\n");
++			return -EBUSY;
++		}
+ 	}
+ 	apple_pmp_report_sleep(dev, at_commit);
+ 	ret = at_commit ? apple_pmp_commit_prepare(dev) : apple_pmp_sleep(pmp_data);
+diff --git a/drivers/soc/apple/rtkit.c b/drivers/soc/apple/rtkit.c
+index 616ed4bf7b7a..01a47c6c1537 100644
+--- a/drivers/soc/apple/rtkit.c
++++ b/drivers/soc/apple/rtkit.c
+@@ -3402,12 +3402,18 @@ int apple_rtkit_polled_ap_idle(struct apple_rtkit *rtk, unsigned int *us)
+ }
+ EXPORT_SYMBOL_GPL(apple_rtkit_polled_ap_idle);
+ 
++u8 apple_rtkit_polled_fail_stage;
++u8 apple_rtkit_polled_fail_seen;
++u8 apple_rtkit_polled_fail_ep;
++u8 apple_rtkit_polled_fail_status;
++
+ int apple_rtkit_sleep_idle_polled(struct apple_rtkit *rtk, void __iomem *cpu_control,
+ 				  unsigned int *us)
+ {
+ 	unsigned long flags;
+ 	u64 owed;
+-	u32 status;
++	u32 status = 0;
++	u8 fail_stage = 0, fail_status = 0;
+ 	int ret;
+ 
+ 	*us = 0;
+@@ -3429,17 +3435,23 @@ int apple_rtkit_sleep_idle_polled(struct apple_rtkit *rtk, void __iomem *cpu_con
+ 	rtk->polled_seen = 0;
+ 	ret = apple_rtkit_polled_state(rtk, APPLE_RTKIT_MGMT_SET_AP_PWR_STATE,
+ 				       &rtk->ap_power_state, us);
+-	if (ret)
++	if (ret) {
++		fail_stage = 1;
++		fail_status = rtk->ap_power_state & 0xff;
+ 		dev_err(rtk->dev, "RTKit: AP IDLE not echoed (%d, AP %u): %u received, last ep %#x %#llx\n",
+ 			ret, rtk->ap_power_state, rtk->polled_seen, rtk->polled_last.msg1,
+ 			rtk->polled_last.msg0);
++	}
+ 	if (!ret) {
+ 		ret = apple_rtkit_polled_state(rtk, APPLE_RTKIT_MGMT_SET_IOP_PWR_STATE,
+ 					       &rtk->iop_power_state, us);
+-		if (ret)
++		if (ret) {
++			fail_stage = 2;
++			fail_status = rtk->iop_power_state & 0xff;
+ 			dev_err(rtk->dev, "RTKit: IOP IDLE not acked (%d, IOP %u): %u received, last ep %#x %#llx\n",
+ 				ret, rtk->iop_power_state, rtk->polled_seen, rtk->polled_last.msg1,
+ 				rtk->polled_last.msg0);
++		}
+ 	}
+ 	if (!ret && READ_ONCE(rtk->ans_hold)) {
+ 		int i;
+@@ -3456,6 +3468,10 @@ int apple_rtkit_sleep_idle_polled(struct apple_rtkit *rtk, void __iomem *cpu_con
+ 		}
+ 		if (!ret && status != 0x6e)
+ 			ret = -ETIMEDOUT;
++		if (ret) {
++			fail_stage = 3;
++			fail_status = status & 0xff;
++		}
+ 	} else if (!ret && !apple_mbox_ans_idle_status(rtk->mbox, &status)) {
+ 		int i;
+ 
+@@ -3470,12 +3486,25 @@ int apple_rtkit_sleep_idle_polled(struct apple_rtkit *rtk, void __iomem *cpu_con
+ 		if (status != 0x6e) {
+ 			dev_err(rtk->dev, "RTKit: idle status %#x after the idle pair\n", status);
+ 			ret = -ETIMEDOUT;
++			fail_stage = 3;
++			fail_status = status & 0xff;
+ 		}
+ 	} else if (!ret) {
+ 		ret = readl_poll_timeout_atomic(cpu_control + APPLE_ASC_CPU_STATUS, status,
+ 						(status & APPLE_ASC_CPU_STATUS_DOWN) ==
+ 						APPLE_ASC_CPU_STATUS_DOWN,
+ 						APPLE_RTKIT_POLLED_STEP_US, 5000);
++		if (ret) {
++			fail_stage = 4;
++			fail_status = status & 0xff;
++		}
++	}
++
++	if (ret) {
++		apple_rtkit_polled_fail_stage = fail_stage;
++		apple_rtkit_polled_fail_seen = min_t(unsigned int, rtk->polled_seen, 0xff);
++		apple_rtkit_polled_fail_ep = rtk->polled_last.msg1 & 0xff;
++		apple_rtkit_polled_fail_status = fail_status;
+ 	}
+ 
+ 	spin_lock_irqsave(&rtk->mbox->rx_lock, flags);
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 9bc6437b5e77..8cc7bdf4622c 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -18,6 +18,11 @@
+ 
+ #include "sleep-t6020-tables.h"
+ 
++extern u8 apple_rtkit_polled_fail_stage;
++extern u8 apple_rtkit_polled_fail_seen;
++extern u8 apple_rtkit_polled_fail_ep;
++extern u8 apple_rtkit_polled_fail_status;
++
+ #define T6020_WAKE_MASK		0x0c
+ #define T6020_WAKE_STATUS	0x30
+ #define T6020_WAKE_WORDS	9
+@@ -266,6 +271,10 @@ static int t6020_sleep_begin(struct apple_sleep *s)
+ 	t->pcie_rc = 0;
+ 	t->sep_gated = -ENODATA;
+ 	t8103_sleep.aic_masked = false;
++	apple_rtkit_polled_fail_stage = 0;
++	apple_rtkit_polled_fail_seen = 0;
++	apple_rtkit_polled_fail_ep = 0;
++	apple_rtkit_polled_fail_status = 0;
+ 	return 0;
+ }
+ 
+@@ -617,8 +626,9 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+  *   0x600c: final SEP low byte
+  *   0x600d: final SEP high byte (bits 31:24)
+  *   0x600e: initial SIO_CPU low byte (before commit_regs)
+- *   0x6011..0x6018: apple_sleep_coprocs[0..7] stop status (0xff unused, 0x00 !stopped,
++ *   0x6011..0x6013: apple_sleep_coprocs[0..2] stop status (0xff unused, 0x00 !stopped,
+  *     0x01 stopped & ret==0, 0x80|(-ret & 0x7f) if stop_ret != 0)
++ *   0x6014..0x6017: apple_rtkit_sleep_idle_polled last failure (stage, seen, ep, status)
+  *   0x6019..0x601c: pre-halt ASC_CPU_CONTROL (+0x44) low byte for GFX, ANS, SIO, PMP (0xee if PS off)
+  *   0x6021: toggles (wake_mask|replay<<1|raise_on<<2|sio_cpu_off<<3|smc_defer<<4)
+  *   0x6022..0x6023: wake_mask[0] byte 0 and byte 3 read back from HW
+@@ -652,7 +662,7 @@ static void t6020_commit_telemetry(struct apple_sleep *s)
+ 	sleep_pmu_write(s, 0x600d, (sep_now >> 24) & 0xff);
+ 	sleep_pmu_write(s, 0x600e, t->sio_cpu & 0xff);
+ 
+-	for (i = 0; i < 8; i++) {
++	for (i = 0; i < 3; i++) {
+ 		u8 v = 0xff;
+ 
+ 		if (i < SLEEP_COPROCS && apple_sleep_coprocs[i].dev &&
+@@ -666,6 +676,10 @@ static void t6020_commit_telemetry(struct apple_sleep *s)
+ 		}
+ 		sleep_pmu_write(s, 0x6011 + i, v);
+ 	}
++	sleep_pmu_write(s, 0x6014, apple_rtkit_polled_fail_stage);
++	sleep_pmu_write(s, 0x6015, apple_rtkit_polled_fail_seen);
++	sleep_pmu_write(s, 0x6016, apple_rtkit_polled_fail_ep);
++	sleep_pmu_write(s, 0x6017, apple_rtkit_polled_fail_status);
+ 	for (i = 0; i < ARRAY_SIZE(t6020_asc) && i < 4; i++)
+ 		sleep_pmu_write(s, 0x6019 + i, t->asc_ctrl_pre[i]);
+ 
+diff --git a/include/linux/soc/apple/rtkit.h b/include/linux/soc/apple/rtkit.h
+index 0cb938d55135..8d91163e5466 100644
+--- a/include/linux/soc/apple/rtkit.h
++++ b/include/linux/soc/apple/rtkit.h
+@@ -349,6 +349,10 @@ void apple_rtkit_mailbox_off(struct apple_rtkit *rtk);
+  */
+ int apple_rtkit_sleep_idle_polled(struct apple_rtkit *rtk, void __iomem *cpu_control,
+ 				  unsigned int *us);
++extern u8 apple_rtkit_polled_fail_stage;
++extern u8 apple_rtkit_polled_fail_seen;
++extern u8 apple_rtkit_polled_fail_ep;
++extern u8 apple_rtkit_polled_fail_status;
+ 
+ /*
+  * Only the mailbox's receive bit, for the moment before that co-processor's run bit
