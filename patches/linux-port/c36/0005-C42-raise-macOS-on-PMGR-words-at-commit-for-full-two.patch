@@ -1,0 +1,78 @@
+From f39ec19ece7e9748bb5b4b1522c664a2a0af1ba8 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Mon, 30 Nov 2026 23:27:34 -0500
+Subject: [PATCH 5/5] C42: raise macOS-on PMGR words at commit for full two-way
+ parity; move on_bmap[12] to 0x600c
+
+---
+ drivers/soc/apple/sleep-t6020.h | 38 +++++++++++++++++++++++++++++++--
+ 1 file changed, 36 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index b2b1f1737a88..56257e951d6e 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -371,6 +371,39 @@ static void t6020_lower_macos_off(struct t6020_sleep *t)
+ 	}
+ }
+ 
++/*
++ * C42 (DJ's T6030 full-parity lead): raise every word macOS has on at the commit that
++ * Linux left off or auto-gated (parents first, two passes). Clears PS_AUTO_ENABLE and
++ * sets PS_TARGET to macOS's target; polls PS_ACTUAL when macOS has actual == target.
++ */
++static void t6020_raise_macos_on(struct t6020_sleep *t)
++{
++	unsigned int pass, i;
++
++	for (pass = 0; pass < 2; pass++) {
++		for (i = 15; i < ARRAY_SIZE(t6020_macos_ps); i++) {
++			u64 pa = t6020_macos_ps[i].pa;
++			u32 mac = t6020_macos_ps[i].val;
++			u8 mac_lo = mac & 0xff;
++			void __iomem *reg;
++			u32 v, nv;
++
++			if (pa == 0x29e280000ULL || !mac_lo)
++				continue;
++			reg = t6020_reg(pa);
++			if (!reg)
++				continue;
++			v = readl(reg);
++			if ((v & 0xff) == mac_lo)
++				continue;
++			nv = (v & ~(PS_TARGET | PS_AUTO_ENABLE)) | (mac & PS_TARGET);
++			writel(nv, reg);
++			if ((mac_lo & 0xf0) == ((mac_lo & 0xf) << 4))
++				t6020_poll_us(reg, PS_ACTUAL, mac_lo & PS_ACTUAL, T6020_LOWER_US);
++		}
++	}
++}
++
+ /* macOS's memory-controller and late device writes, in its order */
+ static void t6020_replay_mem(void)
+ {
+@@ -477,9 +510,10 @@ static void t6020_sleep_commit_regs(struct apple_sleep *s)
+ 	for (i = 0; i < ARRAY_SIZE(t6020_pmp); i++)
+ 		t6020_ps_off(t, s->ps + t6020_pmp[i], &t->pmp[i]);
+ 	sleep_note(s, 0x96);
+-	/* Every other word macOS has off */
++	/* Every other word macOS has off, and every word macOS has on */
+ 	t->off_on_before = t6020_macos_off_on();
+ 	t6020_lower_macos_off(t);
++	t6020_raise_macos_on(t);
+ 	t->off_on_after = t6020_macos_off_on();
+ 	dsb(sy);
+ 	sleep_note(s, 0x97);
+@@ -638,7 +672,7 @@ static void t6020_compare_macos(struct apple_sleep *s)
+ 	sleep_pmu_write(s, 0x600b, 0xc4);
+ 	for (i = 0; i < 12; i++)
+ 		sleep_pmu_write(s, 0x6011 + i, on_bmap[i]);
+-	sleep_pmu_write(s, 0x6020, on_bmap[12]);
++	sleep_pmu_write(s, 0x600c, on_bmap[12]);
+ 	for (i = 0; i < ARRAY_SIZE(on_vals); i++)
+ 		sleep_pmu_write(s, 0x6021 + i, on_vals[i]);
+ }
+-- 
+2.56.1
+

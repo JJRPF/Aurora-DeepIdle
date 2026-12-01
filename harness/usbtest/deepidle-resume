@@ -66,6 +66,19 @@ for pr in procs:
         skip = "--dangerously-skip-permissions" in argv or "--dangerously-skip-permissions" in cmd
         print(pr.get("pid",""), "1" if skip else "0")
         break' 2>/dev/null)"
+        if [ -z "$agy_pid" ]; then
+            read -r agy_pid has_skip <<< "$(ps -eo pid=,args= | AGY_SID="$AGY_SID" python3 -c 'import sys,os
+sid=os.environ.get("AGY_SID","")
+for line in sys.stdin:
+    line=line.strip()
+    if not line: continue
+    parts=line.split(None,1)
+    if len(parts)<2: continue
+    pid,cmd=parts
+    if "agy" in cmd.split()[0] and sid and sid in cmd:
+        print(pid, "1" if "--dangerously-skip-permissions" in cmd else "0")
+        break' 2>/dev/null)"
+        fi
         if [ "$has_skip" = 1 ]; then
             sent=0
             for _ in $(seq 1 90); do
