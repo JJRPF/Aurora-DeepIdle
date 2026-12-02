@@ -6962,3 +6962,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
   - `drivers/soc/apple/sleep.c`: added `/soc/pinctrl@39b028000` fallback in `apple_sleep_map_pins()` for `apple,t6020-sleep` so `sleep_pins_save()` / `apple_sleep_restore_pins()` restore all AP pins (I2C0/1/2/3, SDZ, `tps6598x`, `cs42l84`, `tas2764`) on wake.
   - `sound/soc/codecs/tas2764.c`: guarded `tas2764->sdz_group` in `tas2764_restore_failed()` to prevent the NULL dereference Oops at `0x1c`.
 - Rebuilding `Image`, `snd-soc-tas2764.ko`, `root.sfs`, and `deeptest.efi`, and arming `harness/usbtest/jobs/c64-clean-wake` (`WAKE_S=30`).
+- **Result (2026-12-02 07:53, `rc=0`, `wall=31.5167 s`, `online 0-9`, `WARN=0`, `ERR=8`, saved `/boot/deeptest/postwake/20261202-125353-c64-7.3.0-port+/`, Pi `C64 END rc=0 saved=1`):**
+  - **ZERO `i2c-apple` timeouts, ZERO `tps6598x` / `cs42l84` / `tas2764` errors, and `WARN=0`!** `pinctrl_ap` (`39b028000`) pin restore in `sleep.c` completely eliminated all 33 I2C/codec/PD wake errors (`ERR` dropped from 41 to 8), NVMe 64 MiB direct read @ `3.0 GB/s` (`0.0223 s`), clean auto-reboot back to Omarchy.
+
+### C65 (2026-12-02 07:58): `c65-3cycles` — 3x back-to-back 20 s RAM-root wakes (`WAKE_S=20`, `deadline=360`)
+- Reusing `t6020-main` `c813a64a11fc`, UKI `f2b46cbb99afec10`, `root.sfs` `917c25c794f51f2f`, `boot-test.bin.port6` `8cd452070cb8f128`.
+- Created `harness/usbtest/jobs/c65-3cycles`: runs 3 consecutive `WAKE_S=20` sleep/wake cycles in a single boot with `ERR>`/`WARN>` and 64 MiB NVMe direct read after each cycle. Arming and rebooting now.
