@@ -6968,3 +6968,11 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C65 (2026-12-02 07:58): `c65-3cycles` — 3x back-to-back 20 s RAM-root wakes (`WAKE_S=20`, `deadline=360`)
 - Reusing `t6020-main` `c813a64a11fc`, UKI `f2b46cbb99afec10`, `root.sfs` `917c25c794f51f2f`, `boot-test.bin.port6` `8cd452070cb8f128`.
 - Created `harness/usbtest/jobs/c65-3cycles`: runs 3 consecutive `WAKE_S=20` sleep/wake cycles in a single boot with `ERR>`/`WARN>` and 64 MiB NVMe direct read after each cycle. Arming and rebooting now.
+- **Result (2026-12-02 08:02, 3/3 cycles PASSED, `WARN=0`, saved `/boot/deeptest/postwake/20261202-130222-c65-7.3.0-port+/`, Pi `C65 3-cycle summary saved=1`):**
+  - Cycle 1: `rc=0`, `wall=21.2447 s`, `online 0-9`, `WARN=0`, NVMe 64 MiB @ `3.2 GB/s`.
+  - Cycle 2: `rc=0`, `wall=24.5344 s`, `online 0-9`, `WARN=0`, NVMe 64 MiB @ `3.0 GB/s`.
+  - Cycle 3: `rc=0`, `wall=23.9006 s`, `online 0-9`, `WARN=0`, NVMe 64 MiB @ `2.9 GB/s`.
+
+### C66 (2026-12-02 08:09): Port G14S GPU S2R + PR #3660 (ISP DART) and test 100% zero-unbind (`c66-zero-unbind`)
+- `linux-port` (`t6020-main` `afee3e3c8b11`): ported G14S/legacy GPU idle & warm restart (`8a2a2153d682` + `e3aa4679c56e`) and applied PR `#3660` (`drivers/iommu/apple-dart.c` + `arch/arm64/boot/dts/apple/t602x-die0.dtsi`).
+- Created `harness/usbtest/jobs/c66-zero-unbind` (`UNBIND_DEVS=""`, `PCI_UNBIND=""`, `WAKE_S=30`) — GPU, Wi-Fi, BT, SDHCI, NVMe all stay bound across `SLP_S2R`. Rebuilding `Image`, `aurora.ko`, `root.sfs`, and `deeptest.efi` and arming now.
