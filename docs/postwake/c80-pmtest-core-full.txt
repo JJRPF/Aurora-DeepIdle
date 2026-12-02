@@ -1,0 +1,125 @@
+[  179.520789] PM: suspend entry (deep)
+[  179.544602] Filesystems sync: 0.023 seconds
+[  179.545329] apple-dcp 389c00000.dcp: dcp_poweron() starting
+[  179.545443] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[  179.545794] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[  179.545854] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[  179.547272] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[  179.547894] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[  179.548587] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[  179.551913] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[  179.552009] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[  179.552582] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[  179.554223] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[  179.563946] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[  179.564472] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+[  179.564475] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[  179.571551] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+[  179.571765] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+[  179.573156] apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9972 ms remaining
+[  179.573172] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1890": 120 804560 3024 3032 3064 3104 1890 1992 2074 2160 0x48 0x5
+[  179.573176] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[  179.573358] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+[  179.573402] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[  179.573461] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[  179.573485] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+[  179.573496] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8500
+[  179.694574] apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+[  179.694577] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+[  179.694616] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+[  179.730415] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+[  179.730500] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+[  179.738867] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+[  179.739355] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[  179.740059] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[  179.740792] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[  179.741205] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[  179.741207] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[  179.741301] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[  179.741570] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[  179.741802] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[  179.742141] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[  179.742392] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[  179.742472] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[  179.742557] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[  179.755817] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[  179.766581] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[  179.766657] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[  179.772917] apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+[  179.810968] iio_aop_las las.0.auto: reports off for sleep (interval 1000000 us): status 0x0
+[  179.811817] xhci-hcd xhci-hcd.8.auto: remove, state 4
+[  179.811828] usb usb2: USB disconnect, device number 1
+[  179.812509] Freezing user space processes
+[  179.813149] xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+[  179.813157] xhci-hcd xhci-hcd.8.auto: remove, state 1
+[  179.813163] usb usb1: USB disconnect, device number 1
+[  179.813165] usb 1-1: USB disconnect, device number 2
+[  179.817102] Freezing user space processes completed (elapsed 0.004 seconds)
+[  179.817109] OOM killer disabled.
+[  179.817111] Freezing remaining freezable tasks
+[  179.818862] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  179.822532] xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+[  179.933520] apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+[  179.965132] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[  179.965148] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[  179.965188] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[  179.972356] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[  179.972924] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[  179.973774] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[  180.051790] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+[  180.052017] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+[  180.052183] apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+[  180.053877] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[  180.054208] apple-dcp 389c00000.dcp: dcp_poweroff() done
+[  180.060354] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[  180.455977] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 395 ms - clog 27469569
+[  181.535899] apple-dcp 289c00000.dcp: RTKit: AP idle not acknowledged: -62
+[  181.535915] apple-dcp 289c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[  182.559889] apple-dcp 315c00000.dcp: RTKit: AP idle not acknowledged: -62
+[  182.559900] apple-dcp 315c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[  183.583887] apple-dcp 389c00000.dcp: RTKit: AP idle not acknowledged: -62
+[  183.583899] apple-dcp 389c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[  183.640782] Disabling non-boot CPUs ...
+[  183.775197] PM: suspend debug: Waiting for 5 second(s).
+[  183.775568] Enabling non-boot CPUs ...
+[  183.776712] Detected PIPT I-cache on CPU1
+[  183.776860] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[  183.778752] CPU1 is up
+[  183.779081] Detected PIPT I-cache on CPU2
+[  183.779140] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[  183.780457] CPU2 is up
+[  183.780781] Detected PIPT I-cache on CPU3
+[  183.780828] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[  183.782537] CPU3 is up
+[  183.782914] Detected PIPT I-cache on CPU4
+[  183.783087] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[  183.792855] CPU4 is up
+[  183.793211] Detected PIPT I-cache on CPU5
+[  183.793285] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[  183.795626] CPU5 is up
+[  183.796033] Detected PIPT I-cache on CPU6
+[  183.796095] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[  183.798486] CPU6 is up
+[  183.798946] Detected PIPT I-cache on CPU7
+[  183.799113] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[  183.808647] CPU7 is up
+[  183.809037] Detected PIPT I-cache on CPU8
+[  183.809109] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[  183.811944] CPU8 is up
+[  183.812278] Detected PIPT I-cache on CPU9
+[  183.812344] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[  183.815015] CPU9 is up
+[  183.820380] apple-pmgr-pwrstate 404e80000.power-management:power-controller@108: PS gfx: Failed to reach power state 0xf (requested 0xf00000f, now: 0xf000b0f)
+[  183.849313] apple_pmp 28e700000.pmp: sleep refused: firmware stays stopped until a real sleep
+[  183.849568] apple-sio 39bc00000.sio: sleep refused: firmware not back after a reset (-19), stopped until a real sleep
+[  183.858489] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+[  183.864887] apple-sart 34bc50000.sart: 8 entries written back after a sleep that didn't happen
+[  183.865037] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[  183.873889] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[  183.923092] macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+[  183.924809] OOM killer enabled.
+[  183.924812] Restarting tasks: Starting
+[  183.937206] Restarting tasks: Done
+[  183.937313] random: crng reseeded on system resumption
+[  183.937551] iio_aop_las las.0.auto: reports back after sleep (interval 1000000 us): status 0x0
+[  183.939325] PM: suspend exit

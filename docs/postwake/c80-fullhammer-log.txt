@@ -1,0 +1,20 @@
+=== C80 fullhammer start 2026-12-02T15:13:29-05:00 ===
+/dev/dri/renderD128:    68rc
+rmmod aurora OK
+rmmod apple_isp OK
+rmmod apple_avd OK
+rmmod ane_t6021 OK
+rmmod snd_soc_macaudio OK
+rmmod phy_apple_dptx OK
+rmmod spi_hid_apple_of OK
+rmmod spi_hid_apple OK
+rmmod spi_nor OK
+rmmod spi_apple OK
+rmmod apple_sep OK
+Remaining target modules: none
+USB_NOWAKE=1 applied
+params: untested_commit=Y pmu_notes=Y defer_commit=N mem_sleep=s2idle [deep]
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+PermissionError: [Errno 13] Permission denied: '/sys/bus/nvmem/devices/spmi_nvmem2/nvmem'
+Arming SLP_S2R WAKE_S=30 alarm=1796242444 now=1796242414

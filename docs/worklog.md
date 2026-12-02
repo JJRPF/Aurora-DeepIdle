@@ -7009,3 +7009,17 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
   - C71 (`phy_apple_dptx`, `spi_hid_apple_of`, `spi_hid_apple` unloaded; PMU scratch cleared before sleep) still hit `0xb8` + 60 s WD2 (`0x6005..0x6026` byte-for-byte identical to passing RAM-root C66). Running C72 unloading `apple_sep` (Touch ID `sbio` vs RAM-root `sep`).
 - **Result (2026-12-02 08:52, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
   - C72 (`apple_sep` unloaded) still hit `0xb8` + 60 s WD2. Running C73 with `netconsole` (`6666@192.168.1.112`) + `pm_print_times=1` to capture the exact desktop `dpm_suspend()` sequence up to Wi-Fi suspend and diff against passing C66.
+
+### C74–C79 (2026-12-02 09:00–09:21): Live desktop `pm_test=core` + module-unload bisect (`7.3.0-port+ #81` + `aura#639` `ae08762a`)
+- **C74 (`pm_test=core`):** Passed on live desktop (`dpm_suspend`/`dpm_resume` through core/noirq completed, saved [c74-pmtest-core.txt](docs/postwake/c74-pmtest-core.txt)).
+- **C78 (hammer without GPU unload):** Unloaded `apple_isp`, `apple_avd`, `ane_t6021`, `snd_soc_macaudio`, `phy_apple_dptx`, `spi_hid_apple_of`, `spi_hid_apple`, `spi_nor`, `spi_apple` while `aurora` stayed loaded (`refcnt 12`, [c78-hammer-log.txt](docs/postwake/c78-hammer-log.txt)) -> `0xb8` + 60 s WD2 auto-reset.
+- **C79 (GPU unload without C78 modules):** Stopped `sddm.service`, killed `/dev/dri/renderD128` holders, unloaded `aurora`, applied `USB_NOWAKE=1`, and ran `WAKE_S=30` `SLP_S2R` ([c79-nogpu-log.txt](docs/postwake/c79-nogpu-log.txt)) -> `0xb8` + 60 s WD2 auto-reset (`0x6005=c7`, `0x6006=00`, `0x6008=00`, `0x6027=b8`, `0x8308=a5 b8 00 01 bb`).
+- **GH & zero-reboot checks (2026-12-02 15:06–15:11):** `aura#639` (`ae08762a3b0e`) and `linux#3660` (`dffefb733de7`) merged; `linux#3811` updated to `336d7afef` with `tas2764->sdz_group` NULL guard; `rtc-selftest` passed on live desktop (`irq=2->3->4`, `wa1=""`, `wa2=""`, `RuntimeWatchdogUSec=0`).
+
+### C80 (2026-12-02 15:13): Combined unload (`aurora` + all C78 modules + `apple_sep`) on live desktop
+- Stopping `sddm.service`, unloading `aurora`, `apple_isp`, `apple_avd`, `ane_t6021`, `snd_soc_macaudio`, `phy_apple_dptx`, `spi_hid_apple_of`, `spi_hid_apple`, `spi_nor`, `spi_apple`, and `apple_sep` together, applying `USB_NOWAKE=1` + exact C66 `apple_sleep`/`apple_pmp` params, and running `WAKE_S=30` `SLP_S2R` via `systemd-run --unit=c80-fullhammer`.
+- **C80 (`pm_test=core`, `pm_print_times=0`, 2026-12-02 15:18):** Passed (`rc=0`, 125 lines, saved [c80-pmtest-core-full.txt](docs/postwake/c80-pmtest-core-full.txt)); confirmed all three `apple-dcp` instances (`289c00000`, `315c00000`, `389c00000`) stop cold (`ctrl=0x0`), `xhci-hcd.8.auto` deregisters cleanly, and all 22 `AXI2AF` (`0x39a000000`) registers match passing C66 bit-for-bit after `t6020_sleep_begin()`.
+
+### C81 (2026-12-02 15:20–17:16): Clean-cmdline desktop UKI staged & stock `boot.bin` restored
+- Rebuilt `/boot/efi/EFI/Linux/omarchy_linux-aurora-port.efi` (`006c3090a9a53ce3`) without `reserve_mem=1M:2M:oops`, `ramoops.*`, `quiet`, `splash`, or `loglevel=0` (`loglevel=6 apple_sleep.deep=1 pm_crumb=1 no_console_suspend`).
+- Restored stock `boot.bin` (`d1e1b367808cfb6a`) + Limine default (`UKI 69e2b7eaaf7296bf`) via `aura-main-try.sh restore`, cleared `prompt-agy.txt`, and pushed `t6020-main` (`9f6a4ec16f33`) to `jjrpf/t6020-s2r-main`.

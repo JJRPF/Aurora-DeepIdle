@@ -1,0 +1,21 @@
+=== C78 hammer start 2026-12-02T09:15:40-05:00 ===
+PCI 0000:01:00.0 drv=driver
+PCI 0000:01:00.1 drv=driver
+PCI 0000:02:00.0 drv=driver
+rmmod aurora FAIL/still-loaded
+rmmod apple_isp OK
+rmmod apple_avd OK
+rmmod ane_t6021 OK
+rmmod snd_soc_macaudio OK
+rmmod phy_apple_dptx OK
+rmmod spi_hid_apple_of OK
+rmmod spi_hid_apple OK
+rmmod spi_nor OK
+rmmod spi_apple OK
+Remaining target modules: aurora               3866624  12
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    with open(n, "r+b", buffering=0) as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/sys/bus/nvmem/devices/spmi_nvmem2/nvmem'
+Arming SLP_S2R WAKE_S=30 alarm=1796220976 now=1796220945

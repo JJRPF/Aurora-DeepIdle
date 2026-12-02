@@ -1,0 +1,3 @@
+C70 start 2026-12-02T08:44:13-05:00 kernel=7.3.0-port+
+rtc-selftest: wakealarm_left=""
+C70 entering echo mem at 2026-12-02T08:44:21-05:00

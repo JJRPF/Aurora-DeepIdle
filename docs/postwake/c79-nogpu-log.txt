@@ -1,0 +1,3 @@
+=== C79 nogpu start 2026-12-02T09:19:30-05:00 ===
+aurora unloaded
+Arming SLP_S2R WAKE_S=30 alarm=1796221208 now=1796221177
