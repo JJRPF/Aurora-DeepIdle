@@ -7001,3 +7001,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Rebuilt `Image` + desktop UKI (`port-uki.sh`) and arming `OmarchyPort` + `boot-test.bin.port6` (`aura#639` `ae08762a`) now.
 - **Result (2026-12-02 08:37, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
   - Even with in-kernel `AXI2AF` tunables, live desktop UKI (`7.3.0-port+ #81` + `aura#639` `ae08762a`) still hit `0xb8` + 60 s WD2 auto-reset, whereas RAM-root C66 on the exact same kernel & Aura passed 100% zero-unbind. Running desktop bisect C69 (stopping Audio + BT + Misc while keeping Hyprland + GPU + Wi-Fi live).
+- **Result (2026-12-02 08:41, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
+  - C69 (Audio + BT + Misc stopped, Hyprland running) still hit `0xb8` + 60 s WD2 auto-reset. Running C70 stopping `wayland-wm@hyprland.desktop.service` via `systemd-run`.
