@@ -6988,3 +6988,14 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Arming one-shot `OmarchyPort` boot via `aura-main-try.sh armport` to verify desktop GPU/Wi-Fi/BT/audio/camera (`#3660` ISP DART) and live desktop `SLP_S2R` wake.
 
 
+- **Result (2026-12-02 08:15, `rc=0`, `wall=31.5195 s`, `online 0-9`, `WARN=0`, `ERR=8`, saved `/boot/deeptest/postwake/20261202-131511-c66-7.3.0-port+/`, Pi `C66 END rc=0 saved=1`):**
+  - **100% zero-unbind `SLP_S2R` wake PASSED!** `aurora 406400000.gpu` idled and resumed warm, `brcmfmac` + `hci_bcm4377` + `sdhci-pci` + `nvme-apple` all stayed bound across sleep (`pcie-apple` relinked `pci@0,0` + `pci@1,0` in `630 ms`), NVMe 64 MiB direct read @ `3.0 GB/s`, `WARN=0`.
+
+### C67 (2026-12-02 08:26): First live desktop UKI (`omarchy_linux-aurora-port.efi` + `aura#639` `ae08762a`)
+- Booted `7.3.0-port+` (`b97dc3fa63a8`) + `aura#639` (`ae08762a`) into the live Omarchy desktop (`AC=1 BAT=100%`, GPU/Wi-Fi/BT/Audio/Camera all up).
+- **Result (2026-12-02 08:28, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, auto-reset via 60 s WD2):**
+  - Entered `SLP_S2R` and reached `0xb8` (`t6020_pre_commit()`), then auto-reset cleanly via 60 s WD2 because `sleep-t6020.h` did not yet program the 22 `AXI2AF` (`0x39a000000`) fabric-idle tunables that `job.sh` (`AXI2AF=1`) had programmed in all RAM-root tests (C49–C66).
+
+### C68 (2026-12-02 08:32): In-kernel `AXI2AF` tunables + live desktop UKI `SLP_S2R` verification
+- `linux-port` (`t6020-main` `9f6a4ec16f33`): mapped `T6020_AXI2AF` (`0x39a000000`) and applied the 22 `t6020_axi2af_tunables[]` RMW writes in `t6020_sleep_begin()`.
+- Rebuilt `Image` + desktop UKI (`port-uki.sh`) and arming `OmarchyPort` + `boot-test.bin.port6` (`aura#639` `ae08762a`) now.
