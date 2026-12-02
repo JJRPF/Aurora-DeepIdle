@@ -6888,3 +6888,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C54 (2026-12-01 20:04): 1-shot `PMP_DEFER_COMMIT=1` polled-idle diagnostic (`jobs/c54-pmp-diag`)
 - Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`), with `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, NO `PCI_UNBIND`) to capture `0x6014..0x6017` (`apple_rtkit_polled_fail_{stage,seen,ep,status}`) for `@DjDeveloperr` on `#3336`. Arming and rebooting now.
+- **Result (2026-12-01 20:08, `0x8308 = a5 7e 01 01 00 00 00 00`, `0x6004 = 52`, `BEGIN commit` `20:06:41` -> `uptime -s` `20:08:04` = `+83 s`):**
+  - **Woke out of `SLP_S2R` at `+30 s` even with `PMP_DEFER_COMMIT=1` on `t6020-main` + `aura#639`**, reached `apple_sleep_report()` (`0x7e`), and then hit the 35 s resume WD1 (`30 s + 35 s + 18 s boot = 83 s`), which wiped `0x6005..0x6027`.
+
+### C55 (2026-12-01 20:10): `0x7f..0x83` post-`0x7e` wake breadcrumbs + `0x830c..0x830f` RTKit telemetry (`t6020-main`)
+- Added `0x7f..0x83` `sleep_note()` breadcrumbs in `drivers/soc/apple/sleep.c` (`apple_sleep_report()`, `apple_sleep_late_scope_finish()`, `apple_sleep_end()`) and mirrored `apple_rtkit_polled_fail_{stage,seen,ep,status}` (or `0xaa`/`0xbb` if `stage==0`) into surviving scratch `0x830c..0x830f` in `sleep-t6020.h`.
+- Rebuilt `Image` (`LLVM=1`) and `deeptest.efi` (NO `ps_dump=1`), reusing `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`, and `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`). Arming and rebooting now.
