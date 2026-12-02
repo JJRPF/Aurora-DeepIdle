@@ -6883,3 +6883,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C53 (2026-12-01 18:12): `PCI_UNBIND=1` + `/boot/deeptest/postwake/` capture (`jobs/c53-pci-unbind`)
 - Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), with `jobs/c53-pci-unbind` (`PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `WAKE_S=30`, `PMP_DEFER_COMMIT=0`, plus `/boot/deeptest/postwake/` capture of `dmesg.txt`, `log`, and 64 MiB NVMe read). Arming and rebooting now.
+- **Result (2026-12-01 18:14, `0x8308 = a5 7e 01 01 00 00 00 00`, no `postwake` dir):**
+  - Woke out of `SLP_S2R` via `aura#639` into `apple_sleep_report()` (`0x7e`), then hung until manual power-cycle (which wiped `0x6000..0x6027` while preserving `0x8308`).
+
+### C54 (2026-12-01 20:04): 1-shot `PMP_DEFER_COMMIT=1` polled-idle diagnostic (`jobs/c54-pmp-diag`)
+- Same `t6020-main` `6acab3f36b1d` (`7.3.0-port+`, UKI `9cbf113d9067d53d`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`), with `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, NO `PCI_UNBIND`) to capture `0x6014..0x6017` (`apple_rtkit_polled_fail_{stage,seen,ep,status}`) for `@DjDeveloperr` on `#3336`. Arming and rebooting now.
