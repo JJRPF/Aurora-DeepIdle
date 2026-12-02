@@ -6954,3 +6954,11 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C63 (2026-12-02 07:31): `c63-long-alarm` — 240 s long-alarm control (`WAKE_S=240`, `DEADMAN=300`, `deadline=480`)
 - Reusing `t6020-main` `c6245d46aa39`, UKI `c64c142b3cd4e9fe`, `root.sfs` `e76af6b9d64ddcc8`, `boot-test.bin.port6` `8cd452070cb8f128`.
 - Created `harness/usbtest/jobs/c63-long-alarm` (`WAKE_S=240`, `DEADMAN=300`, `HARD_FAILSAFE_S=420`, `deadline=480`) to prove genuine stage-1 pass well beyond the 60 s WD2 window. Arming and rebooting now.
+- **Result (2026-12-02 07:37, `rc=0`, `wall=241.384 s`, `online 0-9`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261202-123734-c63-7.3.0-port+/`, Pi `C63 END rc=0 saved=1`):**
+  - **Stage-1 long-alarm control (`WAKE_S=240`) PASSED!** Woke automatically at `241.384 s`, all 10 CPUs online (`0-9`), NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0228 s`), rebound `brcmfmac` and pushed `C63 END rc=0 saved=1` to Pi, auto-rebooted cleanly back to Omarchy.
+
+### C64 (2026-12-02 07:46): `pinctrl_ap` fallback in `sleep.c` + `tas2764_restore_failed()` `sdz_group` guard (`t6020-main`)
+- `linux-port` (`t6020-main` `c813a64a11fc`):
+  - `drivers/soc/apple/sleep.c`: added `/soc/pinctrl@39b028000` fallback in `apple_sleep_map_pins()` for `apple,t6020-sleep` so `sleep_pins_save()` / `apple_sleep_restore_pins()` restore all AP pins (I2C0/1/2/3, SDZ, `tps6598x`, `cs42l84`, `tas2764`) on wake.
+  - `sound/soc/codecs/tas2764.c`: guarded `tas2764->sdz_group` in `tas2764_restore_failed()` to prevent the NULL dereference Oops at `0x1c`.
+- Rebuilding `Image`, `snd-soc-tas2764.ko`, `root.sfs`, and `deeptest.efi`, and arming `harness/usbtest/jobs/c64-clean-wake` (`WAKE_S=30`).
