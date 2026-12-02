@@ -6983,3 +6983,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
     - NVMe (`nvme-apple`): `ANS: on after the sleep`, `boot mode normal`, 64 MiB direct read @ `3.0 GB/s` (`0.0226 s`).
     - `ERR=8` (only benign 3x 13.5 DCP cold-stop `-62`, 1x unused `prores -5`, 3x expected `D3hot->D0` during `resume_noirq` before `apple_pcie_resume`, 1x `pstate 1`), `WARN=0`.
 
+### C67 (2026-12-02 08:24): Desktop UKI verification (`7.3.0-port+` `b97dc3fa63a8` + `aura#639` `boot-test.bin.port6` + `#3660` camera + live desktop `SLP_S2R`)
+- Built desktop UKI `omarchy_linux-aurora-port.efi` (`3ee8787be02fcb68`, `7.3.0-port+` from `t6020-main` `b97dc3fa63a8`) via `harness/usbtest/port-uki.sh`, paired with `boot-test.bin.port6` (`8cd452070cb8f128` from `aura#639` `ae08762a`).
+- Arming one-shot `OmarchyPort` boot via `aura-main-try.sh armport` to verify desktop GPU/Wi-Fi/BT/audio/camera (`#3660` ISP DART) and live desktop `SLP_S2R` wake.
+
+
