@@ -6899,6 +6899,11 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C57 (2026-12-01 20:21): `PMP_DEFER_COMMIT=0` + `jobs/c53-pci-unbind` with `sleep_notes_on()` active (`t6020-main`)
 - Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), now with `jobs/c53-pci-unbind` (`PMP_DEFER_COMMIT=0`, `PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `/boot/deeptest/postwake/` save) and `0x7e..0x83` wake breadcrumbs active. Arming and rebooting now.
+- **Result (2026-12-01 20:24, `0x6027 = 83`, `0x8308 = a5 83 00 01 bb 00 00 00`):**
+  - **Entire kernel `SLP_S2R` sleep + wake + device resume + `apple_sleep_end()` (`0x83`) completed!** Userspace hung post-thaw (likely `dd if=/dev/nvme0n1` without `timeout` while Wi-Fi was unbound and `usbtest-deadline` defaulted to 900 s), requiring manual reboot.
+
+### C58 (2026-12-01 21:50): Watchdog-hardened `c58-wake` (`deadline=240`, 180 s `sysrq-b` failsafe, Wi-Fi rebind + Pi push before `timeout 15 dd`)
+- Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`), with `jobs/c58-wake` (`deadline=240`, 180 s background `sysrq-b` failsafe, PCIe Wi-Fi rebind + Pi push BEFORE `timeout 15 dd`, `timeout 15` on `postwake` mount). Arming and rebooting now.
 - **Result (2026-12-01 20:14, `BEGIN commit` `20:13:33` -> `uptime -s` `20:14:56` = `+83 s` = 60 s WD2 + 23 s boot):**
   - Found why C52–C55 left `0x8308 = a5 7e 01 01` stale from C50: `sleep_notes_on()` in `sleep.c` checked `s->soc->derived`, whereas `t6020_sleep_soc` sets `.untested = true` (not `.derived`), so PMU scratch notes were skipped on `t6020-main`!
 
@@ -6910,3 +6915,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### C57 (2026-12-01 20:21): `PMP_DEFER_COMMIT=0` + `jobs/c53-pci-unbind` with `sleep_notes_on()` active (`t6020-main`)
 - Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), now with `jobs/c53-pci-unbind` (`PMP_DEFER_COMMIT=0`, `PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `/boot/deeptest/postwake/` save) and `0x7e..0x83` wake breadcrumbs active. Arming and rebooting now.
+- **Result (2026-12-01 20:24, `0x6027 = 83`, `0x8308 = a5 83 00 01 bb 00 00 00`):**
+  - **Entire kernel `SLP_S2R` sleep + wake + device resume + `apple_sleep_end()` (`0x83`) completed!** Userspace hung post-thaw (likely `dd if=/dev/nvme0n1` without `timeout` while Wi-Fi was unbound and `usbtest-deadline` defaulted to 900 s), requiring manual reboot.
+
+### C58 (2026-12-01 21:50): Watchdog-hardened `c58-wake` (`deadline=240`, 180 s `sysrq-b` failsafe, Wi-Fi rebind + Pi push before `timeout 15 dd`)
+- Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`), with `jobs/c58-wake` (`deadline=240`, 180 s background `sysrq-b` failsafe, PCIe Wi-Fi rebind + Pi push BEFORE `timeout 15 dd`, `timeout 15` on `postwake` mount). Arming and rebooting now.
