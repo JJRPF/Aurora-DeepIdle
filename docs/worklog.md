@@ -6976,3 +6976,10 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C66 (2026-12-02 08:09): Port G14S GPU S2R + PR #3660 (ISP DART) and test 100% zero-unbind (`c66-zero-unbind`)
 - `linux-port` (`t6020-main` `afee3e3c8b11`): ported G14S/legacy GPU idle & warm restart (`8a2a2153d682` + `e3aa4679c56e`) and applied PR `#3660` (`drivers/iommu/apple-dart.c` + `arch/arm64/boot/dts/apple/t602x-die0.dtsi`).
 - Created `harness/usbtest/jobs/c66-zero-unbind` (`UNBIND_DEVS=""`, `PCI_UNBIND=""`, `WAKE_S=30`) — GPU, Wi-Fi, BT, SDHCI, NVMe all stay bound across `SLP_S2R`. Rebuilding `Image`, `aurora.ko`, `root.sfs`, and `deeptest.efi` and arming now.
+- **Result (2026-12-02 08:15, `rc=0`, `wall=31.5195 s`, `online 0-9`, `WARN=0`, `ERR=8`, saved `/boot/deeptest/postwake/20261202-131511-c66-7.3.0-port+/`, Pi `C66 END rc=0 saved=1`):**
+  - **100% zero-unbind `SLP_S2R` PASSED!** (`t6020-main` `b97dc3fa63a8`, `boot-test.bin.port6` `8cd452070cb8f128`):
+    - G14S GPU (`aurora 406400000.gpu`): `s2r: GPU firmware idled for sleep` -> `RTKit: Initializing (protocol version 12)` -> `s2r: GPU firmware restarted warm (kick Ok(()))`.
+    - PCIe (`pcie-apple 580000000.pcie`): `pci@0,0` (Wi-Fi/BT) and `pci@1,0` (SDHCI) links restored (`link back, PWREN and PERST# cycled as at probe`); `brcmfmac` (`brcm/brcmfmac4388c0-pcie`), `hci_bcm4377`, and `sdhci-pci` all resumed (`returned 0`).
+    - NVMe (`nvme-apple`): `ANS: on after the sleep`, `boot mode normal`, 64 MiB direct read @ `3.0 GB/s` (`0.0226 s`).
+    - `ERR=8` (only benign 3x 13.5 DCP cold-stop `-62`, 1x unused `prores -5`, 3x expected `D3hot->D0` during `resume_noirq` before `apple_pcie_resume`, 1x `pstate 1`), `WARN=0`.
+
