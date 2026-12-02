@@ -6948,3 +6948,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C62 (2026-12-02 07:23): `c62-wake` — remove blocking `push` before `echo mem > /sys/power/state` (`WAKE_S=30`)
 - Reusing `t6020-main` `c6245d46aa39`, UKI `c64c142b3cd4e9fe`, `root.sfs` `e76af6b9d64ddcc8`, `boot-test.bin.port6` `8cd452070cb8f128`.
 - `harness/usbtest/jobs/c62-wake`: removes `push` calls inside the `for try` sleep loop (replacing with local `log`) so `echo +30 > wakealarm` is immediately followed by `echo mem > /sys/power/state`. Arming and rebooting now.
+- **Result (2026-12-02 07:29, `rc=0`, `wall=31.43 s`, `online 0-9`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261202-122632-c62-7.3.0-port+/`):**
+  - **Automated 30 s RTC wake passed!** Woke cleanly at `wall=31.43 s`, all 10 CPUs online (`0-9`), NVMe 64 MiB direct read @ `3.1 GB/s` (`0.0215 s`), auto-rebooted cleanly back to Omarchy with zero manual intervention.
+
+### C63 (2026-12-02 07:31): `c63-long-alarm` — 240 s long-alarm control (`WAKE_S=240`, `DEADMAN=300`, `deadline=480`)
+- Reusing `t6020-main` `c6245d46aa39`, UKI `c64c142b3cd4e9fe`, `root.sfs` `e76af6b9d64ddcc8`, `boot-test.bin.port6` `8cd452070cb8f128`.
+- Created `harness/usbtest/jobs/c63-long-alarm` (`WAKE_S=240`, `DEADMAN=300`, `HARD_FAILSAFE_S=420`, `deadline=480`) to prove genuine stage-1 pass well beyond the 60 s WD2 window. Arming and rebooting now.
