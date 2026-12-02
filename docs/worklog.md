@@ -6999,3 +6999,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C68 (2026-12-02 08:32): In-kernel `AXI2AF` tunables + live desktop UKI `SLP_S2R` verification
 - `linux-port` (`t6020-main` `9f6a4ec16f33`): mapped `T6020_AXI2AF` (`0x39a000000`) and applied the 22 `t6020_axi2af_tunables[]` RMW writes in `t6020_sleep_begin()`.
 - Rebuilt `Image` + desktop UKI (`port-uki.sh`) and arming `OmarchyPort` + `boot-test.bin.port6` (`aura#639` `ae08762a`) now.
+- **Result (2026-12-02 08:37, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
+  - Even with in-kernel `AXI2AF` tunables, live desktop UKI (`7.3.0-port+ #81` + `aura#639` `ae08762a`) still hit `0xb8` + 60 s WD2 auto-reset, whereas RAM-root C66 on the exact same kernel & Aura passed 100% zero-unbind. Running desktop bisect C69 (stopping Audio + BT + Misc while keeping Hyprland + GPU + Wi-Fi live).
