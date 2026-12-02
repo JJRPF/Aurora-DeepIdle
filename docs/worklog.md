@@ -7003,3 +7003,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
   - Even with in-kernel `AXI2AF` tunables, live desktop UKI (`7.3.0-port+ #81` + `aura#639` `ae08762a`) still hit `0xb8` + 60 s WD2 auto-reset, whereas RAM-root C66 on the exact same kernel & Aura passed 100% zero-unbind. Running desktop bisect C69 (stopping Audio + BT + Misc while keeping Hyprland + GPU + Wi-Fi live).
 - **Result (2026-12-02 08:41, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
   - C69 (Audio + BT + Misc stopped, Hyprland running) still hit `0xb8` + 60 s WD2 auto-reset. Running C70 stopping `wayland-wm@hyprland.desktop.service` via `systemd-run`.
+- **Result (2026-12-02 08:45, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
+  - C70 (`wayland-wm@hyprland.desktop.service` stopped) still hit `0xb8` + 60 s WD2 auto-reset. Diffing `lsmod` against passing RAM-root C61/C66 leaves only two extra hardware drivers on desktop: `phy_apple_dptx` and `spi_hid_apple` (`spi_hid_apple_of`). Running C71 unloading both + clearing PMU scratch before `echo mem`.
