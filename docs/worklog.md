@@ -6894,3 +6894,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C55 (2026-12-01 20:10): `0x7f..0x83` post-`0x7e` wake breadcrumbs + `0x830c..0x830f` RTKit telemetry (`t6020-main`)
 - Added `0x7f..0x83` `sleep_note()` breadcrumbs in `drivers/soc/apple/sleep.c` (`apple_sleep_report()`, `apple_sleep_late_scope_finish()`, `apple_sleep_end()`) and mirrored `apple_rtkit_polled_fail_{stage,seen,ep,status}` (or `0xaa`/`0xbb` if `stage==0`) into surviving scratch `0x830c..0x830f` in `sleep-t6020.h`.
 - Rebuilt `Image` (`LLVM=1`) and `deeptest.efi` (NO `ps_dump=1`), reusing `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`, and `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`). Arming and rebooting now.
+- **Result (2026-12-01 20:14, `BEGIN commit` `20:13:33` -> `uptime -s` `20:14:56` = `+83 s` = 60 s WD2 + 23 s boot):**
+  - Found why C52–C55 left `0x8308 = a5 7e 01 01` stale from C50: `sleep_notes_on()` in `sleep.c` checked `s->soc->derived`, whereas `t6020_sleep_soc` sets `.untested = true` (not `.derived`), so PMU scratch notes were skipped on `t6020-main`!
+
+### C56 (2026-12-01 20:16): Enable `sleep_notes_on()` for `.untested` + `PMP_DEFER_COMMIT=1` diag (`t6020-main`)
+- `drivers/soc/apple/sleep.c`: updated `sleep_notes_on()` to `(s->soc->derived || s->soc->untested)`.
+- Rebuilt `Image` (`LLVM=1`) and `deeptest.efi` (NO `ps_dump=1`), reusing `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`, and `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`). Arming and rebooting now.
