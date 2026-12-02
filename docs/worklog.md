@@ -6894,9 +6894,19 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C55 (2026-12-01 20:10): `0x7f..0x83` post-`0x7e` wake breadcrumbs + `0x830c..0x830f` RTKit telemetry (`t6020-main`)
 - Added `0x7f..0x83` `sleep_note()` breadcrumbs in `drivers/soc/apple/sleep.c` (`apple_sleep_report()`, `apple_sleep_late_scope_finish()`, `apple_sleep_end()`) and mirrored `apple_rtkit_polled_fail_{stage,seen,ep,status}` (or `0xaa`/`0xbb` if `stage==0`) into surviving scratch `0x830c..0x830f` in `sleep-t6020.h`.
 - Rebuilt `Image` (`LLVM=1`) and `deeptest.efi` (NO `ps_dump=1`), reusing `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`, and `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`). Arming and rebooting now.
+- **Result (2026-12-01 20:20, `0x6005=c7`, `0x6011..0x6017 = ee ff ff 01 00 00 20`, `0x6019..0x601c = ee ee 00 00`, `0x8308..0x830f = a5 b8 01 01 01 00 00 20`):**
+  - `sleep_notes_on()` fix worked! With `PMP_DEFER_COMMIT=1` on `t6020-main`, `apple_rtkit_sleep_idle_polled()` on T6020 PMP failed at **Stage 1 (`SET_AP_PWR_STATE(IDLE)`)** with `-ETIMEDOUT`, **`polled_seen = 0`**, and `ap_power_state = 0x20` (`ON`), even though PMP's power domain (`0x2c8`) was still ON. Posted this telemetry to `@DjDeveloperr` on `#3336`.
+
+### C57 (2026-12-01 20:21): `PMP_DEFER_COMMIT=0` + `jobs/c53-pci-unbind` with `sleep_notes_on()` active (`t6020-main`)
+- Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), now with `jobs/c53-pci-unbind` (`PMP_DEFER_COMMIT=0`, `PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `/boot/deeptest/postwake/` save) and `0x7e..0x83` wake breadcrumbs active. Arming and rebooting now.
 - **Result (2026-12-01 20:14, `BEGIN commit` `20:13:33` -> `uptime -s` `20:14:56` = `+83 s` = 60 s WD2 + 23 s boot):**
   - Found why C52–C55 left `0x8308 = a5 7e 01 01` stale from C50: `sleep_notes_on()` in `sleep.c` checked `s->soc->derived`, whereas `t6020_sleep_soc` sets `.untested = true` (not `.derived`), so PMU scratch notes were skipped on `t6020-main`!
 
 ### C56 (2026-12-01 20:16): Enable `sleep_notes_on()` for `.untested` + `PMP_DEFER_COMMIT=1` diag (`t6020-main`)
 - `drivers/soc/apple/sleep.c`: updated `sleep_notes_on()` to `(s->soc->derived || s->soc->untested)`.
 - Rebuilt `Image` (`LLVM=1`) and `deeptest.efi` (NO `ps_dump=1`), reusing `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128`, and `jobs/c54-pmp-diag` (`PMP_DEFER_COMMIT=1`). Arming and rebooting now.
+- **Result (2026-12-01 20:20, `0x6005=c7`, `0x6011..0x6017 = ee ff ff 01 00 00 20`, `0x6019..0x601c = ee ee 00 00`, `0x8308..0x830f = a5 b8 01 01 01 00 00 20`):**
+  - `sleep_notes_on()` fix worked! With `PMP_DEFER_COMMIT=1` on `t6020-main`, `apple_rtkit_sleep_idle_polled()` on T6020 PMP failed at **Stage 1 (`SET_AP_PWR_STATE(IDLE)`)** with `-ETIMEDOUT`, **`polled_seen = 0`**, and `ap_power_state = 0x20` (`ON`), even though PMP's power domain (`0x2c8`) was still ON. Posted this telemetry to `@DjDeveloperr` on `#3336`.
+
+### C57 (2026-12-01 20:21): `PMP_DEFER_COMMIT=0` + `jobs/c53-pci-unbind` with `sleep_notes_on()` active (`t6020-main`)
+- Same `t6020-main` `8e2c50a6c57c` (`7.3.0-port+`, UKI `700dd54d7b8b2999`, `root.sfs` `140153bba49bb1ec`, `boot-test.bin.port6` `8cd452070cb8f128` from `aura#639`), now with `jobs/c53-pci-unbind` (`PMP_DEFER_COMMIT=0`, `PCI_UNBIND=1`, `UNBIND_DEVS="aurora/406400000.gpu"`, `/boot/deeptest/postwake/` save) and `0x7e..0x83` wake breadcrumbs active. Arming and rebooting now.
