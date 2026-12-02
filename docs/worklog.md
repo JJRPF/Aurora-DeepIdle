@@ -6934,3 +6934,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C60 (2026-12-01 22:33): `c60-wake` — save `/boot/deeptest/postwake/` & NVMe read BEFORE PCIe rebind (`t6020-main`)
 - Reusing `t6020-main` `55274ec8de04`, UKI `e830b33ac37daf63`, `root.sfs` `e76af6b9d64ddcc8`, `boot-test.bin.port6` `8cd452070cb8f128`.
 - Created `harness/usbtest/jobs/c60-wake`: moves `rtc-selftest` before `PCI_UNBIND` (so it pushes over live Wi-Fi), and after wake runs `NVME read>` + saves `/boot/deeptest/postwake/*-c60-*` **first**, before optionally rebinding only `0000:01:00.0` (`brcmfmac`) with `timeout 10`. Arming and rebooting now.
+- **Result (2026-12-01 23:19, `0x6027 = 83`, `0x8308 = a5 83 00 01 bb 00 00 00`, `uptime -s` `23:19:32`):**
+  - Pre-flight `rtc-selftest` passed on alarm #1 (`wakealarm_left=''`, `irq_before=2 irq_after=3`, `RuntimeWatchdogUSec=1min`), and C60 reached `0x83` (`apple_sleep_end()`), yet no `/boot/deeptest/postwake/*-c60-*` was saved and it stayed down 44 min until manual reboot — either alarm #2 failed after alarm #1 or it hung right after `0x83` inside `suspend_finish()` with `wd1_saved_ctl == 0`.
+
+### C61 (2026-12-01 23:22): Post-`0x83` `suspend_finish()` breadcrumbs (`0x84..0x88`) + forced 90 s WD1 safety net + 2-alarm `rtc-selftest` (`t6020-main`)
+- `linux-port` (`t6020-main`): added `apple_sleep_note_step()` (`0x84..0x88` across `suspend_devices_and_enter()` return and `suspend_finish()`), recorded `wd1_saved_ctl` into `0x830a`, and armed 90 s WD1 in `apple_sleep_end()` when `soc->untested` so any post-`0x83` hang resets automatically.
+- Created `harness/usbtest/jobs/c61-wake`: upgrades `rtc-selftest` to **two back-to-back `+2 s` alarms** (aborts before sleeping if either alarm fails to fire or increment IRQ count) and writes userspace PMU marks `0x90..0x93` (`0x6027`/`0x8309`). Arming and rebooting now.
