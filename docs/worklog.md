@@ -7005,3 +7005,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
   - C69 (Audio + BT + Misc stopped, Hyprland running) still hit `0xb8` + 60 s WD2 auto-reset. Running C70 stopping `wayland-wm@hyprland.desktop.service` via `systemd-run`.
 - **Result (2026-12-02 08:45, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
   - C70 (`wayland-wm@hyprland.desktop.service` stopped) still hit `0xb8` + 60 s WD2 auto-reset. Diffing `lsmod` against passing RAM-root C61/C66 leaves only two extra hardware drivers on desktop: `phy_apple_dptx` and `spi_hid_apple` (`spi_hid_apple_of`). Running C71 unloading both + clearing PMU scratch before `echo mem`.
+- **Result (2026-12-02 08:49, `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
+  - C71 (`phy_apple_dptx`, `spi_hid_apple_of`, `spi_hid_apple` unloaded; PMU scratch cleared before sleep) still hit `0xb8` + 60 s WD2 (`0x6005..0x6026` byte-for-byte identical to passing RAM-root C66). Running C72 unloading `apple_sep` (Touch ID `sbio` vs RAM-root `sep`).
