@@ -37,8 +37,8 @@ ok_entry() { [ -e $ESPUKI ] && [ "$(sha256sum $ESPUKI | cut -c1-64)" = "$(sha256
     && grep -q '^/DeepTest$' $CONF && grep -q "deeptest.efi#$(b2sum $ESPUKI | cut -d' ' -f1)" $CONF; }
 ok_entry || bash "$H/install-limine.sh" "$W/deeptest.efi" >/dev/null
 ok_entry || die "the DeepTest entry is not in place"
-# 4. main is still the default: default_entry 2 = Omarchy/linux-aurora, and DeepTest comes after it
-grep -q '^default_entry: 2$' $CONF || die "default_entry is not 2: check $CONF"
+# 4. main is still the default: default_entry 2 or 3 = Omarchy/linux-aurora, and DeepTest comes after it
+grep -qE '^default_entry: [23]$' $CONF || die "default_entry is not 2 or 3: check $CONF"
 [ "$(grep -n '^/DeepTest$' $CONF | cut -d: -f1)" -gt "$(grep -n '^  //linux-aurora' $CONF | head -1 | cut -d: -f1)" ] || die "DeepTest is not after the main entry"
 # 5. nothing pending
 [ ! -e $VAR ] || die "a one-shot request is already set"

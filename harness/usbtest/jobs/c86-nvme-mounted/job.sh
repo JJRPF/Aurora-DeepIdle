@@ -115,14 +115,14 @@ echo 1 > $PM/pm_print_times
 # C86 split: usbcore.autosuspend=-1 only (no apple_sep reload)
 [ -e /sys/module/usbcore/parameters/autosuspend ] && echo -1 > /sys/module/usbcore/parameters/autosuspend
 log "C86 usbcore.autosuspend=$(cat /sys/module/usbcore/parameters/autosuspend 2>&1)"
-# C86: keep NVMe ext4 (LABEL=OMARCHY_BOOT) mounted rw across SLP_S2R
-BD_LIVE=$(timeout 10 blkid -L OMARCHY_BOOT 2>/dev/null || true)
-[ -n "$BD_LIVE" ] || BD_LIVE=$(timeout 10 findfs LABEL=OMARCHY_BOOT 2>/dev/null || true)
-if [ -n "$BD_LIVE" ] && blockdev --setrw "$BD_LIVE" && mkdir -p /mnt/nvme-live && mount -t ext4 -o rw,noatime "$BD_LIVE" /mnt/nvme-live; then
-    date > /mnt/nvme-live/deeptest/.c86-pre && sync
-    log "C86 mounted $BD_LIVE rw at /mnt/nvme-live (pre=$(cat /mnt/nvme-live/deeptest/.c86-pre))"
+# C86: keep NVMe ext4 (LABEL=OMARCHY_BOOT) mounted READ-ONLY across SLP_S2R (zero write risk)
+BD_RO=$(timeout 10 blkid -L OMARCHY_BOOT 2>/dev/null || true)
+[ -n "$BD_RO" ] || BD_RO=$(timeout 10 findfs LABEL=OMARCHY_BOOT 2>/dev/null || true)
+if [ -n "$BD_RO" ] && mkdir -p /mnt/testro && mount -t ext4 -o ro "$BD_RO" /mnt/testro; then
+    timeout 15 dd if="$BD_RO" of=/dev/null bs=1M count=64 2>&1 | tail -1 | while read l; do log "C86 pre-sleep read: $l"; done
+    log "C86 mounted $BD_RO ro at /mnt/testro"
 else
-    log "C86 mount $BD_LIVE FAILED"
+    log "C86 mount $BD_RO ro FAILED"
 fi
 [ -r /sys/kernel/debug/pm_genpd/pm_genpd_summary ] && log "C86 genpd_on: $(awk '/\ton\t|  on  /{printf "%s ", $1}' /sys/kernel/debug/pm_genpd/pm_genpd_summary)"
 nv() { ls /sys/class/nvme 2>/dev/null | wc -l; }
@@ -148,12 +148,9 @@ log "NVME dmesg> $(dmesg | grep -iE 'nvme|ans|apple-sart|pcie-apple' | tail -25 
 log "ERR> $(dmesg -l err,crit,alert,emerg | wc -l): $(dmesg -l err,crit,alert,emerg | cut -c1-130 | head -12 | tr '\n' '|')"
 log "WARN> $(dmesg | grep -cE 'WARNING:|BUG:|Oops|Call trace'): $(dmesg | grep -E 'WARNING:|BUG:|Oops' | cut -c1-140 | head -4 | tr '\n' '|')"
 timeout 15 dd if=/dev/nvme0n1 of=/dev/null bs=1M count=64 iflag=direct 2>&1 | tail -1 | while read l; do log "NVME read> $l"; done
-if mountpoint -q /mnt/nvme-live 2>/dev/null; then
-    C86_PRE=$(cat /mnt/nvme-live/deeptest/.c86-pre 2>&1 || true)
-    date > /mnt/nvme-live/deeptest/.c86-post 2>&1 && sync
-    C86_POST=$(cat /mnt/nvme-live/deeptest/.c86-post 2>&1 || true)
-    umount /mnt/nvme-live 2>&1 || true
-    log "C86 nvme-live pre='$C86_PRE' post='$C86_POST' umount=$?"
+if mountpoint -q /mnt/testro 2>/dev/null; then
+    umount /mnt/testro 2>&1 || true
+    log "C86 testro umount=$?"
 fi
 pmu_mark 0x91
 PWD_=/run/postwake; mkdir -p $PWD_; dmesg > $PWD_/dmesg.txt
