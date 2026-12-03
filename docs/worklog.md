@@ -7095,3 +7095,4 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - **Result: no wake.** Suspend entry at 16:57:59, reset, back on stock at 16:59:27 (away 194 s, no report from the test boot). PMU `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb`: the same last note (0xb8, just before the commit word) as the desktop failures. C82-C88 passed the same path without audio.
 - So the desktop failure is reproduced in RAM-root by audio open/release alone. That supports @muness / @DjDeveloperr's clk-apple-nco theory. clk_summary showed only `nco_ref` (the NCO channels are not in the debugfs summary under these names), so the job could not show the channel state directly.
 - Next: C93 = branch `t6020-nco` (DJ's #4200, `faf75a3db05f` + `ed5fc89e75af`) with the same job.
+- C93 armed 2026-12-03 17:01: t6020-nco `ed5fc89e75af` (UKI `2a69e14e3d2b1288`, root.sfs `4d73e699ec07e007`), boot-test.bin.port6, job `c93-nco-fix` (= C92's job).
