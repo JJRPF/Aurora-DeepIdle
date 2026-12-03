@@ -7104,3 +7104,11 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Saved: the postwake dir (misnamed `20261203-220359-c92-7.3.0-port+` by the job label) and `docs/postwake/c93-nco-fix-run.log`. Kernel series exported to `patches/linux-port/t6020-nco/`.
 - Next: the desktop on t6020-nco (UKI + boot-test.bin.port6), then the replies on #3336 (@muness) and #3811 (@DjDeveloperr) with the C92/C93 A/B (owner's OK before posting).
 - C94 armed 2026-12-03 17:21: live desktop on t6020-nco (port UKI `7411ff85d6772f8e`) + boot-test.bin.port6 (aura-main-try.sh armport). Replies posted on #3336 and #3811 with the C92/C93 A/B.
+
+### C94 (2026-12-03 17:20-17:27): PASS. Live desktop deep sleep on our own kernel (t6020-nco = t6020-main + #4200)
+- Port UKI `7411ff85d6772f8e` (t6020-nco `ed5fc89e75af`) + boot-test.bin.port6, one-shot via `aura-main-try.sh armport`, full Omarchy desktop with PipeWire.
+- The first try ran s2idle: the desktop's default `mem_sleep` is s2idle ("deep sleep available, not the default"). Set as in the RAM-root jobs: `mem_sleep=deep`, `apple_sleep.untested_commit=1`, `pmu_notes=1`, `apple_pmp.defer_commit=0` (desktop default Y), USB controller wakeups off, `apple_wdt suspend_timeout=120`.
+- After `pw-play` through the audio server (the step that used to break the commit): **4 of 4 deep sleeps woke cleanly** (`rtcwake -m mem`, 30 s + 3 x 45 s; `boot object resumes 0 -> 1 -> 2 -> 3 -> 4`, wall 32/52/48/47 s). After each: 10 CPUs, NVMe 64 MiB direct read 2.9 GB/s, wlan0 up, hci0 present, and audio plays again after the wake.
+- Noise: `PS prores: resync after sleep failed: -5` (known), `cs42l84 PLL lock error` x3 per wake (also on patatman's tree, C91C), and Bluetooth `hci0: Opcode 0x0c24/0x0c01/0x0c1a failed: -110` once after cycle 1 (hci0 still present).
+- Not sleep related: `speakersafetyd` crash-loops from boot on this kernel (`snd_ctl_elem_lock` on "Speaker Volume Unlock" EPERM, 10 restarts by 8 s), so the speakers are not exposed and the soak script's speakersafetyd check failed. Test sounds went to the Headphones sink only (no speaker playback). Separate issue to look at before a PR.
+- Settings still needed by hand (not for the PR): mem_sleep default, untested_commit, defer_commit=0. dmesg: `docs/postwake/c94-desktop-t6020-nco-dmesg.txt`.

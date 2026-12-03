@@ -1,0 +1,1984 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x611f0340]
+[    0.000000] Linux version 7.3.0-port+ (jjr@omarchy) (clang version 23.1.5, LLD 23.1.5) #83 SMP PREEMPT_DYNAMIC Thu Dec  3 16:53:53 EST 2026
+[    0.000000] random: crng init done
+[    0.000000] Machine model: Apple MacBook Pro (14-inch, M2 Pro, 2023)
+[    0.000000] efi: EFI v2.11 by Das U-Boot
+[    0.000000] efi: RTPROP=0x107c955c040 SMBIOS 3.0=0x107ca62e000 INITRD=0x107c9541040 MEMRESERVE=0x107c9540040 
+[    0.000000] OF: reserved mem: 0x000001000196c000..0x0000010001c7ffff (3152 KiB) nomap non-reusable asc-firmware@1000196c000
+[    0.000000] OF: reserved mem: 0x00000100009fc000..0x000001000132ffff (9424 KiB) nomap non-reusable asc-firmware@100009fc000
+[    0.000000] OF: reserved mem: 0x00000100028d4000..0x00000100028e7fff (80 KiB) nomap non-reusable asc-firmware@100028d4000
+[    0.000000] OF: reserved mem: 0x0000010000834000..0x0000010000847fff (80 KiB) nomap non-reusable asc-firmware@10000834000
+[    0.000000] OF: reserved mem: 0x00000107ce6f0000..0x00000107ce6f3fff (16 KiB) nomap non-reusable sio-firmware-data@107ce6f0000
+[    0.000000] OF: reserved mem: 0x00000107ce6f4000..0x00000107ce6f7fff (16 KiB) nomap non-reusable sio-firmware-data@107ce6f4000
+[    0.000000] OF: reserved mem: 0x00000107ce6f8000..0x00000107ce717fff (128 KiB) nomap non-reusable sio-firmware-data@107ce6f8000
+[    0.000000] OF: reserved mem: 0x00000107ce718000..0x00000107ce71bfff (16 KiB) nomap non-reusable sio-firmware-data@107ce718000
+[    0.000000] OF: reserved mem: 0x0000010001d48000..0x0000010001e3ffff (992 KiB) nomap non-reusable asc-firmware@10001d48000
+[    0.000000] OF: reserved mem: 0x00000100013e4000..0x00000100013fffff (112 KiB) nomap non-reusable asc-firmware@100013e4000
+[    0.000000] OF: reserved mem: 0x0000010006ac4000..0x000001000706ffff (5808 KiB) map non-reusable sep-firmware
+[    0.000000] OF: reserved mem: 0x00000107d2f98000..0x00000107d8743fff (89776 KiB) nomap non-reusable framebuffer@107d2f98000
+[    0.000000] OF: reserved mem: 0x00000107d0694000..0x00000107d1693fff (16384 KiB) nomap non-reusable asc-firmware@107d0694000
+[    0.000000] OF: reserved mem: 0x00000107d1694000..0x00000107d1993fff (3072 KiB) nomap non-reusable asc-firmware@107d1694000
+[    0.000000] OF: reserved mem: 0x00000107d1994000..0x00000107d2993fff (16384 KiB) nomap non-reusable asc-firmware@107d1994000
+[    0.000000] OF: reserved mem: 0x00000107d2994000..0x00000107d2c93fff (3072 KiB) nomap non-reusable asc-firmware@107d2994000
+[    0.000000] OF: reserved mem: 0x00000107d2f94000..0x00000107d2f97fff (16 KiB) nomap non-reusable region157@107d2f94000
+[    0.000000] OF: reserved mem: 0x00000107d8744000..0x00000107d8803fff (768 KiB) nomap non-reusable region95@107d8744000
+[    0.000000] OF: reserved mem: 0x00000107d8804000..0x00000107d8b63fff (3456 KiB) nomap non-reusable region94@107d8804000
+[    0.000000] OF: reserved mem: 0x00000107d8b64000..0x00000107d9b63fff (16384 KiB) nomap non-reusable region57@107d8b64000
+[    0.000000] OF: reserved mem: 0x00000107d2c94000..0x00000107d2f93fff (3072 KiB) nomap non-reusable dcp_data@107d2c94000
+[    0.000000] OF: reserved mem: 0x0000010000230000..0x0000010000833fff (6160 KiB) nomap non-reusable asc-firmware@10000230000
+[    0.000000] OF: reserved mem: 0x0000010001838000..0x000001000196bfff (1232 KiB) nomap non-reusable asc-firmware@10001838000
+[    0.000000] OF: reserved mem: 0x000001000090c000..0x00000100009fbfff (960 KiB) nomap non-reusable asc-firmware@1000090c000
+[    0.000000] OF: reserved mem: 0x00000107ce740000..0x00000107ce743fff (16 KiB) map non-reusable flash@107ce740000
+[    0.000000] OF: reserved mem: 0x00000100026e4000..0x000001000275bfff (480 KiB) map non-reusable flash@100026e4000
+[    0.000000] OF: reserved mem: 0x00000107ce71c000..0x00000107ce733fff (96 KiB) map non-reusable globals
+[    0.000000] OF: reserved mem: 0x00000107ce738000..0x00000107ce73ffff (32 KiB) map non-reusable hw-cal-a
+[    0.000000] OF: reserved mem: 0x00000107ce734000..0x00000107ce737fff (16 KiB) map non-reusable hw-cal-b
+[    0.000000] OF: reserved mem: 0x00000107fff70000..0x00000107fff73fff (16 KiB) map non-reusable uat-handoff@10
+[    0.000000] OF: reserved mem: 0x00000107fff78000..0x00000107fffb7fff (256 KiB) map non-reusable uat-pagetables@20
+[    0.000000] OF: reserved mem: 0x00000107fffb8000..0x00000107fffbbfff (16 KiB) map non-reusable uat-ttbs@30
+[    0.000000] OF: reserved mem: 0x00000107ce744000..0x00000107ce9fbfff (2784 KiB) nomap non-reusable isp-heap@0
+[    0.000000] cma: Reserved 64 MiB at 0x000001000a000000
+[    0.000000] spin-table CPUs can park: the boot object brings them back
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000010000230000-0x00000107fffbbfff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000010000230000-0x0000010000847fff]
+[    0.000000]   node   0: [mem 0x000001000090c000-0x000001000132ffff]
+[    0.000000]   node   0: [mem 0x00000100013e4000-0x00000100013fffff]
+[    0.000000]   node   0: [mem 0x0000010001838000-0x0000010001c7ffff]
+[    0.000000]   node   0: [mem 0x0000010001d48000-0x0000010001e3ffff]
+[    0.000000]   node   0: [mem 0x0000010001e40000-0x00000100027b3fff]
+[    0.000000]   node   0: [mem 0x00000100027b4000-0x0000010002b5bfff]
+[    0.000000]   node   0: [mem 0x0000010002b5c000-0x0000010006153fff]
+[    0.000000]   node   0: [mem 0x0000010006154000-0x0000010006157fff]
+[    0.000000]   node   0: [mem 0x0000010006158000-0x0000010008b1ffff]
+[    0.000000]   node   0: [mem 0x0000010008b20000-0x0000010008b8ffff]
+[    0.000000]   node   0: [mem 0x0000010008b90000-0x00000107307fffff]
+[    0.000000]   node   0: [mem 0x0000010730800000-0x0000010730803fff]
+[    0.000000]   node   0: [mem 0x0000010730804000-0x00000107c955bfff]
+[    0.000000]   node   0: [mem 0x00000107c955c000-0x00000107c957ffff]
+[    0.000000]   node   0: [mem 0x00000107c9580000-0x00000107ca62bfff]
+[    0.000000]   node   0: [mem 0x00000107ca62c000-0x00000107ca62ffff]
+[    0.000000]   node   0: [mem 0x00000107ca630000-0x00000107ce5effff]
+[    0.000000]   node   0: [mem 0x00000107ce5f0000-0x00000107ce5fffff]
+[    0.000000]   node   0: [mem 0x00000107ce600000-0x00000107ce6ebfff]
+[    0.000000]   node   0: [mem 0x00000107ce6f0000-0x00000107ce71bfff]
+[    0.000000]   node   0: [mem 0x00000107ce71c000-0x00000107ce743fff]
+[    0.000000]   node   0: [mem 0x00000107ce744000-0x00000107ce9fbfff]
+[    0.000000]   node   0: [mem 0x00000107d0694000-0x00000107d9b63fff]
+[    0.000000]   node   0: [mem 0x00000107fff70000-0x00000107fff73fff]
+[    0.000000]   node   0: [mem 0x00000107fff78000-0x00000107fffbbfff]
+[    0.000000] Initmem setup node 0 [mem 0x0000010000230000-0x00000107fffbbfff]
+[    0.000000] On node 0, zone DMA: 140 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 49 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 45 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 270 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 50 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 1830 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 14595 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 17 pages in unavailable ranges
+[    0.000000] percpu: Embedded 9 pages/cpu s104152 r8192 d35112 u147456
+[    0.000000] pcpu-alloc: s104152 r8192 d35112 u147456 alloc=9*16384
+[    0.000000] pcpu-alloc: [0] 00 [0] 01 [0] 02 [0] 03 [0] 04 [0] 05 [0] 06 [0] 07 
+[    0.000000] pcpu-alloc: [0] 08 [0] 09 
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[    0.000000] CPU features: detected: Virtualization Host Extensions
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: detected: Apple IMPDEF PMUv3 Traps
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: root=UUID=4f4d5801-524f-4f54-8000-000000000001 rw rootflags=subvol=@,x-systemd.device-timeout=0 zswap.enabled=0 rootfstype=btrfs user4k=on reserve_mem=1M:2M:oops rd.luks.name=d8d0005a-d8aa-43c5-9138-4b86c7cf0edd=root quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0 plymouth.ignore-serial-consoles apple_sleep.deep=1 pm_crumb=1 no_console_suspend ramoops.mem_name=oops ramoops.console_size=524288 ramoops.record_size=65536 ramoops.ecc=0 ramoops.dump_oops=1
+[    0.000000] Unknown kernel command line parameters "splash pm_crumb=1", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+[    0.000000] Dentry cache hash table entries: 4194304 (order: 11, 33554432 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 2097152 (order: 10, 16777216 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 31MB
+[    0.000000] software IO TLB: area num 16.
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 32MB
+[    0.000000] software IO TLB: mapped [mem 0x00000107c0400000-0x00000107c2400000] (32MB)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 2055578
+[    0.000000] mem auto-init: stack:off, heap alloc:on, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=10, Nodes=1
+[    0.000000] allocated 66322432 bytes of page_ext
+[    0.000000] Dynamic Preempt: full
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=10.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=10
+[    0.000000] RCU Tasks: Setting shift to 4 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=10.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: aic_handle_irq
+[    0.000000] Root FIQ handler: aic_handle_fiq
+[    0.000000] irq_apple_aic: Using Fast IPIs
+[    0.000000] irq_apple_aic: Initialized with 1961/4096 IRQs * 1/8 die(s), 7 FIQs, 32 vIPIs
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (hyp-virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000235] Console: colour dummy device 80x25
+[    0.000238] printk: legacy console [tty0] enabled
+[    0.000260] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=24000)
+[    0.000264] pid_max: default: 32768 minimum: 301
+[    0.000407] landlock: Up and running.
+[    0.000408] Yama: becoming mindful.
+[    0.000481] AppArmor: AppArmor initialized
+[    0.000627] Mount-cache hash table entries: 65536 (order: 5, 524288 bytes, linear)
+[    0.000636] Mountpoint-cache hash table entries: 65536 (order: 5, 524288 bytes, linear)
+[    0.000730] VFS: Finished mounting rootfs on nullfs
+[    0.001437] rcu: Hierarchical SRCU implementation.
+[    0.001439] rcu: 	Max phase no-delay instances is 400.
+[    0.001481] Timer migration: 2 hierarchy levels; 8 children per group; 2 crossnode level
+[    0.001837] Remapping and enabling EFI services.
+[    0.001948] smp: Bringing up secondary CPUs ...
+[    0.002060] Detected PIPT I-cache on CPU1
+[    0.002096] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[    0.002254] Detected PIPT I-cache on CPU2
+[    0.002285] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[    0.002417] Detected PIPT I-cache on CPU3
+[    0.002449] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[    0.002590] Detected PIPT I-cache on CPU4
+[    0.002626] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[    0.002784] Detected PIPT I-cache on CPU5
+[    0.002810] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[    0.002964] Detected PIPT I-cache on CPU6
+[    0.002990] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[    0.003154] Detected PIPT I-cache on CPU7
+[    0.003190] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[    0.003344] Detected PIPT I-cache on CPU8
+[    0.003370] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[    0.003517] Detected PIPT I-cache on CPU9
+[    0.003544] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[    0.003598] smp: Brought up 1 node, 10 CPUs
+[    0.003603] SMP: Total of 10 processors activated.
+[    0.003604] CPU: All CPU(s) started at EL2
+[    0.003605] CPU features: detected: Branch Target Identification
+[    0.003607] CPU features: detected: ARMv8.4 Translation Table Level
+[    0.003608] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.003609] CPU features: detected: Common not Private translations
+[    0.003610] CPU features: detected: CRC32 instructions
+[    0.003611] CPU features: detected: Data independent timing control (DIT)
+[    0.003612] CPU features: detected: E0PD
+[    0.003613] CPU features: detected: Enhanced Counter Virtualization
+[    0.003614] CPU features: detected: Enhanced Virtualization Traps
+[    0.003615] CPU features: detected: Fine Grained Traps
+[    0.003617] CPU features: detected: Generic authentication (IMP DEF algorithm)
+[    0.003618] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.003619] CPU features: detected: LSE atomic instructions
+[    0.003621] CPU features: detected: Privileged Access Never
+[    0.003622] CPU features: detected: RAS Extension Support
+[    0.003623] CPU features: detected: Speculation barrier (SB)
+[    0.003624] CPU features: detected: Stage-2 Force Write-Back
+[    0.003625] CPU features: detected: TLB range maintenance instructions
+[    0.003626] CPU features: detected: 4K userspace translation granule
+[    0.003627] CPU features: detected: XNX
+[    0.003629] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.003630] CPU features: detected: Known broken GICv3 SEIS implementation
+[    0.003661] alternatives: applying system-wide alternatives
+[    0.004399] CPU features: detected: ACTLR virtualization (architectural?)
+[    0.004401] CPU features: detected: x86 floating-point mode (Apple AFP)
+[    0.004402] CPU features: detected: x86 parity and adjust flags (Apple APFLG)
+[    0.004404] CPU features: detected: Matrix coprocessor (Apple AMX)
+[    0.004405] CPU features: detected: ICV_DIR_EL1 trapping
+[    0.004406] CPU features: detected: Scalar FP upper-lane preservation (Apple PRSV)
+[    0.004407] CPU features: detected: TSO memory model (Apple)
+[    0.004779] Memory: 32260160K/32889248K available (16064K kernel code, 2946K rwdata, 12352K rodata, 1664K init, 624K bss, 486096K reserved, 65536K cma-reserved)
+[    0.005102] devtmpfs: initialized
+[    0.011206] posixtimers hash table entries: 8192 (order: 3, 131072 bytes, linear)
+[    0.011236] futex hash table entries: 4096 (262144 bytes on 1 NUMA nodes, total 256 KiB, linear).
+[    0.011309] 6060 pages in range for non-PLT usage
+[    0.011310] 128940 pages in range for PLT usage
+[    0.011555] DMI: SMBIOS 3.7.0 present.
+[    0.011560] DMI: Apple Inc. MacBook Pro (14-inch, M2 Pro)/J414s, BIOS aura 1.0.0b18-gae08762a / U-Boot 2026.07-g7a366a32dc83-dirty 07/01/2026
+[    0.011573] DMI: Memory slots populated: 1/1
+[    0.012011] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.012794] DMA: preallocated 4096 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.012808] audit: initializing netlink subsys (disabled)
+[    0.012837] audit: type=2000 audit(0.012:1): state=initialized audit_enabled=0 res=1
+[    0.012847] ramoops: using module parameters
+[    0.012945] pstore: Using crash dump compression: deflate
+[    0.012947] printk: legacy console [ramoops-1] enabled
+[    0.012973] pstore: Registered ramoops as persistent store backend
+[    0.012975] ramoops: using 0x100000@0x107c5400000, ecc: 0
+[    0.025047] thermal_sys: Registered thermal governor 'fair_share'
+[    0.025050] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.025051] thermal_sys: Registered thermal governor 'step_wise'
+[    0.025052] thermal_sys: Registered thermal governor 'user_space'
+[    0.025053] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.025070] cpuidle: using governor ladder
+[    0.025084] cpuidle: using governor menu
+[    0.025200] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.025279] ASID allocator initialised with 256 entries
+[    0.025700] Serial: AMBA PL011 UART driver
+[    0.028740] /soc/dcp@289c00000/typec-routes/route@0: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+[    0.028747] /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@0
+[    0.028752] /soc/dcp@315c00000/typec-routes/route@0: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+[    0.028758] /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@0
+[    0.028763] /soc/cio@701ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+[    0.028771] /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/cio@701ac0000
+[    0.028775] /soc/usb@702280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+[    0.028780] /soc/phy@703000000: Fixed dependency cycle(s) with /soc/usb@702280000
+[    0.028783] /soc/phy@703000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+[    0.028787] /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/phy@703000000
+[    0.028792] /soc/usb@702280000: Fixed dependency cycle(s) with /soc/phy@703000000
+[    0.028795] /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/usb@702280000
+[    0.028805] /soc/dcp@289c00000/typec-routes/route@1: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+[    0.028810] /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@1
+[    0.028815] /soc/dcp@315c00000/typec-routes/route@1: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+[    0.028820] /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@1
+[    0.028825] /soc/cio@b01ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+[    0.028833] /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/cio@b01ac0000
+[    0.028837] /soc/usb@b02280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+[    0.028842] /soc/phy@b03000000: Fixed dependency cycle(s) with /soc/usb@b02280000
+[    0.028845] /soc/phy@b03000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+[    0.028849] /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/phy@b03000000
+[    0.028854] /soc/usb@b02280000: Fixed dependency cycle(s) with /soc/phy@b03000000
+[    0.028857] /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/usb@b02280000
+[    0.028866] /soc/dcp@289c00000/typec-routes/route@2: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+[    0.028871] /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@2
+[    0.028877] /soc/dcp@315c00000/typec-routes/route@2: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+[    0.028882] /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@2
+[    0.028887] /soc/cio@f01ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+[    0.028895] /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/cio@f01ac0000
+[    0.028899] /soc/usb@f02280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+[    0.028904] /soc/phy@f03000000: Fixed dependency cycle(s) with /soc/usb@f02280000
+[    0.028906] /soc/phy@f03000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+[    0.028911] /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/phy@f03000000
+[    0.028915] /soc/usb@f02280000: Fixed dependency cycle(s) with /soc/phy@f03000000
+[    0.028919] /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/usb@f02280000
+[    0.028987] /soc/pcie@580000000: Fixed dependency cycle(s) with /soc/pcie@580000000
+[    0.028990] /soc/pcie@580000000/pci@0,0: Fixed dependency cycle(s) with /soc/pcie@580000000/pci@0,0
+[    0.028997] /soc/pcie@580000000/pci@1,0: Fixed dependency cycle(s) with /soc/pcie@580000000/pci@1,0
+[    0.029020] /soc/audio-controller@39b540000: Fixed dependency cycle(s) with /soc/dcp@289c00000
+[    0.029024] /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/audio-controller@39b540000
+[    0.029070] /soc/phy@1303000000: Fixed dependency cycle(s) with /soc/dcp@289c00000
+[    0.029073] /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@1303000000
+[    0.029319] /soc/audio-controller@39b580000: Fixed dependency cycle(s) with /soc/dcp@315c00000
+[    0.029323] /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/audio-controller@39b580000
+[    0.029547] /soc/usb4-pcie-tunnel-0/pcie@730000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-0/pcie@730000000
+[    0.029553] /soc/usb4-pcie-tunnel-0/pcie@730000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-0/pcie@730000000/pci@0,0
+[    0.029615] /soc/usb4-pcie-tunnel-1/pcie@b30000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-1/pcie@b30000000
+[    0.029621] /soc/usb4-pcie-tunnel-1/pcie@b30000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-1/pcie@b30000000/pci@0,0
+[    0.029682] /soc/usb4-pcie-tunnel-2/pcie@f30000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-2/pcie@f30000000
+[    0.029689] /soc/usb4-pcie-tunnel-2/pcie@f30000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-2/pcie@f30000000/pci@0,0
+[    0.031375] /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@f03000000
+[    0.031395] /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@b03000000
+[    0.031415] /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@703000000
+[    0.036881] /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@f03000000
+[    0.036935] /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@b03000000
+[    0.036988] /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@703000000
+[    0.042517] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.042518] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.042519] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.042520] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.042521] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.042522] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.043075] iommu: Default domain type: Translated
+[    0.043076] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.045719] SCSI subsystem initialized
+[    0.045751] usbcore: registered new interface driver usbfs
+[    0.045761] usbcore: registered new interface driver hub
+[    0.045765] usbcore: registered new device driver usb
+[    0.045774] pps_core: LinuxPPS API ver. 1 registered
+[    0.045775] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.045868] efivars: Registered efivars operations
+[    0.045939] Advanced Linux Sound Architecture Driver Initialized.
+[    0.046066] NetLabel: Initializing
+[    0.046067] NetLabel:  domain hash size = 128
+[    0.046068] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.046076] NetLabel:  unlabeled traffic allowed by default
+[    0.046112] vgaarb: loaded
+[    0.046186] clocksource: Switched to clocksource arch_sys_counter
+[    0.046332] VFS: Disk quotas dquot_6.6.0
+[    0.046337] VFS: Dquot-cache hash table entries: 2048 (16384 bytes)
+[    0.046526] AppArmor: AppArmor Filesystem Enabled
+[    0.047391] NET: Registered PF_INET protocol family
+[    0.047430] IP idents hash table entries: 262144 (order: 7, 2097152 bytes, linear)
+[    0.050026] tcp_listen_portaddr_hash hash table entries: 16384 (order: 4, 262144 bytes, linear)
+[    0.050049] Table-perturb hash table entries: 65536 (order: 4, 262144 bytes, linear)
+[    0.050071] TCP established hash table entries: 262144 (order: 7, 2097152 bytes, linear)
+[    0.050344] TCP bind hash table entries: 65536 (order: 7, 2097152 bytes, linear)
+[    0.050442] TCP: Hash tables configured (established 262144 bind 65536)
+[    0.050480] MPTCP token hash table entries: 32768 (order: 6, 786432 bytes, linear)
+[    0.050527] UDP hash table entries: 16384 (order: 6, 1048576 bytes, linear)
+[    0.050641] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.050736] RPC: Registered named UNIX socket transport module.
+[    0.050737] RPC: Registered udp transport module.
+[    0.050737] RPC: Registered tcp transport module.
+[    0.050738] RPC: Registered tcp-with-tls transport module.
+[    0.050738] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.050740] PCI: CLS 0 bytes, default 64
+[    0.050816] Trying to unpack rootfs image as initramfs...
+[    0.054883] kvm [1]: nv: 571 coarse grained trap handlers
+[    0.054988] kvm [1]: nv: 710 fine grained trap handlers
+[    0.055056] kvm [1]: IPA Size Limit: 42 bits
+[    0.055066] kvm [1]: Non-architectural vgic, tainting kernel
+[    0.055068] kvm [1]: GICv3: no GICV resource entry
+[    0.055068] kvm [1]: disabling GICv2 emulation
+[    0.055069] kvm [1]: GICv3 sysreg trapping enabled ([G0G1D], reduced performance)
+[    0.055097] kvm [1]: GIC system register CPU interface enabled
+[    0.055107] kvm [1]: vgic interrupt IRQ33
+[    0.055138] kvm [1]: VHE mode initialized successfully
+[    0.057546] Initialise system trusted keyrings
+[    0.057581] workingset: timestamp_bits=46 (anon: 41) max_order=21 bucket_order=0 (anon: 0)
+[    0.057948] NFS: Registering the id_resolver key type
+[    0.057955] Key type id_resolver registered
+[    0.057956] Key type id_legacy registered
+[    0.057960] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.057963] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.058076] cryptd: max_cpu_qlen set to 1000
+[    0.065577] NET: Registered PF_ALG protocol family
+[    0.065580] Key type asymmetric registered
+[    0.065581] Asymmetric key parser 'x509' registered
+[    0.065581] Asymmetric key parser 'pkcs8' registered
+[    0.065593] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 247)
+[    0.065628] io scheduler mq-deadline registered
+[    0.065629] io scheduler kyber registered
+[    0.065637] io scheduler bfq registered
+[    0.067045] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.069221] apple-pmgr-misc 28e20c000.power-management: PMP manages fabric and DCS p-states
+[    0.070085] apple-sleep 28e080000.sleep-controller: sleep data derived for this SoC, untested: deep sleep is offered (apple_sleep.deep=1), and a sleep stops before the commit (dry run)
+[    0.070087] apple-sleep 28e080000.sleep-controller: deep sleep available, not the default: boot object resumes 0
+[    0.070557] aurora: boot chain unverified, advisory (3 measurements, last stage stage2/off, stage1 dev, uefi secure boot unknown, lockdown from it: no)
+[    0.071469] apple-pmgr-pwrstate 28e080000.power-management:power-controller@240: always-on domain atc3_common is off at boot, turning it on
+[    0.071667] apple-pmgr-pwrstate 28e080000.power-management:power-controller@278: always-on domain atc0_pcie is off at boot, turning it on
+[    0.071741] apple-pmgr-pwrstate 28e080000.power-management:power-controller@288: always-on domain atc1_pcie is off at boot, turning it on
+[    0.071815] apple-pmgr-pwrstate 28e080000.power-management:power-controller@298: always-on domain atc2_pcie is off at boot, turning it on
+[    0.071885] apple-pmgr-pwrstate 28e080000.power-management:power-controller@2a8: always-on domain atc3_pcie is off at boot, turning it on
+[    0.076120] apple-pmgr-pwrstate 29e280000.power-management:power-controller@78: always-on domain msg is off at boot, turning it on
+[    0.076312] apple-pmgr-pwrstate 29e280000.power-management:power-controller@a8: always-on domain atc3_usb_aon is off at boot, turning it on
+[    0.078709] 39b200000.serial: ttySAC0 MMIO32:0x000000039b200000 (irq = 55, base_baud = 0) is a APPLE S5L
+[    0.079227] apple-dart 285800000.iommu: params 1e313020 31221403 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.079948] apple-dart 285810000.iommu: params 2e313048 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+[    0.080346] apple-dart 285820000.iommu: params 2e313044 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+[    0.080559] platform 284000000.ane: Adding to iommu group 0
+[    0.080906] apple-dart 28e300000.iommu: params 0e311020 31122003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 000001e7/000001e7, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.081035] platform 28e700000.pmp: Adding to iommu group 1
+[    0.081374] apple-dart 2a6808000.iommu: params 3e312020 31111003 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+[    0.081500] platform 2a6980000.dma-controller: Adding to iommu group 2
+[    0.081520] platform 2a6c00000.aop: Adding to iommu group 3
+[    0.081874] apple-dart 2a9808000.iommu: params 1e311020 31111007 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 0000001a/0000001a, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.082076] platform 2a9400000.mtp: still using legacy "apple,dma-range" property
+[    0.082092] platform 2a9400000.mtp: Adding to iommu group 4
+[    0.082384] apple-dart 3860e8000.iommu: params 1e311020 31121003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.082657] apple-dart 3860e8000.iommu: PM domain pmp-isp-sys will not be powered off
+[    0.082727] apple-dart 3860f4000.iommu: params 2e311020 30110063 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables, 0 bypass streams, CTC flush off
+[    0.083070] apple-dart 3860fc000.iommu: params 6e311020 30110063 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables, 0 bypass streams, CTC flush off
+[    0.083334] platform 384000000.isp: Adding to iommu group 5
+[    0.083674] apple-dart 389304000.iommu: params 5e313010 3011007b 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 000001e1/000001e1, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.084112] platform 389c00000.dcp: Adding to iommu group 6
+[    0.084623] apple-dart 594000000.iommu: params 9e313020 30110003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.084960] apple-dart 595000000.iommu: params 9e313020 30110003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.085308] apple-dart 287010000.iommu: params 2e313036 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+[    0.085454] platform 287080000.avd: Adding to iommu group 7
+[    0.086523] platform 315c00000.dcp: Adding to iommu group 8
+[    0.086770] apple-dart 39b008000.iommu: params be313024 31221003 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+[    0.086916] platform 39b400000.dma-controller: Adding to iommu group 9
+[    0.087048] platform 39bc00000.sio: Adding to iommu group 10
+[    0.087326] apple-dart 702f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.087674] apple-dart 702f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.087968] platform 702280000.usb: Adding to iommu group 11
+[    0.088117] apple-dart b02f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.088468] apple-dart b02f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.088773] platform b02280000.usb: Adding to iommu group 12
+[    0.088913] apple-dart f02f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.089264] apple-dart f02f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+[    0.089584] platform f02280000.usb: Adding to iommu group 13
+[    0.089874] [drm] Initialized simpledrm 1.0.0 for 107d2f98000.framebuffer on minor 0
+[    0.100956] Console: switching to colour frame buffer device 189x61
+[    0.115539] simple-framebuffer 107d2f98000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.120257] mousedev: PS/2 mouse device common for all mice
+[    0.120493] device-mapper: uevent: version 1.0.3
+[    0.120528] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.121330] hid: raw HID events driver (C) Jiri Kosina
+[    0.122436] watchdog: NMI not fully supported
+[    0.122437] watchdog: Hard watchdog permanently disabled
+[    0.122604] hw perfevents: enabled with apple_blizzard_pmu PMU driver, 10 (0,000003ff) counters available
+[    0.122750] hw perfevents: enabled with apple_avalanche_pmu PMU driver, 10 (0,000003ff) counters available
+[    0.123467] Initializing XFRM netlink socket
+[    0.123486] NET: Registered PF_INET6 protocol family
+[    0.123709] Segment Routing with IPv6
+[    0.123714] In-situ OAM (IOAM) with IPv6
+[    0.123730] mip6: Mobile IPv6
+[    0.123733] NET: Registered PF_PACKET protocol family
+[    0.123782] Key type dns_resolver registered
+[    0.125739] registered taskstats version 1
+[    0.125903] Loading compiled-in X.509 certificates
+[    0.127170] Key type .fscrypt registered
+[    0.127171] Key type fscrypt-provisioning registered
+[    0.127193] Key type encrypted registered
+[    0.127194] AppArmor: AppArmor sha256 policy hashing enabled
+[    0.130437] platform soc:display-subsystem: Adding to iommu group 14
+[    0.131333] platform 289c00000.dcp: Adding to iommu group 15
+[    0.179773] clk: Disabling unused clocks
+[    0.179783] PM: genpd: Disabling unused power domains
+[    0.180244] ALSA device list:
+[    0.180246]   No soundcards found.
+[    0.198479] Freeing initrd memory: 31024K
+[    0.198634] Freeing unused kernel memory: 1664K
+[    0.214892] Checked W+X mappings: passed, no W+X pages found
+[    0.214897] Run /init as init process
+[    0.214898]   with arguments:
+[    0.214899]     /init
+[    0.214900]     splash
+[    0.214900]   with environment:
+[    0.214901]     HOME=/
+[    0.214902]     TERM=linux
+[    0.214902]     pm_crumb=1
+[    0.218240] systemd[1]: System time advanced to built-in epoch: Tue 2026-11-10 14:39:46 UTC
+[    0.226239] systemd[1]: Failed to drop FS_IMMUTABLE_FL from LoaderSystemToken EFI variable, ignoring: Read-only file system
+[    0.226241] systemd[1]: Failed to reduce access mode of LoaderSystemToken EFI variable, ignoring: Read-only file system
+[    0.226600] systemd[1]: Successfully made /usr/ read-only.
+[    0.229494] systemd[1]: systemd 262.2-1-arch running in system mode (+PAM +AUDIT -SELINUX +APPARMOR -IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +LIBARCHIVE)
+[    0.229504] systemd[1]: Detected architecture arm64.
+[    0.229505] systemd[1]: Running in initrd.
+[    0.229674] systemd[1]: Initializing machine ID from random generator.
+[    0.229731] systemd[1]: No hostname configured, using default hostname.
+[    0.229757] systemd[1]: Hostname set to <archlinux>.
+[    0.255701] systemd[1]: Queued start job for default target Initrd Default Target.
+[    0.262997] systemd[1]: Created slice Slice /system/systemd-cryptsetup.
+[    0.263028] systemd[1]: Expecting device /dev/disk/by-uuid/4f4d5801-524f-4f54-8000-000000000001...
+[    0.263033] systemd[1]: Expecting device /dev/disk/by-uuid/d8d0005a-d8aa-43c5-9138-4b86c7cf0edd...
+[    0.263049] systemd[1]: Reached target Slice Units.
+[    0.263058] systemd[1]: Reached target Swaps.
+[    0.263066] systemd[1]: Reached target Timer Units.
+[    0.263127] systemd[1]: Listening on Journal Socket (/dev/log).
+[    0.263176] systemd[1]: Listening on Journal Sockets.
+[    0.263215] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+[    0.263250] systemd[1]: Listening on udev Kernel Socket.
+[    0.263318] systemd[1]: Listening on udev Varlink Socket.
+[    0.263327] systemd[1]: Reached target Socket Units.
+[    0.263868] systemd[1]: Starting Create List of Static Device Nodes...
+[    0.265043] systemd[1]: Starting Journal Service...
+[    0.265530] systemd[1]: Starting Load Kernel Modules...
+[    0.265539] systemd[1]: TPM PCR OS Separator skipped, unmet condition check ConditionSecurity=measured-os
+[    0.265549] systemd[1]: TPM PCR Barrier (initrd) skipped, unmet condition check ConditionSecurity=measured-os
+[    0.265561] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+[    0.265572] systemd[1]: TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionSecurity=measured-os
+[    0.265918] systemd[1]: Starting Coldplug All udev Devices...
+[    0.266216] systemd[1]: Starting Virtual Console Setup...
+[    0.269864] systemd[1]: Finished Create List of Static Device Nodes.
+[    0.271098] cpu cpu0: EM: created perf domain
+[    0.271557] apple-display-crossbar 70304c000.mux: Switched dpphy to disconnected state
+[    0.271566] apple-display-crossbar 70304c000.mux: Switched dpin0 to disconnected state
+[    0.271573] apple-display-crossbar 70304c000.mux: Switched dpin1 to disconnected state
+[    0.271636] systemd[1]: Starting Create Static Device Nodes in /dev...
+[    0.271640] apple-display-crossbar b0304c000.mux: Switched dpphy to disconnected state
+[    0.271647] apple-display-crossbar b0304c000.mux: Switched dpin0 to disconnected state
+[    0.271654] apple-display-crossbar b0304c000.mux: Switched dpin1 to disconnected state
+[    0.271721] cpu cpu4: EM: created perf domain
+[    0.272100] cpu cpu7: EM: created perf domain
+[    0.272101] energy_model: updating cpu0 cpu_cap=522 old capacity=756
+[    0.272358] apple-display-crossbar f0304c000.mux: Switched dpphy to disconnected state
+[    0.272365] apple-display-crossbar f0304c000.mux: Switched dpin0 to disconnected state
+[    0.272370] apple-display-crossbar f0304c000.mux: Switched dpin1 to disconnected state
+[    0.272422] apple-display-crossbar 130304c000.mux: Switched dpphy to disconnected state
+[    0.272427] apple-display-crossbar 130304c000.mux: Switched dpin0 to disconnected state
+[    0.272433] apple-display-crossbar 130304c000.mux: Switched dpin1 to disconnected state
+[    0.272776] usbcore: registered new interface driver usbhid
+[    0.272778] usbhid: USB HID core driver
+[    0.273008] rtkit-helper 2a9400000.mtp: RTKit: Initializing (protocol version 12)
+[    0.273500] platform 2a9b30000.input: still using legacy "apple,dma-range" property
+[    0.273668] platform 2a9b30000.input: Adding to iommu group 4
+[    0.274454] apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+[    0.274619] systemd[1]: Finished Virtual Console Setup.
+[    0.274676] systemd-journald[132]: Collecting audit messages is disabled.
+[    0.274883] systemd[1]: Finished Create Static Device Nodes in /dev.
+[    0.274970] systemd[1]: Reached target Preparation for Local File Systems.
+[    0.274976] systemd[1]: Reached target Local File Systems.
+[    0.275173] macsmc 2a2400000.smc: RTKit: Initializing (protocol version 12)
+[    0.275271] apple_pmp 28e700000.pmp: PMP firmware and endpoint ready
+[    0.275496] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+[    0.280018] systemd[1]: Finished Load Kernel Modules.
+[    0.282538] systemd[1]: Started Journal Service.
+[    0.328560] macsmc-gpio macsmc-gpio: First GPIO key: gP01 (0x67503031)
+[    0.331504] macsmc-hwmon macsmc-hwmon: temperature-Tg04 unavailable (-5), temp5 hidden
+[    0.332228] macsmc-hwmon macsmc-hwmon: temperature-Tg05 unavailable (-5), temp6 hidden
+[    0.332361] macsmc-hwmon macsmc-hwmon: temperature-Tg0C unavailable (-5), temp7 hidden
+[    0.334373] macsmc-hwmon macsmc-hwmon: temperature-Tg0D unavailable (-5), temp8 hidden
+[    0.335213] macsmc-hwmon macsmc-hwmon: temperature-Te00 unavailable (-5), temp10 hidden
+[    0.335428] macsmc-hwmon macsmc-hwmon: temperature-Te01 unavailable (-5), temp11 hidden
+[    0.335633] macsmc-hwmon macsmc-hwmon: temperature-Te02 unavailable (-5), temp12 hidden
+[    0.337244] macsmc-hwmon macsmc-hwmon: temperature-Tp0G unavailable (-5), temp25 hidden
+[    0.337518] macsmc-hwmon macsmc-hwmon: temperature-Tp0H unavailable (-5), temp26 hidden
+[    0.337690] macsmc-hwmon macsmc-hwmon: temperature-Tp0I unavailable (-5), temp27 hidden
+[    0.337960] macsmc-hwmon macsmc-hwmon: temperature-Tp0K unavailable (-5), temp28 hidden
+[    0.338233] macsmc-hwmon macsmc-hwmon: temperature-Tp0L unavailable (-5), temp29 hidden
+[    0.338312] macsmc-hwmon macsmc-hwmon: temperature-Tp0M unavailable (-5), temp30 hidden
+[    0.338482] macsmc-hwmon macsmc-hwmon: temperature-Tp0O unavailable (-5), temp31 hidden
+[    0.338754] macsmc-hwmon macsmc-hwmon: temperature-Tp0P unavailable (-5), temp32 hidden
+[    0.339026] macsmc-hwmon macsmc-hwmon: temperature-Tp0Q unavailable (-5), temp33 hidden
+[    0.339198] macsmc-hwmon macsmc-hwmon: temperature-Tp0S unavailable (-5), temp34 hidden
+[    0.339471] macsmc-hwmon macsmc-hwmon: temperature-Tp0T unavailable (-5), temp35 hidden
+[    0.339746] macsmc-hwmon macsmc-hwmon: temperature-Tp0U unavailable (-5), temp36 hidden
+[    0.348467] macsmc-hwmon macsmc-hwmon: CPU0 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+[    0.348471] macsmc-hwmon macsmc-hwmon: CPU4 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+[    0.348472] macsmc-hwmon macsmc-hwmon: CPU7 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+[    0.348722] rtkit-helper 2a9400000.mtp: RTKit: syslog message: stm_cr.c:98: ST management interface configuration completed
+[    0.348725] rtkit-helper 2a9400000.mtp: RTKit: syslog message: stm.c:97: ST management ready
+[    0.348753] dockchannel-hid 2a9b30000.input: Interface stm is now ready
+[    0.349003] hid-generic 0019:0000:0000.0001: hidraw0: HOST HID v0.00 Device [Apple MTP stm] on 2a9b30000.input-3 (stm)
+[    0.373956] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_iface.c:212: Grape interface configuration completed
+[    0.374337] input: Apple MTP multi-touch Force Click as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0002/input/input1
+[    0.374540] magicmouse 0019:05AC:0352.0002: initialised MTP haptics
+[    0.374605] input: Apple MTP multi-touch as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0002/input/input0
+[    0.374753] magicmouse 0019:05AC:0352.0002: input,hidraw1: HOST HID v2.70 Mouse [Apple MTP multi-touch] on 2a9b30000.input-1 (multi-touch)
+[    0.374862] rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_cr.c:78: Keyboard interface configuration completed
+[    0.374875] rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard.c:75: Keyboard ready
+[    0.374883] dockchannel-hid 2a9b30000.input: Interface keyboard is now ready
+[    0.375098] input: Apple MTP keyboard as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0003/input/input2
+[    0.409448] apple 0019:05AC:0352.0003: input,hidraw2: HOST HID v2.70 Keyboard [Apple MTP keyboard] on 2a9b30000.input-2 (keyboard)
+[    0.409604] dockchannel-hid 2a9b30000.input: Interface actuator is now ready
+[    0.409731] rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator_cr.c:88: Actuator interface configuration completed
+[    0.409757] rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator.c:72: Actuator ready
+[    0.409880] hid-apple-mtp-haptic 0019:05AC:0352.0004: hidraw3: HOST HID v2.70 Device [Apple MTP actuator] on 2a9b30000.input-4 (actuator)
+[    0.409977] rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator_cr.c:137: Intercepted 0x21 click handoff: 00
+[    0.410201] rtkit-helper 2a9400000.mtp: RTKit: syslog message: accel_cr.c:78: Accel interface configuration completed
+[    0.410213] rtkit-helper 2a9400000.mtp: RTKit: syslog message: accel.c:72: Accel ready
+[    0.410245] dockchannel-hid 2a9b30000.input: Interface tp_accel is now ready
+[    0.410546] hid-generic 0019:05AC:0352.0005: hidraw4: HOST HID v2.70 Device [Apple MTP tp_accel] on 2a9b30000.input-5 (tp_accel)
+[    0.435855] apple-sio 39bc00000.sio: RTKit: Initializing (protocol version 12)
+[    0.439588] apple-sio 39bc00000.sio: SIO protocol v9
+[    0.456310] rtkit-helper 2a9400000.mtp: RTKit: syslog message: afe_transport.c:143: Z2 AFE transport initialized
+[    0.456342] rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:151: [Touch]: AFE transport initialization complete
+[    0.456346] rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:153: [Touch]: Touch initialized
+[    0.456558] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:88: Touch Reset Ext Request: OK
+[    0.470157] apple_pmp 28e700000.pmp: RTKit: syslog message: io.cpp:41: PMP started
+[    0.481049] appledrm: loading out-of-tree module taints kernel.
+[    0.489178] appledrm: unknown parameter 'show_notch' ignored
+[    0.510438] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[    0.518778] apple-display-crossbar 130304c000.mux: Switched dpphy to dispext0,0
+[    0.519254] apple-dcp 289c00000.dcp: typec_mux_set() returned: 0
+[    0.521208] apple-dcp 389c00000.dcp: Detected display with notch of 74 pixel (shown)
+[    0.521384] apple-dcp 389c00000.dcp: panel ADT: parsed, panel node absent, dimensions 302x196 mm
+[    0.521387] apple-dcp 389c00000.dcp: panel EDR headroom up to 16.000
+[    0.521560] platform 389c00000.dcp:piodma: Adding to iommu group 16
+[    0.521927] apple-dcp 389c00000.dcp: RTKit: Initializing (protocol version 12)
+[    0.522042] apple-dcp 389c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d2ecc000 -> iomem: ffff800087a60000
+[    0.522082] apple-dcp 389c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff800087960000
+[    0.523354] apple-dcp 389c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff800087750000
+[    0.523480] apple-drm soc:display-subsystem: bound 389c00000.dcp (ops dcp_comp_ops [appledrm])
+[    0.523561] apple-dcp 289c00000.dcp: DCP index:1 dptx target phy: 3 dptx die: 0
+[    0.523573] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2611: IOMFB LACS_ERROR: DCP took too long to respond to LAS stats
+[    0.523686] platform 289c00000.dcp:piodma: Adding to iommu group 17
+[    0.523869] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2646: IOMFB: BLM LTS data hasn't been read in more than 10 secs
+[    0.524104] apple-dcp 289c00000.dcp: RTKit: Initializing (protocol version 12)
+[    0.524297] apple-dcp 289c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d2bcc000 -> iomem: ffff800087b10000
+[    0.524324] apple-dcp 289c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff800087748000
+[    0.526273] apple-dcp 289c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff80008794c000
+[    0.526429] apple-drm soc:display-subsystem: bound 289c00000.dcp (ops dcp_comp_ops [appledrm])
+[    0.526701] input: Apple HDMI HDMI/DP as /devices/platform/soc/39b540000.audio-controller/sound/card8/input3
+[    0.526993] apple-drm soc:display-subsystem: bound 39b540000.audio-controller (ops dcpaud_comp_ops [appledrm])
+[    0.527041] apple-dcp 315c00000.dcp: DCP index:2 dptx target phy: 0 dptx die: 0
+[    0.527140] platform 315c00000.dcp:piodma: Adding to iommu group 18
+[    0.527495] apple-dcp 315c00000.dcp: RTKit: Initializing (protocol version 12)
+[    0.527758] apple-dcp 315c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d18cc000 -> iomem: ffff800087b40000
+[    0.527785] apple-dcp 315c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff800087970000
+[    0.529804] apple-dcp 315c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff8000876b0000
+[    0.530030] apple-drm soc:display-subsystem: bound 315c00000.dcp (ops dcp_comp_ops [appledrm])
+[    0.530586] input: Apple USB-C DisplayPort HDMI/DP as /devices/platform/soc/39b580000.audio-controller/sound/card9/input4
+[    0.530706] apple-drm soc:display-subsystem: bound 39b580000.audio-controller (ops dcpaud_comp_ops [appledrm])
+[    0.534740] apple-dcp 389c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff0065c000
+[    0.534784] apple-dcp 389c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+[    0.535962] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+[    0.536002] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+[    0.536011] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+[    0.536044] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1864: start_ios_gated: trigger pending HPD notification
+[    0.536084] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:0
+[    0.539198] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+[    0.540381] apple-dcp 389c00000.dcp: RTKit: syslog message: ableCompensator.cpp:903: IOMFB setup_table: Could not find table 'display-backlight-compensation-v1' in registry. Using default table.
+[    0.540638] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+[    0.540726] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+[    0.541023] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+[    0.541858] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+[    0.542085] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+[    0.542161] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+[    0.542585] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[    0.542611] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[    0.543212] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[    0.543485] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[    0.543731] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[    0.546651] apple-dcp 315c00000.dcp: AFK[ep:20]: new service system on channel 1
+[    0.546724] apple-dcp 315c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 3
+[    0.546738] apple-dcp 289c00000.dcp: AFK[ep:20]: new service system on channel 1
+[    0.546864] apple-dcp 289c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 3
+[    0.549146] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[    0.549936] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[    0.550334] apple-dcp 389c00000.dcp: AFK[ep:20]: new service system on channel 5
+[    0.550558] apple-dcp 389c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 7
+[    0.550942] rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:382: Calibration blob 'TCAL' updated
+[    0.550946] apple-dcp 389c00000.dcp: RTKit: syslog message: dpointInterface.cpp:606: [AFK][AFKMailboxSharedMemoryEndpointInterface:#62] if:1 inCmd:0 inResp:0 outRepErr:0 outCmdErr:0 t:431073935
+[    0.550949] apple-dcp 389c00000.dcp: RTKit: syslog message: dpointInterface.cpp:606: [AFK][AFKMailboxSharedMemoryEndpointInterface:#65] if:3 inCmd:0 inResp:0 outRepErr:0 outCmdErr:0 t:431075599
+[    0.553045] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[    0.553081] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[    0.566348] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[    0.567834] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=0
+[    0.567838] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[    0.567841] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[    0.567844] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.567846] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.567852] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.567855] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.568112] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.568114] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.568117] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.568119] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[    0.570214] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:12
+[    0.571144] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2611: IOMFB LACS_ERROR: DCP took too long to respond to LAS stats
+[    0.571453] apple-dcp 389c00000.dcp: DCP booted
+[    0.572108] apple-dcp 389c00000.dcp: DCP is_main_display: 1
+[    0.572113] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:12
+[    0.575652] rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:382: Calibration blob 'FCAL' updated
+[    0.586918] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[    0.588418] nvme nvme0: passthrough uses implicit buffer lengths
+[    0.590873]  nvme0n1: p1 p2 p3 p4 p5 p6 p7
+[    0.628981] aurora: GPU memory limits: device 21222 MiB, per client 15837 MiB (0 = none)
+[    0.628997] aurora 406400000.gpu: Probing...
+[    0.629055] aurora 406400000.gpu: MMU: Initializing...
+[    0.629091] aurora 406400000.gpu: MMU: Initializing kernel page table
+[    0.629104] aurora 406400000.gpu: MMU: Creating kernel page tables
+[    0.629134] aurora 406400000.gpu: MMU: Kernel page tables created
+[    0.639198] aurora 406400000.gpu: MMU: Initializing TTBs
+[    0.639204] aurora 406400000.gpu: MMU: initialized
+[    0.639207] aurora 406400000.gpu: GPU ID registers: 0x6031100 0x60602 0x21020a 0x40404 0x1320311 0x400c1802
+[    0.639215] aurora 406400000.gpu: Core masks: [
+                   0x7bdef,
+                   0x0,
+                   0x0,
+               ]
+[    0.639225] aurora 406400000.gpu: GPU Information:
+[    0.639227] aurora 406400000.gpu:   Type: G14S
+[    0.639229] aurora 406400000.gpu:   Clusters: 2
+[    0.639231] aurora 406400000.gpu:   Cores: 10 (20)
+[    0.639233] aurora 406400000.gpu:   Frags: 10 (20)
+[    0.639234] aurora 406400000.gpu:   GPs: 4 (8)
+[    0.639235] aurora 406400000.gpu:   Core masks: [
+                   0x1ef,
+                   0x1ef,
+               ]
+[    0.639237] aurora 406400000.gpu:   Active cores: 16
+[    0.639238] aurora 406400000.gpu: Getting configuration from device tree...
+[    0.639333] aurora 406400000.gpu: Dynamic configuration fetched
+[    0.639843] aurora 406400000.gpu: !!! Hwdata A match
+[    0.639861] aurora 406400000.gpu: !!! Hwdata B match
+[    0.640102] aurora 406400000.gpu: !!! Globals match
+[    0.642477] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[    0.642899] [drm] Initialized aurora 1.0.0 for 406400000.gpu on minor 2
+[    0.702892] rtkit-helper 2a9400000.mtp: RTKit: syslog message: afe_transport.c:177: afe_transport_start() Z2 running
+[    0.702917] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr.c:216: [TPM] Mac Power Manager State Machine Started
+[    0.702922] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:128: Touch interface ready
+[    0.702934] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:143: Touch MT ready
+[    0.702960] dockchannel-hid 2a9b30000.input: Interface multi-touch is now ready
+[    0.703312] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:286: Sending Cumulus Report to enter Dependent Mode (9A)
+[    0.839556] apple_aop 2a6c00000.aop: RTKit: Initializing (protocol version 12)
+[    0.841509] apple_aop 2a6c00000.aop: RTKit: syslog message: AOP_oslog_init.cpp:96: Start AOP OSLog init
+[    0.841843] apple_aop 2a6c00000.aop: RTKit: syslog message: P_os_log_support.cpp:60: AOP os log initialized
+[    0.864305] apple_aop 2a6c00000.aop: RTKit: syslog message: ALSVD6286.cpp:80: [ALS1] VD6286 device found. Calibration Override:0
+[    0.880682] EXT4-fs (nvme0n1p5): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[    0.885133] EXT4-fs (nvme0n1p5): mounted filesystem 4f4d5801-424f-4f54-8000-000000000001 r/w with ordered data mode. Quota mode: none.
+[    0.900966] apple_aop 2a6c00000.aop: RTKit: syslog message: iggerController.cpp:129: VoiceTrig ready!! <AppleAOPVoiceTriggerController v240.2 built: Jun 30 202317:4
+[    0.901770] apple_aop 2a6c00000.aop: RTKit: syslog message: SPU_init.cpp:320: ===( AOP IS READY )===
+[    0.904289] omarchy-mac-encrypt[308]: omarchy-mac-encrypt: phase=finished without a usable throwaway key; leaving unlock to sd-encrypt
+[    0.914845] EXT4-fs (nvme0n1p5): unmounting filesystem 4f4d5801-424f-4f54-8000-000000000001.
+[    1.575168] apple-dcp 289c00000.dcp: AFK[ep:23]: new service disp0-service on channel 1
+[    1.575193] apple-dcp 315c00000.dcp: AFK[ep:23]: new service disp0-service on channel 1
+[    1.584706] apple-dcp 289c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 1
+[    1.584738] apple-dcp 315c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 1
+[    1.584823] apple-dcp 315c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 3
+[    1.585221] apple-dcp 289c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff00027000
+[    1.585227] apple-dcp 289c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+[    1.585238] apple-dcp 315c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff00027000
+[    1.585243] apple-dcp 315c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+[    1.585249] apple-dcp 289c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 3
+[    1.586754] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+[    1.586834] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+[    1.586838] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+[    1.586843] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+[    1.586912] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+[    1.586917] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+[    1.589974] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+[    1.590026] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+[    1.591010] apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+[    1.591147] apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+[    1.592582] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+[    1.592668] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+[    1.592779] apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+[    1.592854] apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+[    1.594873] apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 2 -> 1
+[    1.594878] apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 2 -> 1
+[    1.595033] apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[    1.595037] apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[    1.595735] apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[    1.595740] apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[    1.596199] apple-dcp 315c00000.dcp: DCP booted
+[    1.596204] apple-dcp 289c00000.dcp: DCP booted
+[    1.596386] apple-dcp 315c00000.dcp: DCP is_main_display: 0
+[    1.596393] apple-dcp 289c00000.dcp: DCP is_main_display: 0
+[    1.596418] apple-dcp 289c00000.dcp: dcp_fixed_hdmi_reconnect: DP2HDMI HPD connected:0
+[    1.596433] apple-dcp 289c00000.dcp: dcp_hotplug() connected:0 valid_mode:0 nr_modes:0
+[    1.596694] apple-dcp 289c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:1962: IOMFB: swap_submit_dcp: swallowed swap ID 2 as fControllerPowerState is 0 for External Display
+[    1.596700] apple-dcp 289c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:1967: IOMFB: swap_submit_dcp: swallowed swap ID 2 as timinsg are not enabled for External Display
+[    1.597241] apple-dcp 289c00000.dcp: dcp_poweroff() done
+[    1.602391] Console: switching to colour dummy device 80x25
+[    1.603997] [drm] Initialized apple 1.0.0 for soc:display-subsystem on minor 1
+[    1.604086] apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+[    1.606488] Console: switching to colour frame buffer device 189x59
+[    1.606502] apple-drm soc:display-subsystem: [drm] fb0: appledrmfb frame buffer device
+[    1.611019] pcie-apple 580000000.pcie: host bridge /soc/pcie@580000000 ranges:
+[    1.611035] pcie-apple 580000000.pcie:      MEM 0x05a0000000..0x05bfffffff -> 0x05a0000000
+[    1.611040] pcie-apple 580000000.pcie:      MEM 0x05c0000000..0x05ffffffff -> 0x00c0000000
+[    1.611135] pcie-apple 580000000.pcie: Using 0 auxiliary PERST#
+[    1.661656] apple-dcp 389c00000.dcp: dcp_poweron() starting
+[    1.661839] apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 10000 ms remaining
+[    1.661845] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1890": 120 804560 3024 3032 3064 3104 1890 1992 2074 2160 0x48 0x5
+[    1.661847] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[    1.661941] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x0, mediaTargetRate = 0x0, Fractional Rate = 0
+[    1.662027] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[    1.662091] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[    1.662460] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[    1.662467] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[    1.662506] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[    1.666607] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[    1.666886] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[    1.667232] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[    1.746419] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[    1.746752] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7700: set_mode: timingID: 2 colorID: 1
+[    1.748629] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+[    1.748772] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+[    1.749212] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7356: IOMFBStatus UnifiedPipeline::mode_set_gated(uint32_t, uint32_t): 3024x1964@120 Hz link: 1
+[    1.749232] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[    1.749584] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[    1.749633] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[    1.751047] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[    1.751621] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[    1.752327] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[    1.755622] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[    1.755631] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[    1.756244] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[    1.757877] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[    1.767551] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[    1.768043] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+[    1.768172] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[    1.768824] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[    1.769589] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[    1.769977] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[    1.769985] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[    1.770064] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[    1.770354] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[    1.770577] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[    1.770893] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[    1.771137] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[    1.771204] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[    1.771295] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[    1.784556] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[    1.785259] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[    1.790286] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[    1.791087] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[    1.791140] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8371
+[    1.816878] pcie-apple 580000000.pcie: Using 0 auxiliary PERST#
+[    2.025733] pcie-apple 580000000.pcie: ECAM at [mem 0x580000000-0x580ffffff] for [bus 00-04]
+[    2.026143] pcie-apple 580000000.pcie: PCI host bridge to bus 0000:00
+[    2.026152] pci_bus 0000:00: root bus resource [bus 00-04]
+[    2.026157] pci_bus 0000:00: root bus resource [mem 0x5a0000000-0x5bfffffff pref]
+[    2.026163] pci_bus 0000:00: root bus resource [mem 0x5c0000000-0x5ffffffff] (bus address [0xc0000000-0xffffffff])
+[    2.026523] pci 0000:00:00.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+[    2.026548] pci 0000:00:00.0: PCI bridge to [bus 01]
+[    2.026634] pci 0000:00:00.0: PME# supported from D0 D3hot D3cold
+[    2.026921] OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+[    2.027976] pci 0000:00:01.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+[    2.028000] pci 0000:00:01.0: PCI bridge to [bus 02]
+[    2.028080] pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+[    2.028573] OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+[    2.033345] pci 0000:01:00.0: [14e4:4434] type 00 class 0x028000 PCIe Endpoint
+[    2.033401] pci 0000:01:00.0: BAR 0 [mem 0x00000000-0x0000ffff 64bit]
+[    2.033407] pci 0000:01:00.0: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+[    2.033543] pci 0000:01:00.0: supports D1 D2
+[    2.033545] pci 0000:01:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    2.033904] pci 0000:01:00.0: Adding to iommu group 19
+[    2.034028] pci 0000:01:00.1: [14e4:5f72] type 00 class 0x028000 PCIe Endpoint
+[    2.034082] pci 0000:01:00.1: BAR 0 [mem 0x00000000-0x00007fff 64bit]
+[    2.034086] pci 0000:01:00.1: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+[    2.034363] pci 0000:01:00.1: supports D1 D2
+[    2.034365] pci 0000:01:00.1: PME# supported from D0 D1 D2 D3hot D3cold
+[    2.034760] pci 0000:01:00.1: Adding to iommu group 19
+[    2.036226] pci 0000:01:00.0: ASPM: default states L1
+[    2.036300] pci_bus 0000:01: busn_res: [bus 01-04] end is updated to 01
+[    2.036437] pci 0000:02:00.0: [17a0:9755] type 00 class 0x080501 PCIe Endpoint
+[    2.036519] pci 0000:02:00.0: BAR 0 [mem 0x00000000-0x00000fff]
+[    2.036677] pci 0000:02:00.0: supports D1 D2
+[    2.036679] pci 0000:02:00.0: PME# supported from D1 D2 D3hot D3cold
+[    2.037024] pci 0000:02:00.0: Adding to iommu group 20
+[    2.038226] pci 0000:02:00.0: ASPM: default states L1
+[    2.038277] pci_bus 0000:02: busn_res: [bus 02-04] end is updated to 02
+[    2.038296] pci 0000:00:00.0: bridge window [mem 0x5c0000000-0x5c20fffff]: assigned
+[    2.038299] pci 0000:00:01.0: bridge window [mem 0x5c2100000-0x5c21fffff]: assigned
+[    2.038304] pci 0000:01:00.0: BAR 2 [mem 0x5c0000000-0x5c0ffffff 64bit]: assigned
+[    2.038327] pci 0000:01:00.1: BAR 2 [mem 0x5c1000000-0x5c1ffffff 64bit]: assigned
+[    2.038339] pci 0000:01:00.0: BAR 0 [mem 0x5c2000000-0x5c200ffff 64bit]: assigned
+[    2.038350] pci 0000:01:00.1: BAR 0 [mem 0x5c2010000-0x5c2017fff 64bit]: assigned
+[    2.038362] pci 0000:00:00.0: PCI bridge to [bus 01]
+[    2.038365] pci 0000:00:00.0:   bridge window [mem 0x5c0000000-0x5c20fffff]
+[    2.038370] pci 0000:02:00.0: BAR 0 [mem 0x5c2100000-0x5c2100fff]: assigned
+[    2.038393] pci 0000:00:01.0: PCI bridge to [bus 02]
+[    2.038396] pci 0000:00:01.0:   bridge window [mem 0x5c2100000-0x5c21fffff]
+[    2.038400] pci_bus 0000:00: resource 4 [mem 0x5a0000000-0x5bfffffff pref]
+[    2.038402] pci_bus 0000:00: resource 5 [mem 0x5c0000000-0x5ffffffff]
+[    2.038403] pci_bus 0000:01: resource 1 [mem 0x5c0000000-0x5c20fffff]
+[    2.038404] pci_bus 0000:02: resource 1 [mem 0x5c2100000-0x5c21fffff]
+[    2.038470] OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+[    2.038727] pcieport 0000:00:00.0: PME: Signaling with IRQ 129
+[    2.038976] pcieport 0000:00:00.0: AER: enabled with IRQ 129
+[    2.039427] OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+[    2.039557] pcieport 0000:00:01.0: PME: Signaling with IRQ 131
+[    2.039764] pcieport 0000:00:01.0: AER: enabled with IRQ 131
+[    2.040158] pcieport 0000:00:01.0: mask Replay Timer Timeout Correctable Errors due to 0000:02:00.0 hardware defect
+[    2.051846] sdhci-pci 0000:02:00.0: SDHCI controller found [17a0:9755] (rev 1)
+[    2.051916] sdhci-pci 0000:02:00.0: enabling device (0000 -> 0002)
+[    2.076399] mmc0: SDHCI controller on PCI [0000:02:00.0] using ADMA 64-bit
+[    6.326730] raid6: using neon recovery algorithm
+[    6.334476] raid6: int64x1  gen()  3482 MB/s
+[    6.339115] raid6: int64x2  gen()  5671 MB/s
+[    6.342732] raid6: int64x4  gen()  7249 MB/s
+[    6.347146] raid6: int64x8  gen()  5941 MB/s
+[    6.349484] raid6: neonx1   gen() 11221 MB/s
+[    6.351556] raid6: neonx2   gen() 12901 MB/s
+[    6.352384] raid6: neonx4   gen() 31907 MB/s
+[    6.353208] raid6: neonx8   gen() 32014 MB/s
+[    6.353208] raid6: using algorithm neonx8 gen() 32014 MB/s
+[    6.353700] raid6: .... xor() 26679 MB/s, rmw enabled
+[    6.354271] xor: measuring software checksum speed
+[    6.354423]    eor3            : 87066 MB/sec
+[    6.354620]    32regs          : 66887 MB/sec
+[    6.354845]    8regs           : 58373 MB/sec
+[    6.354846] xor: using function: eor3 (87066 MB/sec)
+[    6.366619] Btrfs loaded, zoned=yes, fsverity=no
+[    6.424033] BTRFS: device label OMARCHY_ROOT devid 1 transid 38337 /dev/mapper/root (252:0) scanned by mount (623)
+[    6.424580] BTRFS info (device dm-0): first mount of filesystem 4f4d5801-524f-4f54-8000-000000000001
+[    6.424586] BTRFS info (device dm-0): using crc32c checksum algorithm
+[    6.429126] BTRFS info (device dm-0): enabling ssd optimizations
+[    6.429130] BTRFS info (device dm-0): enabling free space tree
+[    6.565799] systemd-journald[132]: Received SIGTERM from PID 1 (systemd).
+[    6.606037] systemd[1]: System time advanced to timestamp on /var/lib/systemd/timesync/clock: Thu 2026-12-03 17:21:27 EST
+[    6.607099] systemd[1]: Failed to drop FS_IMMUTABLE_FL from LoaderSystemToken EFI variable, ignoring: Read-only file system
+[    6.607107] systemd[1]: Failed to reduce access mode of LoaderSystemToken EFI variable, ignoring: Read-only file system
+[    6.609691] systemd[1]: systemd 262.2-1-arch running in system mode (+PAM +AUDIT -SELINUX +APPARMOR -IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +LIBARCHIVE)
+[    6.609710] systemd[1]: Detected architecture arm64.
+[    6.619852] systemd[1]: Hostname set to <omarchy>.
+[    6.696370] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[    6.754261] zram: Added device: zram0
+[    6.906955] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+[    6.907082] systemd[1]: Stopped Switch Root.
+[    6.907646] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+[    6.908025] systemd[1]: Created slice CUPS Slice.
+[    6.908358] systemd[1]: Created slice Slice /system/dirmngr.
+[    6.908669] systemd[1]: Created slice Slice /system/getty.
+[    6.908954] systemd[1]: Created slice Slice /system/gpg-agent.
+[    6.909286] systemd[1]: Created slice Slice /system/gpg-agent-browser.
+[    6.909604] systemd[1]: Created slice Slice /system/gpg-agent-extra.
+[    6.909897] systemd[1]: Created slice Slice /system/gpg-agent-ssh.
+[    6.910212] systemd[1]: Created slice Slice /system/keyboxd.
+[    6.910506] systemd[1]: Created slice Slice /system/modprobe.
+[    6.910817] systemd[1]: Created slice Slice /system/systemd-fsck.
+[    6.911105] systemd[1]: Created slice Slice /system/systemd-zram-setup.
+[    6.911309] systemd[1]: Created slice User and Session Slice.
+[    6.911338] systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+[    6.911364] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[    6.911477] systemd[1]: Set up automount Arbitrary Executable File Formats File System Automount Point.
+[    6.911501] systemd[1]: Expecting device /dev/disk/by-uuid/4F4D-5801...
+[    6.911508] systemd[1]: Expecting device /dev/disk/by-uuid/4f4d5801-424f-4f54-8000-000000000001...
+[    6.911520] systemd[1]: Expecting device /dev/zram0...
+[    6.911535] systemd[1]: Reached target Block Device Preparation for /dev/mapper/root.
+[    6.911559] systemd[1]: Reached target Local dm-clone Devices.
+[    6.911575] systemd[1]: Reached target Login Prompts.
+[    6.911590] systemd[1]: Reached target Image Downloads.
+[    6.911613] systemd[1]: Stopped target Switch Root.
+[    6.911630] systemd[1]: Stopped target Initrd File Systems.
+[    6.911643] systemd[1]: Stopped target Initrd Root File System.
+[    6.911680] systemd[1]: Reached target Local Integrity Protected Volumes.
+[    6.911708] systemd[1]: Reached target Remote File Systems.
+[    6.911721] systemd[1]: Reached target Slice Units.
+[    6.911746] systemd[1]: Reached target Local Verity Protected Volumes.
+[    6.911803] systemd[1]: Listening on Device-mapper event daemon FIFOs.
+[    6.912212] systemd[1]: Listening on Query the User Interactively for a Password.
+[    6.912780] systemd[1]: Listening on Process Core Dump Socket.
+[    6.913062] systemd[1]: Listening on Credential Encryption/Decryption.
+[    6.913358] systemd[1]: Listening on Disk Encryption Enrollment Service Socket.
+[    6.913703] systemd[1]: Listening on Factory Reset Management.
+[    6.913758] systemd[1]: Listening on Hostname Service Socket.
+[    6.914151] systemd[1]: Listening on Console Output Muting Service Socket.
+[    6.914231] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+[    6.914273] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+[    6.914282] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[    6.914578] systemd[1]: Listening on Disk Repartitioning Service Socket.
+[    6.914634] systemd[1]: Listening on Resolve Monitor Varlink Socket.
+[    6.914677] systemd[1]: Listening on Resolve Service Varlink Socket.
+[    6.915049] systemd[1]: Listening on Simple Block Device Backed Storage Provider.
+[    6.915425] systemd[1]: Listening on Simple File System Backed Storage Provider.
+[    6.915723] systemd[1]: Listening on System Install Tool.
+[    6.916226] systemd[1]: Listening on System Updates.
+[    6.916283] systemd[1]: Listening on udev Varlink Socket.
+[    6.916331] systemd[1]: Listening on User Database Manager Socket.
+[    6.917855] systemd[1]: Mounting Huge Pages File System...
+[    6.918498] systemd[1]: Mounting POSIX Message Queue File System...
+[    6.918868] systemd[1]: Mounting Arbitrary Executable File Formats File System...
+[    6.919408] systemd[1]: Mounting Kernel Debug File System...
+[    6.919923] systemd[1]: Mounting Kernel Trace File System...
+[    6.919960] systemd[1]: aurora-peripheral-firmware.service: Deactivated successfully.
+[    6.919980] systemd[1]: Stopped Load Apple peripherals after per-machine firmware is available.
+[    6.920613] systemd[1]: Starting Create List of Static Device Nodes...
+[    6.920646] systemd[1]: Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+[    6.920965] systemd[1]: Mounting Kernel Configuration File System...
+[    6.920982] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+[    6.921420] systemd[1]: Starting Load Kernel Module fuse...
+[    6.921440] systemd[1]: omarchy-mac-snapshot-overlay.service: Deactivated successfully.
+[    6.921451] systemd[1]: Stopped omarchy-mac-snapshot-overlay.service.
+[    6.921492] systemd[1]: omarchy-vendorfw-initrd.service: Deactivated successfully.
+[    6.921500] systemd[1]: Stopped omarchy-vendorfw-initrd.service.
+[    6.921513] systemd[1]: omarchy-vendorfw-initrd.service: Consumed 144ms CPU time over 6.623s wall clock time, 72.9M memory peak.
+[    6.921527] systemd[1]: plymouth-switch-root.service: Deactivated successfully.
+[    6.921537] systemd[1]: Stopped Plymouth switch root service.
+[    6.921572] systemd[1]: systemd-fsck-root.service: Deactivated successfully.
+[    6.921593] systemd[1]: Stopped File System Check on Root Device.
+[    6.921629] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[    6.922774] systemd[1]: Starting Journal Service...
+[    6.923492] systemd[1]: Starting Load Kernel Modules...
+[    6.923508] systemd[1]: TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-os
+[    6.923517] systemd[1]: TPM PCR OS Separator skipped, unmet condition check ConditionSecurity=measured-os
+[    6.923898] systemd[1]: Starting Remount Root and Kernel File Systems...
+[    6.923927] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+[    6.923935] systemd[1]: TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[    6.923940] systemd[1]: Reached target Local Encrypted Volumes.
+[    6.923953] systemd[1]: TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-os
+[    6.924514] systemd[1]: Starting Load udev Rules from Credentials...
+[    6.924999] systemd[1]: Starting Coldplug All udev Devices...
+[    6.929676] systemd[1]: Mounted Huge Pages File System.
+[    6.929772] systemd[1]: Mounted POSIX Message Queue File System.
+[    6.929842] systemd[1]: Mounted Arbitrary Executable File Formats File System.
+[    6.929910] systemd[1]: Mounted Kernel Debug File System.
+[    6.929974] systemd[1]: Mounted Kernel Trace File System.
+[    6.930191] systemd[1]: Finished Create List of Static Device Nodes.
+[    6.930279] systemd[1]: Mounted Kernel Configuration File System.
+[    6.931992] fuse: init (API version 7.46)
+[    6.943334] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+[    6.943491] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[    6.943593] systemd[1]: Finished Load Kernel Module fuse.
+[    6.944126] systemd[1]: Mounting FUSE Control File System...
+[    6.946139] systemd[1]: Finished Load udev Rules from Credentials.
+[    6.946218] systemd-journald[715]: Collecting audit messages is disabled.
+[    6.947261] systemd[1]: Mounted FUSE Control File System.
+[    6.948243] systemd[1]: Started Journal Service.
+[    7.037171] i2c_dev: i2c /dev entries driver
+[    7.037405] BTRFS info (device dm-0 state M): use zstd compression, level 3
+[    7.113083] systemd-journald[715]: Received client request to flush runtime journal.
+[    7.126170] systemd-journald[715]: /var/log/journal/9fae2cb9911749be894c0ca6bbc96074/system.journal: Realtime clock jumped backwards relative to last journal entry, rotating.
+[    7.126175] systemd-journald[715]: Rotating system journal.
+[    7.150683] zram0: detected capacity change from 0 to 16777216
+[    7.198207] Adding 8388592k swap on /dev/zram0.  Priority:100 extents:1 across:8388592k SSDc
+[    7.276122] mc: Linux media interface: v0.10
+[    7.295257] ane_t6021 284000000.ane: firmware apple/ane/t602x_ane0_fw_selene_rc4x.macho is not installed, so the ANE stays off; install it with omarchy-ane-firmware-fetch
+[    7.324067] EXT4-fs (nvme0n1p5): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[    7.342941] EXT4-fs (nvme0n1p5): mounted filesystem 4f4d5801-424f-4f54-8000-000000000001 r/w with ordered data mode. Quota mode: none.
+[    7.349597] videodev: Linux video capture interface: v2.00
+[    7.353123] input: Apple SMC power/lid events as /devices/platform/soc/2a2400000.smc/macsmc-input/input/input5
+[    7.354734] apple-admac 2a6980000.dma-controller: Audio DMA Controller
+[    7.369851] apple-admac 39b400000.dma-controller: Audio DMA Controller
+[    7.379165] macsmc-rtc macsmc-rtc: registered as rtc0
+[    7.379515] macsmc-rtc macsmc-rtc: setting system clock to 2026-12-03T22:21:54 UTC (1796336514)
+[    7.386732] macsmc-reboot macsmc-reboot: Handling reboot and poweroff requests via SMC
+[    7.398501] avd 287080000.avd: booting hw version: 30010
+[    7.399322] avd 287080000.avd: no queue info block at sram +0x7fc0, using legacy transport
+[    7.424497] 2 fixed-partitions partitions found on MTD device spi0.0
+[    7.429090] Creating 2 MTD partitions on "spi0.0":
+[    7.429092] 0x000000700000-0x000000800000 : "nvram"
+[    7.430621] cs42l84 9-004b: Cirrus Logic CS42L84, Revision: 36
+[    7.440850] 0x000000000000-0x000000700000 : "firmware"
+[    7.462628] Bluetooth: Core ver 2.22
+[    7.462648] NET: Registered PF_BLUETOOTH protocol family
+[    7.462649] Bluetooth: HCI device and connection manager initialized
+[    7.462654] Bluetooth: HCI socket layer initialized
+[    7.462657] Bluetooth: L2CAP socket layer initialized
+[    7.462660] Bluetooth: SCO socket layer initialized
+[    7.463517] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    7.467563] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    7.467730] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    7.508413] usbcore: registered new interface driver brcmfmac
+[    7.513073] brcmfmac 0000:01:00.0: enabling device (0000 -> 0002)
+[    7.526742] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+[    7.625549] zswap: loaded using pool lzo
+[    7.635101] input: MacBook Pro J414 Headphone Jack as /devices/platform/sound/sound/card1/input6
+[    7.787608] apple_sep: unknown parameter 'xart_writes' ignored
+[    7.787613] apple_sep: unknown parameter 'provision_keybag' ignored
+[    7.787733] apple_sep: M2 Pro/Max on system firmware 27.2 (mBoot-20457.41.3), OS firmware 13.5: using the variant-5 key store
+[    7.787755] apple_sep: apple_sep: SEP DART state: enabled=false, apple,dma-offset present=false, apple,dma-range present=false
+[    7.788987] apple_sep: apple_sep: SEP DART changeset applied (offset BIT(40), range 0..4 GiB, status okay)
+[    7.789073] platform 396400000.sep: Adding to iommu group 21
+[    7.789250] apple_sep: apple_sep: SEP node enabled; platform device should now exist
+[    7.789686] apple_sep 396400000.sep: SEP platform profile: T6020/J414s
+[    7.793287] hci_bcm4377 0000:01:00.1: enabling device (0000 -> 0002)
+[    7.800962] apple_sep: xART guard: ignored 1 unreadable list entries
+[    7.800967] apple_sep: xART guard level 1: 13 session records exist, 0 created by Linux; the other 13 are protected
+[    7.800973] apple_sep 396400000.sep: xART: APFS-resolved .gl extent (base 0x4d4000); 170 slots, 15 live records, max revision 18979, 0 malformed, 0 duplicate, 0 repaired; writes ENABLED
+[    7.802023] apple_sep 396400000.sep: trusted-keys: registering "trusted" key type backed by the SEP ref-key seal
+[    7.802026] Key type trusted registered
+[    7.802027] trusted_key: trusted_key: source 'applesep' registered
+[    7.881840] snd-soc-macaudio sound: Speaker Volume Unlock refused: not selected on Speaker Protection Interface
+[    8.032118] tun: Universal TUN/TAP device driver, 1.6
+[    8.412603] apple-isp 384000000.isp: ch 0: sensor 0x558, 6 configs, platform 0x7, setfile apple/isp_1921_01XX.dat
+[    8.412917] apple-isp 384000000.isp: ch 0: per-module LSC 15x15 (8-bit)
+[    8.632200] apple_sep 396400000.sep: attach: 7 endpoints advertised in 18 messages
+[    8.632225] apple_sep 396400000.sep: xART: using /chosen/apfs-preboot-uuid
+[    8.757310] brcmfmac 0000:01:00.0: using bidirectional receive DMA
+[    8.864492] brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+[    8.866586] brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+[    8.879658] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+[    9.097708] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+[    9.097716] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[    9.097820] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+[    9.097905] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[    9.097970] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[    9.098304] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[    9.098318] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[    9.098321] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[    9.105470] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[    9.105704] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[    9.105755] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[    9.147972] brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+[    9.184714] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[    9.185001] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7700: set_mode: timingID: 2 colorID: 1
+[    9.186873] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+[    9.186992] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+[    9.187352] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7356: IOMFBStatus UnifiedPipeline::mode_set_gated(uint32_t, uint32_t): 3024x1964@120 Hz link: 1
+[    9.187395] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[    9.187711] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[    9.187750] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[    9.189172] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[    9.189767] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[    9.190457] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[    9.193741] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[    9.193746] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[    9.194355] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[    9.196003] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[    9.205673] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[    9.206115] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+[    9.206245] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[    9.206885] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[    9.207653] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[    9.208058] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[    9.208062] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[    9.208130] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[    9.208402] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[    9.208638] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[    9.208983] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[    9.209221] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[    9.209292] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[    9.209371] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[    9.222612] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[    9.224578] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[    9.228348] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[    9.230396] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[    9.230461] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8367
+[    9.572132] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    9.572145] Bluetooth: BNEP filters: protocol multicast
+[    9.572153] Bluetooth: BNEP socket layer initialized
+[    9.974244] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[   10.040845] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[   10.041004] Bluetooth: MGMT ver 1.23
+[   10.045359] Bluetooth: RFCOMM TTY layer initialized
+[   10.045369] Bluetooth: RFCOMM socket layer initialized
+[   10.045375] Bluetooth: RFCOMM ver 1.11
+[   10.087592] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   10.087630] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+[   10.087920] xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+[   10.087974] xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+[   10.088152] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   10.088158] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+[   10.088684] xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+[   10.088749] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+[   10.088796] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   10.088799] usb usb1: Product: xHCI Host Controller
+[   10.088802] usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   10.088804] usb usb1: SerialNumber: xhci-hcd.8.auto
+[   10.091121] hub 1-0:1.0: USB hub found
+[   10.091141] hub 1-0:1.0: 1 port detected
+[   10.092799] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[   10.092806] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+[   10.092842] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   10.092847] usb usb2: Product: xHCI Host Controller
+[   10.092848] usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   10.092850] usb usb2: SerialNumber: xhci-hcd.8.auto
+[   10.093393] hub 2-0:1.0: USB hub found
+[   10.093407] hub 2-0:1.0: 1 port detected
+[   10.328217] usb 1-1: new full-speed USB device number 2 using xhci-hcd
+[   10.454279] usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+[   10.458127] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[   10.458135] usb 1-1: Product: USB Receiver
+[   10.458137] usb 1-1: Manufacturer: Logitech
+[   10.468813] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.0006/input/input7
+[   10.500463] hid-generic 0003:046D:C548.0006: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+[   10.503224] input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input8
+[   10.503359] input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input9
+[   10.503428] input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input10
+[   10.503496] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input11
+[   10.506511] hid-generic 0003:046D:C548.0007: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+[   10.511602] hid-generic 0003:046D:C548.0008: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+[   10.511953] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   10.512007] ieee80211 phy0: brcmf_p2p_send_action_frame: Unknown Frame: category 0x5, action 0x4
+[   10.514892] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0009/input/input12
+[   10.515375] hid-generic 0003:046D:C548.0009: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[   10.597863] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0009/input/input13
+[   10.598398] hid-multitouch 0003:046D:C548.0009: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[   10.735300] warning: `ThreadPoolForeg' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+[   10.921051] apple_sep 396400000.sep: ready in 3119 ms: 12 endpoints (cntl sbio scrd sse hdcp xars sks xarm hibe pnon skdl stac), key store open
+[   10.972041] apple-mesa spi1.0: sep sensor: CS timing 20 ns programmed in hardware
+[   10.972068] apple-mesa spi1.0: sep sensor: power line from the device node, driven low
+[   10.972068] apple-mesa spi1.0: sep sensor: bound, 8000000 Hz, mode 2 (CPOL=1 CPHA=0)
+[   10.972155] apple_sep: apple_sep: sensor node present in the device tree; enabling it and its SPI bus
+[   10.972165] apple_sep 396400000.sep: sensor: power via the sensor node's own gpios property
+[   11.070402] apple_sep 396400000.sep: sbio: identity count 0 before the cold-match preparation
+[   11.070897] apple_sep 396400000.sep: sks: snapshot identity bound to recovered and designated bag; generated lookup false
+[   11.116029] apple_sep 396400000.sep: scrd: cold-match credential established true (1 live)
+[   11.116041] apple_sep 396400000.sep: sbio: pre-restore special unlock true, SCRD match context true
+[   11.117903] apple_sep 396400000.sep: sbio: master catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+[   11.117914] apple_sep 396400000.sep: sbio: restore master catacomb state Some(1) outcome Restored
+[   11.119720] apple_sep 396400000.sep: sbio: lock state of user 501 is 0x0015 (lockout set: biometry-lockout before-first-unlock)
+[   11.120488] apple_sep 396400000.sep: sbio: user 501 now has 0 enrolled identities in the enclave
+[   11.120578] apple_sep 396400000.sep: sbio: owner catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+[   11.120582] apple_sep 396400000.sep: sbio: restore owner catacomb state Some(1) outcome Restored
+[   11.123639] apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0004 (lockout set: biometry-lockout)
+[   11.125529] apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0044 (lockout set: biometry-lockout identification-lockout)
+[   11.125533] apple_sep 396400000.sep: sbio: user 1000 now has 1 enrolled identity in the enclave
+[   11.125734] apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x004c (lockout set: biometry-lockout unlock-token identification-lockout)
+[   11.125763] apple_sep 396400000.sep: sbio: user catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+[   11.125773] apple_sep 396400000.sep: sbio: restore user catacomb state Some(1) outcome Restored
+[   11.125862] apple_sep 396400000.sep: sbio: restore lockout outcome EmptyTolerated
+[   11.125863] apple_sep 396400000.sep: sbio: cold-match preparation true, component restore true
+[   11.125959] apple_sep 396400000.sep: sbio: identity count 1 after Catacomb restore with sensor registered
+[   11.125962] apple_sep 396400000.sep: sbio: cold restore candidate ready; waiting for device-view proof
+[   11.140209] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=79 TOS=0x00 PREC=0x00 TTL=60 ID=23865 DF PROTO=TCP SPT=443 DPT=50920 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   11.146277] apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 0
+[   11.147073] apple_sep 396400000.sep: sbio: the enclave's biometric device list changed
+[   11.153497] apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+[   11.355741] apple_sep 396400000.sep: hwrng: registered after ready-phase survey (attempt 1)
+[   11.786273] apple_sep 396400000.sep: sbio: identity count 1 after device-view synchronisation
+[   11.786290] apple_sep 396400000.sep: sbio: device-view identity count Some(1), restore-ready before proof false
+[   11.789228] apple_sep 396400000.sep: Touch ID: restored 1 enrolled identity/identities; enrolment survived reboot
+[   11.789235] apple_sep 396400000.sep: sbio: restore-ready after device-view proof true
+[   11.795195] apple_sep 396400000.sep: sbio: protected unlock for user 1000: set=enabled, effective=enabled, admits an unlock match true
+[   11.797488] apple_sep 396400000.sep: scrd: unlock preflight: policy device-owner-biometry, user 1000, request 0x55, parameters 1, status 0, satisfied false, requirement Some((3, 1, 1)), generation 1
+[   11.797496] apple_sep 396400000.sep: scrd: unlock preflight: requirement carries acm-mechanism-bit0
+[   11.797498] apple_sep 396400000.sep: Touch ID: unlock preflight gate passed for user 1000
+[   11.825924] apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0228 (lockout clear: unlock-token password-validated)
+[   11.825939] apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0208 (lockout clear: unlock-token)
+[   11.826104] apple_sep 396400000.sep: scrd: cold-match credential established true (2 live)
+[   12.368897] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=14365 DF PROTO=TCP SPT=443 DPT=50556 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   12.548606] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[   12.548619] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   12.548670] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[   12.555807] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[   12.556343] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[   12.557322] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[   12.635185] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+[   12.635879] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+[   12.635883] apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+[   12.637205] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[   12.637514] apple-dcp 389c00000.dcp: dcp_poweroff() done
+[   12.732767] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=44458 DF PROTO=TCP SPT=443 DPT=50060 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   12.827382] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=46851 DF PROTO=TCP SPT=443 DPT=50896 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   12.834083] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=15355 DF PROTO=TCP SPT=443 DPT=47124 WINDOW=17 RES=0x00 ACK PSH URGP=0 
+[   12.921428] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=33084 DF PROTO=TCP SPT=443 DPT=49282 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   13.140678] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=41695 DF PROTO=TCP SPT=443 DPT=50120 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   13.232187] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=59307 DF PROTO=TCP SPT=443 DPT=49578 WINDOW=18 RES=0x00 ACK PSH URGP=0 
+[   13.243342] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=36698 DF PROTO=TCP SPT=443 DPT=49316 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   13.550379] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=21314 DF PROTO=UDP SPT=56429 DPT=43335 LEN=543 
+[   32.177867] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=55490 DF PROTO=TCP SPT=443 DPT=50726 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   32.709547] PM: suspend entry (s2idle)
+[   32.709653] Filesystems sync: 0.000 seconds
+[   32.710383] apple-dcp 389c00000.dcp: dcp_poweron() starting
+[   32.710504] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[   32.711115] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[   32.711173] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[   32.712584] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[   32.713195] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[   32.713892] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[   32.717223] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[   32.717331] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[   32.717897] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[   32.719544] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[   32.729243] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[   32.729813] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+[   32.729816] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[   32.735393] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+[   32.735621] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+[   32.737033] apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9974 ms remaining
+[   32.737050] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1890": 120 804560 3024 3032 3064 3104 1890 1992 2074 2160 0x48 0x5
+[   32.737054] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[   32.737112] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+[   32.737155] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[   32.737223] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[   32.737228] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+[   32.737246] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8499
+[   32.857981] apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+[   32.857987] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+[   32.857989] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+[   32.893872] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+[   32.893950] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+[   32.902378] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+[   32.904431] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[   32.905129] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[   32.905860] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[   32.906295] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[   32.906310] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   32.906400] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[   32.906669] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[   32.906908] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[   32.907260] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[   32.907499] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[   32.907581] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[   32.907662] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[   32.920902] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[   32.931677] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[   32.931756] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[   32.937998] apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+[   32.976975] Freezing user space processes
+[   32.980066] Freezing user space processes completed (elapsed 0.003 seconds)
+[   32.980069] OOM killer disabled.
+[   32.980070] Freezing remaining freezable tasks
+[   32.981268] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[   33.131830] apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+[   33.159377] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[   33.159391] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   33.159434] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[   33.166606] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[   33.167171] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[   33.168000] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[   33.246053] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+[   33.246267] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+[   33.246433] apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+[   33.248134] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[   33.248492] apple-dcp 389c00000.dcp: dcp_poweroff() done
+[   33.254730] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[   33.628550] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 373 ms - clog 27905400
+[   33.718469] apple-dcp 389c00000.dcp: dcp_poweron() starting
+[   33.718526] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[   33.718610] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[   33.719246] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[   33.719292] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[   33.720709] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[   33.721288] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[   33.721969] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[   33.722700] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   33.725241] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[   33.725261] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[   33.725865] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[   33.727520] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[   33.737192] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[   33.737684] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+[   33.737690] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[   33.743375] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+[   33.743568] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+[   33.744979] apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9974 ms remaining
+[   33.744990] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1890": 120 804560 3024 3032 3064 3104 1890 1992 2074 2160 0x48 0x5
+[   33.744998] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[   33.745081] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+[   33.745171] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[   33.745251] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[   33.745257] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+[   33.745281] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8499
+[   33.778016] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[   33.778022] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=0
+[   33.778027] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[   33.778850] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   33.778856] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   33.778860] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   33.778863] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   33.797676] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[   33.865828] apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+[   33.865839] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+[   33.865843] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+[   33.901633] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+[   33.901651] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+[   33.910686] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+[   33.911228] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[   33.911928] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[   33.912688] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[   33.913088] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[   33.913094] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   33.913181] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[   33.913465] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[   33.913710] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[   33.914027] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[   33.914273] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[   33.914345] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[   33.914430] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[   33.927667] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[   33.938460] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[   33.938530] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[   33.945192] apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+[   33.957002] apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+[   34.006820] OOM killer enabled.
+[   34.006821] Restarting tasks: Starting
+[   34.013381] Restarting tasks: Done
+[   34.013522] random: crng reseeded on system resumption
+[   34.021169] PM: suspend exit
+[   34.241147] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[   34.241170] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   34.241174] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[   34.248327] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[   34.248901] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[   34.249793] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[   34.327781] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+[   34.327992] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+[   34.328144] apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+[   34.329821] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[   34.330135] apple-dcp 389c00000.dcp: dcp_poweroff() done
+[   34.992367] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   51.033694] PM: suspend entry (deep)
+[   51.033813] Filesystems sync: 0.000 seconds
+[   51.034173] apple-dcp 389c00000.dcp: dcp_poweron() starting
+[   51.034297] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+[   51.036593] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+[   51.036644] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+[   51.038055] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+[   51.038674] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+[   51.039391] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+[   51.042733] apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+[   51.042737] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+[   51.043380] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+[   51.045014] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+[   51.054734] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+[   51.055315] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+[   51.055320] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+[   51.062070] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+[   51.062292] apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+[   51.063711] apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9971 ms remaining
+[   51.063720] apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1890": 120 804560 3024 3032 3064 3104 1890 1992 2074 2160 0x48 0x5
+[   51.063722] apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+[   51.063955] apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+[   51.064008] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+[   51.064060] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+[   51.064087] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+[   51.064096] apple-dcp 389c00000.dcp: set_digital_out_mode finished:8499
+[   51.184925] apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+[   51.184936] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+[   51.184939] apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+[   51.192245] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=2557 DF PROTO=TCP SPT=443 DPT=49730 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[   51.220849] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+[   51.220949] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+[   51.229676] apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+[   51.230207] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+[   51.230926] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+[   51.231651] apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+[   51.232094] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+[   51.232098] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   51.232178] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+[   51.232447] apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+[   51.232705] apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+[   51.233036] apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+[   51.233282] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+[   51.233351] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+[   51.233453] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+[   51.246660] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+[   51.257454] apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+[   51.257524] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+[   51.280391] apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+[   51.291575] xhci-hcd xhci-hcd.8.auto: remove, state 4
+[   51.291583] usb usb2: USB disconnect, device number 1
+[   51.292276] Freezing user space processes
+[   51.294630] xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+[   51.294650] xhci-hcd xhci-hcd.8.auto: remove, state 1
+[   51.294661] usb usb1: USB disconnect, device number 1
+[   51.294663] usb 1-1: USB disconnect, device number 2
+[   51.295355] Freezing user space processes completed (elapsed 0.003 seconds)
+[   51.295359] OOM killer disabled.
+[   51.295360] Freezing remaining freezable tasks
+[   51.296163] Freezing remaining freezable tasks completed (elapsed 0.000 seconds)
+[   51.297531] aurora 406400000.gpu: s2r: GPU firmware idled for sleep
+[   51.300552] xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+[   51.457753] apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+[   51.489317] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+[   51.489331] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+[   51.489374] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+[   51.496554] apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+[   51.497130] apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+[   51.497941] apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+[   51.576038] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+[   51.576253] apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+[   51.576420] apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+[   51.578144] apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+[   51.578494] apple-dcp 389c00000.dcp: dcp_poweroff() done
+[   51.578572] apple-dcp 289c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[   51.578613] apple-dcp 315c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[   51.584312] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[   51.969379] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 385 ms - clog 27909001
+[   51.987930] apple-dcp 389c00000.dcp: 13.5 DCP stopped cold for sleep (ctrl=0x0)
+[   51.989277] apple-mca 39b600000.mca: 2 cluster(s) in use: registers saved for the sleep
+[   52.036034] Disabling non-boot CPUs ...
+[   52.168080] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+[   52.168080] apple-sleep 28e080000.sleep-controller: T6020: display coprocessor bound; left as it is
+[   52.168080] apple-sleep 28e080000.sleep-controller: 197 of 255 AP pins changed by the sleep, all put back
+[   52.169333] Enabling non-boot CPUs ...
+[   52.169605] Detected PIPT I-cache on CPU1
+[   52.169655] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[   52.170981] CPU1 is up
+[   52.171139] Detected PIPT I-cache on CPU2
+[   52.171165] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[   52.171923] CPU2 is up
+[   52.172083] Detected PIPT I-cache on CPU3
+[   52.172110] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[   52.172936] CPU3 is up
+[   52.173124] Detected PIPT I-cache on CPU4
+[   52.173174] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[   52.175918] CPU4 is up
+[   52.176094] Detected PIPT I-cache on CPU5
+[   52.176125] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[   52.177066] CPU5 is up
+[   52.177248] Detected PIPT I-cache on CPU6
+[   52.177280] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[   52.178270] CPU6 is up
+[   52.178462] Detected PIPT I-cache on CPU7
+[   52.178511] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[   52.180615] CPU7 is up
+[   52.180791] Detected PIPT I-cache on CPU8
+[   52.180823] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[   52.181953] CPU8 is up
+[   52.182123] Detected PIPT I-cache on CPU9
+[   52.182155] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[   52.183344] CPU9 is up
+[   52.183397] apple-sleep 28e080000.sleep-controller: T6020: wake status at entry 00000000 00000000 00000000 00000000 00000000, SEP gate 0, timeouts 0
+[   52.183404] apple-sleep 28e080000.sleep-controller: T6020: macOS-off words on 12 before the pass, 0 after; coprocessors halted 0x8, AFR lowered, PCIe RC torn down
+[   52.183412] apple-sleep 28e080000.sleep-controller: T6020: wake status 00000000 00400000 00000000 00000000 00000000
+[   52.183478] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+[   52.185175] macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+[   52.185730] macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+[   52.191563] apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+[   52.193835] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 lost its link, setting it up again
+[   52.193861] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 lost its link, setting it up again
+[   52.194457] brcmfmac 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   52.194458] hci_bcm4377 0000:01:00.1: Unable to change power state from D3hot to D0, device inaccessible
+[   52.194475] sdhci-pci 0000:02:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   52.220242] apple_pmp 28e700000.pmp: RTKit: sleep return: ASC control 0x0, setting RUN
+[   52.220350] apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+[   52.222906] apple-mca 39b600000.mca: 2 cluster(s) in use: registers back after the sleep
+[   52.229743] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+[   52.239179] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[   52.257436] apple_sep 396400000.sep: the enclave is back from its sleep request
+[   52.328724] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+[   52.328732] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[   52.328738] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[   52.328749] nvme-apple 34bcc0000.nvme: ANS: on after the sleep
+[   52.329063] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   52.329070] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   52.329075] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   52.329081] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   52.348240] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[   52.551089] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 link back, PWREN and PERST# cycled as at probe
+[   52.863082] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 link back, PWREN and PERST# cycled as at probe
+[   52.863597] brcmfmac 0000:01:00.0: S2R: L1.2 off on the link set up again
+[   52.863601] sdhci-pci 0000:02:00.0: S2R: L1.2 off on the link set up again
+[   52.940632] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+[   52.942115] cpu cpu0: could not find frequency for pstate 1
+[   52.944623] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   52.945020] aurora 406400000.gpu: s2r: GPU firmware restarted warm (kick Ok(()))
+[   52.949448] OOM killer enabled.
+[   52.949453] Restarting tasks: Starting
+[   52.949731] hci_bcm4377 0000:01:00.1: device marked for reset, reinitializing hardware before open
+[   52.949734] hci_bcm4377 0000:01:00.1: performing hardware reset recovery
+[   52.969750] Restarting tasks: Done
+[   52.970474] random: crng reseeded on system resumption
+[   52.971672] PM: suspend exit
+[   53.225767] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   53.225810] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+[   53.226135] xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+[   53.226162] xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+[   53.226323] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   53.226336] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+[   53.226871] xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+[   53.226946] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+[   53.227009] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   53.227014] usb usb1: Product: xHCI Host Controller
+[   53.227016] usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   53.227017] usb usb1: SerialNumber: xhci-hcd.8.auto
+[   53.227489] hub 1-0:1.0: USB hub found
+[   53.227519] hub 1-0:1.0: 1 port detected
+[   53.227908] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[   53.227913] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+[   53.227944] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   53.227946] usb usb2: Product: xHCI Host Controller
+[   53.227948] usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   53.227949] usb usb2: SerialNumber: xhci-hcd.8.auto
+[   53.228335] hub 2-0:1.0: USB hub found
+[   53.228356] hub 2-0:1.0: 1 port detected
+[   53.611086] usb 1-1: new full-speed USB device number 2 using xhci-hcd
+[   53.737999] usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+[   53.742921] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[   53.742932] usb 1-1: Product: USB Receiver
+[   53.742934] usb 1-1: Manufacturer: Logitech
+[   53.751375] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.000A/input/input14
+[   53.788289] hid-generic 0003:046D:C548.000A: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+[   53.792282] input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input15
+[   53.792485] input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input16
+[   53.792570] input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input17
+[   53.792655] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input18
+[   53.792812] hid-generic 0003:046D:C548.000B: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+[   53.794090] hid-generic 0003:046D:C548.000C: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+[   53.798738] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.000D/input/input19
+[   53.798881] hid-multitouch 0003:046D:C548.000D: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[   54.265395] brcmfmac 0000:01:00.0: using bidirectional receive DMA
+[   54.369560] brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+[   54.371695] brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+[   54.384747] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+[   54.668121] brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+[   55.062769] hci_bcm4377 0000:01:00.1: hardware reset recovery completed successfully
+[   55.139463] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[   55.139468] hci_bcm4377 0000:01:00.1: reloading calibration and PTB after hardware reset
+[   55.567636] hci_bcm4377 0000:01:00.1: restoring BD_ADDR 6c:7e:67:ca:e2:2e after hardware reset
+[   55.572706] Bluetooth: hci0: firmware booted again after the sleep
+[   56.098673] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   71.346006] PM: suspend entry (deep)
+[   71.346215] Filesystems sync: 0.000 seconds
+[   71.351155] xhci-hcd xhci-hcd.8.auto: remove, state 4
+[   71.351163] usb usb2: USB disconnect, device number 1
+[   71.351472] xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+[   71.351481] xhci-hcd xhci-hcd.8.auto: remove, state 1
+[   71.351488] usb usb1: USB disconnect, device number 1
+[   71.351489] usb 1-1: USB disconnect, device number 2
+[   71.351730] Freezing user space processes
+[   71.355076] Freezing user space processes completed (elapsed 0.003 seconds)
+[   71.355083] OOM killer disabled.
+[   71.355085] Freezing remaining freezable tasks
+[   71.356225] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[   71.357402] xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+[   71.359332] aurora 406400000.gpu: s2r: GPU firmware idled for sleep
+[   71.497534] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[   71.875481] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 377 ms - clog 27912601
+[   71.896356] apple-mca 39b600000.mca: 2 cluster(s) in use: registers saved for the sleep
+[   71.942909] Disabling non-boot CPUs ...
+[   72.061653] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+[   72.061653] apple-sleep 28e080000.sleep-controller: T6020: display coprocessor bound; left as it is
+[   72.061653] apple-sleep 28e080000.sleep-controller: 197 of 255 AP pins changed by the sleep, all put back
+[   72.061847] Enabling non-boot CPUs ...
+[   72.062098] Detected PIPT I-cache on CPU1
+[   72.062147] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[   72.063521] CPU1 is up
+[   72.063681] Detected PIPT I-cache on CPU2
+[   72.063707] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[   72.064492] CPU2 is up
+[   72.064652] Detected PIPT I-cache on CPU3
+[   72.064679] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[   72.065539] CPU3 is up
+[   72.065725] Detected PIPT I-cache on CPU4
+[   72.065775] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[   72.068413] CPU4 is up
+[   72.068590] Detected PIPT I-cache on CPU5
+[   72.068621] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[   72.069585] CPU5 is up
+[   72.069762] Detected PIPT I-cache on CPU6
+[   72.069793] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[   72.070810] CPU6 is up
+[   72.071004] Detected PIPT I-cache on CPU7
+[   72.071053] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[   72.073214] CPU7 is up
+[   72.073396] Detected PIPT I-cache on CPU8
+[   72.073428] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[   72.074597] CPU8 is up
+[   72.074774] Detected PIPT I-cache on CPU9
+[   72.074806] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[   72.076047] CPU9 is up
+[   72.076099] apple-sleep 28e080000.sleep-controller: T6020: wake status at entry 00000000 00400000 00000000 00000000 00000000, SEP gate 0, timeouts 0
+[   72.076107] apple-sleep 28e080000.sleep-controller: T6020: macOS-off words on 12 before the pass, 0 after; coprocessors halted 0x8, AFR lowered, PCIe RC torn down
+[   72.076115] apple-sleep 28e080000.sleep-controller: T6020: wake status 00000000 00000000 00000000 00000000 00000004
+[   72.076180] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+[   72.077858] macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+[   72.078420] macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+[   72.083288] apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+[   72.085580] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 lost its link, setting it up again
+[   72.085603] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 lost its link, setting it up again
+[   72.086219] brcmfmac 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   72.086219] hci_bcm4377 0000:01:00.1: Unable to change power state from D3hot to D0, device inaccessible
+[   72.086221] sdhci-pci 0000:02:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   72.111934] apple_pmp 28e700000.pmp: RTKit: sleep return: ASC control 0x0, setting RUN
+[   72.112037] apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+[   72.114061] apple-mca 39b600000.mca: 2 cluster(s) in use: registers back after the sleep
+[   72.120878] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+[   72.130578] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[   72.141837] apple_sep 396400000.sep: the enclave is back from its sleep request
+[   72.220963] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+[   72.220970] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[   72.220976] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[   72.221000] nvme-apple 34bcc0000.nvme: ANS: on after the sleep
+[   72.221327] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   72.221334] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   72.221339] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   72.221348] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   72.240457] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[   72.447021] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 link back, PWREN and PERST# cycled as at probe
+[   72.759028] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 link back, PWREN and PERST# cycled as at probe
+[   72.836586] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+[   72.838122] cpu cpu0: could not find frequency for pstate 1
+[   72.840208] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   72.840540] aurora 406400000.gpu: s2r: GPU firmware restarted warm (kick Ok(()))
+[   72.845916] OOM killer enabled.
+[   72.845920] Restarting tasks: Starting
+[   72.859049] Restarting tasks: Done
+[   72.859193] random: crng reseeded on system resumption
+[   73.113748] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   73.113769] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+[   73.114032] xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+[   73.114062] xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+[   73.114187] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   73.114193] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+[   73.114767] xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+[   73.114858] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+[   73.114919] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   73.114923] usb usb1: Product: xHCI Host Controller
+[   73.114925] usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   73.114928] usb usb1: SerialNumber: xhci-hcd.8.auto
+[   73.115329] hub 1-0:1.0: USB hub found
+[   73.115348] hub 1-0:1.0: 1 port detected
+[   73.115592] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[   73.115595] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+[   73.115618] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   73.115620] usb usb2: Product: xHCI Host Controller
+[   73.115622] usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   73.115623] usb usb2: SerialNumber: xhci-hcd.8.auto
+[   73.115848] hub 2-0:1.0: USB hub found
+[   73.115865] hub 2-0:1.0: 1 port detected
+[   73.402022] usb 1-1: new full-speed USB device number 2 using xhci-hcd
+[   73.527019] usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+[   73.530669] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[   73.530675] usb 1-1: Product: USB Receiver
+[   73.530677] usb 1-1: Manufacturer: Logitech
+[   73.538560] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.000E/input/input20
+[   73.574324] hid-generic 0003:046D:C548.000E: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+[   73.575872] input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000F/input/input21
+[   73.576030] input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000F/input/input22
+[   73.576473] input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000F/input/input23
+[   73.576594] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000F/input/input24
+[   73.576775] hid-generic 0003:046D:C548.000F: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+[   73.578570] hid-generic 0003:046D:C548.0010: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+[   73.582951] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0011/input/input25
+[   73.583136] hid-multitouch 0003:046D:C548.0011: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[   74.163429] brcmfmac 0000:01:00.0: using bidirectional receive DMA
+[   74.266949] brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+[   74.269053] brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+[   74.281927] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+[   74.560980] brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+[   74.912031] Bluetooth: hci0: command 0x0c24 tx timeout
+[   74.912045] Bluetooth: hci0: Opcode 0x0c24 failed: -110
+[   74.912052] Bluetooth: hci0: controller not responding, rebinding the driver
+[   75.641777] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   76.888344] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=43096 DF PROTO=UDP SPT=38674 DPT=41677 LEN=543 
+[   76.959112] Bluetooth: hci0: Opcode 0x0c01 failed: -110
+[   76.960014] Bluetooth: hci0: command 0x0c24 tx timeout
+[   76.960035] Bluetooth: hci0: Opcode 0x0c1a failed: -110
+[   76.960217] PM: suspend exit
+[   76.963067] hci_bcm4377 0000:01:00.1: device marked for reset, reinitializing hardware before open
+[   76.963072] hci_bcm4377 0000:01:00.1: performing hardware reset recovery
+[   77.006820] cs42l84 9-004b: PLL lock error
+[   77.101697] cs42l84 9-004b: PLL lock error
+[   77.134702] cs42l84 9-004b: PLL lock error
+[   77.192534] hci_bcm4377 0000:01:00.1: hardware reset recovery completed successfully
+[   77.270861] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[   77.270875] hci_bcm4377 0000:01:00.1: reloading calibration and PTB after hardware reset
+[   77.703238] hci_bcm4377 0000:01:00.1: restoring BD_ADDR 6c:7e:67:ca:e2:2e after hardware reset
+[   77.710531] Bluetooth: hci0: firmware booted again after the sleep
+[   78.601765] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[   78.659517] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[   78.659680] Bluetooth: MGMT ver 1.23
+[   95.233568] PM: suspend entry (deep)
+[   95.233705] Filesystems sync: 0.000 seconds
+[   95.239725] Bluetooth: hci0: Opcode 0x0c24 failed: -112
+[   95.240767] Freezing user space processes
+[   95.240780] xhci-hcd xhci-hcd.8.auto: remove, state 4
+[   95.240793] usb usb2: USB disconnect, device number 1
+[   95.240965] Bluetooth: hci0: unexpected event for opcode 0x0c1a
+[   95.241341] xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+[   95.241357] xhci-hcd xhci-hcd.8.auto: remove, state 1
+[   95.241367] usb usb1: USB disconnect, device number 1
+[   95.241370] usb 1-1: USB disconnect, device number 2
+[   95.244218] Freezing user space processes completed (elapsed 0.003 seconds)
+[   95.244222] OOM killer disabled.
+[   95.244223] Freezing remaining freezable tasks
+[   95.245734] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[   95.246497] xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+[   95.247192] aurora 406400000.gpu: s2r: GPU firmware idled for sleep
+[   95.315470] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[   95.719352] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 403 ms - clog 27916202
+[   95.790485] Disabling non-boot CPUs ...
+[   95.905906] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+[   95.905906] apple-sleep 28e080000.sleep-controller: T6020: display coprocessor bound; left as it is
+[   95.905906] apple-sleep 28e080000.sleep-controller: 197 of 255 AP pins changed by the sleep, all put back
+[   95.906256] Enabling non-boot CPUs ...
+[   95.906512] Detected PIPT I-cache on CPU1
+[   95.906560] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[   95.907902] CPU1 is up
+[   95.908073] Detected PIPT I-cache on CPU2
+[   95.908098] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[   95.908871] CPU2 is up
+[   95.909029] Detected PIPT I-cache on CPU3
+[   95.909057] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[   95.909894] CPU3 is up
+[   95.910094] Detected PIPT I-cache on CPU4
+[   95.910144] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[   95.912732] CPU4 is up
+[   95.912912] Detected PIPT I-cache on CPU5
+[   95.912943] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[   95.913895] CPU5 is up
+[   95.914084] Detected PIPT I-cache on CPU6
+[   95.914116] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[   95.915146] CPU6 is up
+[   95.915339] Detected PIPT I-cache on CPU7
+[   95.915388] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[   95.917554] CPU7 is up
+[   95.917731] Detected PIPT I-cache on CPU8
+[   95.917762] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[   95.918941] CPU8 is up
+[   95.919118] Detected PIPT I-cache on CPU9
+[   95.919150] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[   95.920366] CPU9 is up
+[   95.920419] apple-sleep 28e080000.sleep-controller: T6020: wake status at entry 00000000 00000000 00000000 00000000 00000004, SEP gate 0, timeouts 0
+[   95.920426] apple-sleep 28e080000.sleep-controller: T6020: macOS-off words on 12 before the pass, 0 after; coprocessors halted 0x8, AFR lowered, PCIe RC torn down
+[   95.920433] apple-sleep 28e080000.sleep-controller: T6020: wake status 00000000 00000000 00000000 00000000 00000004
+[   95.920498] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+[   95.922205] macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+[   95.922778] macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+[   95.927679] apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+[   95.929988] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 lost its link, setting it up again
+[   95.930013] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 lost its link, setting it up again
+[   95.930570] brcmfmac 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   95.930582] hci_bcm4377 0000:01:00.1: Unable to change power state from D3hot to D0, device inaccessible
+[   95.930583] sdhci-pci 0000:02:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[   95.956830] apple_pmp 28e700000.pmp: RTKit: sleep return: ASC control 0x0, setting RUN
+[   95.956951] apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+[   95.965842] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+[   95.975593] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[   95.989945] apple_sep 396400000.sep: the enclave is back from its sleep request
+[   96.065354] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+[   96.065362] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[   96.065367] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[   96.065391] nvme-apple 34bcc0000.nvme: ANS: on after the sleep
+[   96.065693] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   96.065704] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   96.065709] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   96.065713] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[   96.084862] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[   96.286985] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 link back, PWREN and PERST# cycled as at probe
+[   96.598964] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 link back, PWREN and PERST# cycled as at probe
+[   96.678523] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+[   96.679202] cpu cpu0: could not find frequency for pstate 1
+[   96.680714] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   96.681063] aurora 406400000.gpu: s2r: GPU firmware restarted warm (kick Ok(()))
+[   96.682964] OOM killer enabled.
+[   96.682965] Restarting tasks: Starting
+[   96.684956] hci_bcm4377 0000:01:00.1: device marked for reset, reinitializing hardware before open
+[   96.684958] hci_bcm4377 0000:01:00.1: performing hardware reset recovery
+[   96.692273] Restarting tasks: Done
+[   96.692392] random: crng reseeded on system resumption
+[   96.693680] PM: suspend exit
+[   96.953859] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   96.953879] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+[   96.954180] xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+[   96.954219] xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+[   96.954403] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[   96.954409] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+[   96.954960] xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+[   96.955019] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+[   96.955057] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   96.955061] usb usb1: Product: xHCI Host Controller
+[   96.955063] usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   96.955064] usb usb1: SerialNumber: xhci-hcd.8.auto
+[   96.955453] hub 1-0:1.0: USB hub found
+[   96.955483] hub 1-0:1.0: 1 port detected
+[   96.955908] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[   96.955911] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+[   96.955979] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   96.955983] usb usb2: Product: xHCI Host Controller
+[   96.955985] usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[   96.955986] usb usb2: SerialNumber: xhci-hcd.8.auto
+[   96.956255] hub 2-0:1.0: USB hub found
+[   96.956283] hub 2-0:1.0: 1 port detected
+[   97.191962] usb 1-1: new full-speed USB device number 2 using xhci-hcd
+[   97.318101] usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+[   97.321506] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[   97.321511] usb 1-1: Product: USB Receiver
+[   97.321513] usb 1-1: Manufacturer: Logitech
+[   97.330927] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.0012/input/input26
+[   97.349136] hid-generic 0003:046D:C548.0012: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+[   97.350552] input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input27
+[   97.350737] input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input28
+[   97.350840] input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input29
+[   97.350920] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input30
+[   97.351084] hid-generic 0003:046D:C548.0013: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+[   97.353281] hid-generic 0003:046D:C548.0014: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+[   97.356681] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0015/input/input31
+[   97.356837] hid-multitouch 0003:046D:C548.0015: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[   97.911440] brcmfmac 0000:01:00.0: using bidirectional receive DMA
+[   98.015097] brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+[   98.017192] brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+[   98.030319] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+[   98.307828] brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+[   98.701160] hci_bcm4377 0000:01:00.1: hardware reset recovery completed successfully
+[   98.778341] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[   98.778344] hci_bcm4377 0000:01:00.1: reloading calibration and PTB after hardware reset
+[   99.207661] hci_bcm4377 0000:01:00.1: restoring BD_ADDR 6c:7e:67:ca:e2:2e after hardware reset
+[   99.212860] Bluetooth: hci0: firmware booted again after the sleep
+[   99.320768] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[   99.755765] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=30597 DF PROTO=TCP SPT=443 DPT=47318 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+[  100.180800] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=62270 DF PROTO=TCP SPT=443 DPT=47108 WINDOW=16 RES=0x00 ACK FIN URGP=0 
+[  100.277580] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=62271 DF PROTO=TCP SPT=443 DPT=47108 WINDOW=16 RES=0x00 ACK FIN URGP=0 
+[  100.277598] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=57327 DF PROTO=TCP SPT=443 DPT=47360 WINDOW=16 RES=0x00 ACK FIN URGP=0 
+[  100.283807] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=31538 DF PROTO=TCP SPT=443 DPT=46954 WINDOW=16 RES=0x00 ACK FIN URGP=0 
+[  100.463190] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=15114 DF PROTO=TCP SPT=443 DPT=46762 WINDOW=16 RES=0x00 ACK PSH FIN URGP=0 
+[  100.465754] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=62272 DF PROTO=TCP SPT=443 DPT=47108 WINDOW=16 RES=0x00 ACK PSH FIN URGP=0 
+[  100.480415] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=57328 DF PROTO=TCP SPT=443 DPT=47360 WINDOW=16 RES=0x00 ACK PSH FIN URGP=0 
+[  100.482617] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=4191 DF PROTO=TCP SPT=443 DPT=47512 WINDOW=17 RES=0x00 ACK FIN URGP=0 
+[  100.578819] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=30601 DF PROTO=TCP SPT=443 DPT=47318 WINDOW=16 RES=0x00 ACK PSH FIN URGP=0 
+[  100.648668] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=60 ID=31539 DF PROTO=TCP SPT=443 DPT=46954 WINDOW=16 RES=0x00 ACK PSH FIN URGP=0 
+[  104.814629] PM: suspend entry (deep)
+[  104.814749] Filesystems sync: 0.000 seconds
+[  104.819692] Freezing user space processes
+[  104.821884] xhci-hcd xhci-hcd.8.auto: remove, state 4
+[  104.821900] usb usb2: USB disconnect, device number 1
+[  104.822396] xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+[  104.822409] xhci-hcd xhci-hcd.8.auto: remove, state 1
+[  104.822419] usb usb1: USB disconnect, device number 1
+[  104.822421] usb 1-1: USB disconnect, device number 2
+[  104.823217] Freezing user space processes completed (elapsed 0.003 seconds)
+[  104.823220] OOM killer disabled.
+[  104.823222] Freezing remaining freezable tasks
+[  104.824677] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  104.827121] aurora 406400000.gpu: s2r: GPU firmware idled for sleep
+[  104.832789] xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+[  104.900429] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+[  105.311226] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 410 ms - clog 27919802
+[  105.374917] Disabling non-boot CPUs ...
+[  105.476537] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+[  105.476537] apple-sleep 28e080000.sleep-controller: T6020: display coprocessor bound; left as it is
+[  105.476537] apple-sleep 28e080000.sleep-controller: 197 of 255 AP pins changed by the sleep, all put back
+[  105.476694] Enabling non-boot CPUs ...
+[  105.476943] Detected PIPT I-cache on CPU1
+[  105.476990] CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+[  105.478350] CPU1 is up
+[  105.478510] Detected PIPT I-cache on CPU2
+[  105.478535] CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+[  105.479301] CPU2 is up
+[  105.479463] Detected PIPT I-cache on CPU3
+[  105.479490] CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+[  105.480327] CPU3 is up
+[  105.480518] Detected PIPT I-cache on CPU4
+[  105.480568] CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+[  105.483231] CPU4 is up
+[  105.483410] Detected PIPT I-cache on CPU5
+[  105.483442] CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+[  105.484424] CPU5 is up
+[  105.484601] Detected PIPT I-cache on CPU6
+[  105.484632] CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+[  105.485653] CPU6 is up
+[  105.485842] Detected PIPT I-cache on CPU7
+[  105.485893] CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+[  105.488055] CPU7 is up
+[  105.488235] Detected PIPT I-cache on CPU8
+[  105.488267] CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+[  105.489463] CPU8 is up
+[  105.489642] Detected PIPT I-cache on CPU9
+[  105.489674] CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+[  105.490910] CPU9 is up
+[  105.490963] apple-sleep 28e080000.sleep-controller: T6020: wake status at entry 00000000 00000000 00000000 00000000 00000004, SEP gate 0, timeouts 0
+[  105.490970] apple-sleep 28e080000.sleep-controller: T6020: macOS-off words on 12 before the pass, 0 after; coprocessors halted 0x8, AFR lowered, PCIe RC torn down
+[  105.490978] apple-sleep 28e080000.sleep-controller: T6020: wake status 00000000 00400000 00000000 00000000 00000000
+[  105.491042] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+[  105.492732] macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+[  105.493298] macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+[  105.498264] apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+[  105.500592] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 lost its link, setting it up again
+[  105.500617] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 lost its link, setting it up again
+[  105.501129] hci_bcm4377 0000:01:00.1: Unable to change power state from D3hot to D0, device inaccessible
+[  105.501130] sdhci-pci 0000:02:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[  105.501132] brcmfmac 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+[  105.526891] apple_pmp 28e700000.pmp: RTKit: sleep return: ASC control 0x0, setting RUN
+[  105.527005] apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+[  105.536658] rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+[  105.546387] nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+[  105.557614] apple_sep 396400000.sep: the enclave is back from its sleep request
+[  105.635903] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+[  105.635910] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+[  105.635915] nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+[  105.635923] nvme-apple 34bcc0000.nvme: ANS: on after the sleep
+[  105.636265] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[  105.636272] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[  105.636276] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[  105.636283] nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+[  105.655425] nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+[  105.854923] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 link back, PWREN and PERST# cycled as at probe
+[  106.166912] pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 link back, PWREN and PERST# cycled as at probe
+[  106.244482] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+[  106.245022] cpu cpu0: could not find frequency for pstate 1
+[  106.247452] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  106.247818] aurora 406400000.gpu: s2r: GPU firmware restarted warm (kick Ok(()))
+[  106.251748] OOM killer enabled.
+[  106.251752] Restarting tasks: Starting
+[  106.251985] hci_bcm4377 0000:01:00.1: device marked for reset, reinitializing hardware before open
+[  106.251987] hci_bcm4377 0000:01:00.1: performing hardware reset recovery
+[  106.275311] Restarting tasks: Done
+[  106.275496] random: crng reseeded on system resumption
+[  106.279088] PM: suspend exit
+[  106.372239] cs42l84 9-004b: PLL lock error
+[  106.466504] cs42l84 9-004b: PLL lock error
+[  106.536670] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[  106.536677] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+[  106.536819] xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+[  106.536829] xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+[  106.536885] xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+[  106.536887] xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+[  106.537489] xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+[  106.537505] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+[  106.537520] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[  106.537520] usb usb1: Product: xHCI Host Controller
+[  106.537521] usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[  106.537522] usb usb1: SerialNumber: xhci-hcd.8.auto
+[  106.537656] hub 1-0:1.0: USB hub found
+[  106.537662] hub 1-0:1.0: 1 port detected
+[  106.537736] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[  106.537737] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+[  106.537750] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[  106.537751] usb usb2: Product: xHCI Host Controller
+[  106.537751] usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+[  106.537752] usb usb2: SerialNumber: xhci-hcd.8.auto
+[  106.537837] hub 2-0:1.0: USB hub found
+[  106.537840] hub 2-0:1.0: 1 port detected
+[  106.616456] cs42l84 9-004b: PLL lock error
+[  106.832962] usb 1-1: new full-speed USB device number 2 using xhci-hcd
+[  106.957609] usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+[  106.961924] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  106.961931] usb 1-1: Product: USB Receiver
+[  106.961933] usb 1-1: Manufacturer: Logitech
+[  106.970726] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.0016/input/input32
+[  107.000178] hid-generic 0003:046D:C548.0016: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+[  107.002426] input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0017/input/input33
+[  107.002615] input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0017/input/input34
+[  107.002720] input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0017/input/input35
+[  107.002794] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0017/input/input36
+[  107.002993] hid-generic 0003:046D:C548.0017: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+[  107.004274] hid-generic 0003:046D:C548.0018: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+[  107.007545] input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0019/input/input37
+[  107.007728] hid-multitouch 0003:046D:C548.0019: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+[  107.484223] brcmfmac 0000:01:00.0: using bidirectional receive DMA
+[  107.587668] brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+[  107.589792] brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+[  107.602882] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+[  107.881563] brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+[  108.271467] hci_bcm4377 0000:01:00.1: hardware reset recovery completed successfully
+[  108.348590] hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+[  108.348593] hci_bcm4377 0000:01:00.1: reloading calibration and PTB after hardware reset
+[  108.777340] hci_bcm4377 0000:01:00.1: restoring BD_ADDR 6c:7e:67:ca:e2:2e after hardware reset
+[  108.782453] Bluetooth: hci0: firmware booted again after the sleep
+[  108.959162] brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+[  111.277261] [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=55493 DF PROTO=TCP SPT=443 DPT=50726 WINDOW=16 RES=0x00 ACK PSH URGP=0 
