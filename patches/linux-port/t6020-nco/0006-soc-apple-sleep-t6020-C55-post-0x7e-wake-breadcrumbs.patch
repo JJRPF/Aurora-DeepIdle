@@ -1,0 +1,74 @@
+From ed2518d7e06f58525bf96563f3776b926416f90e Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 20:11:00 -0500
+Subject: [PATCH 06/16] soc: apple: sleep/t6020: C55 post-0x7e wake breadcrumbs
+ and 0x830c RTKit mirror
+
+---
+ drivers/soc/apple/sleep-t6020.h | 5 +++++
+ drivers/soc/apple/sleep.c       | 5 +++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 8cc7bdf4622c..62478b466fd1 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -680,6 +680,11 @@ static void t6020_commit_telemetry(struct apple_sleep *s)
+ 	sleep_pmu_write(s, 0x6015, apple_rtkit_polled_fail_seen);
+ 	sleep_pmu_write(s, 0x6016, apple_rtkit_polled_fail_ep);
+ 	sleep_pmu_write(s, 0x6017, apple_rtkit_polled_fail_status);
++	sleep_note_at(s, 4, apple_rtkit_polled_fail_stage ?:
++		      (apple_sleep_coprocs[1].stopped ? 0xaa : 0xbb));
++	sleep_note_at(s, 5, apple_rtkit_polled_fail_seen);
++	sleep_note_at(s, 6, apple_rtkit_polled_fail_ep);
++	sleep_note_at(s, 7, apple_rtkit_polled_fail_status);
+ 	for (i = 0; i < ARRAY_SIZE(t6020_asc) && i < 4; i++)
+ 		sleep_pmu_write(s, 0x6019 + i, t->asc_ctrl_pre[i]);
+ 
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index f30e84054b10..f9d898644012 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -7243,6 +7243,7 @@ static int apple_sleep_begin(suspend_state_t state)
+ 
+ static void apple_sleep_end(void)
+ {
++	sleep_note(apple_sleep, 0x82);
+ 	WRITE_ONCE(sleep_deep_requested, false);
+ 	sleep_ans_late_release(true);
+ 	sleep_v27_scope_end();
+@@ -7268,6 +7269,7 @@ static void apple_sleep_end(void)
+ 	} else if (pm_suspend_via_firmware() && !apple_sleep->soc->no_wd2) {
+ 		apple_sleep_wdt_end(apple_sleep->wdt);
+ 	}
++	sleep_note(apple_sleep, 0x83);
+ }
+ 
+ /*
+@@ -7555,6 +7557,7 @@ static void apple_sleep_late_scope_finish(void)
+ 	sleep_v27_scope_end();
+ 	/* After device early resume, which consumed the ANS receipt. */
+ 	sleep_ans_late_release(false);
++	sleep_note(apple_sleep, 0x81);
+ }
+ 
+ static int apple_sleep_prepare(void)
+@@ -7640,6 +7643,7 @@ static void apple_sleep_report(void)
+ 		s->soc->ops->finish(s);
+ 	/* AP ON, then the SMC's wake record and waka, then the PMU's wake steps: macOS's order */
+ 	apple_sleep_smc_scope_end();
++	sleep_note(s, 0x7f);
+ 	if (s->soc->ops->pmu_wake)
+ 		s->soc->ops->pmu_wake(s);
+ 	sleep_v27_scope_end();
+@@ -7709,6 +7713,7 @@ static void apple_sleep_report(void)
+ 				"PCIe port %d's PHY clocks did not ack after the wake: %d\n",
+ 				s->apcie_ports[i].idx, s->apcie_ports[i].clk_ret);
+ 	}
++	sleep_note(s, 0x80);
+ }
+ 
+ static int apple_sleep_valid(suspend_state_t state)
+-- 
+2.56.1
+

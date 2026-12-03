@@ -1,0 +1,91 @@
+From 8613749d3655bd4ad169a9a5e72d2f7dff439b35 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Wed, 2 Dec 2026 08:32:07 -0500
+Subject: [PATCH 13/16] soc: apple: sleep-t6020: program AXI2AF fabric-idle
+ tunables in sleep_begin
+
+---
+ drivers/soc/apple/sleep-t6020.h | 43 ++++++++++++++++++++++++++++++---
+ 1 file changed, 40 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep-t6020.h b/drivers/soc/apple/sleep-t6020.h
+index 62478b466fd1..6067520a2f51 100644
+--- a/drivers/soc/apple/sleep-t6020.h
++++ b/drivers/soc/apple/sleep-t6020.h
+@@ -64,6 +64,7 @@ static const u32 t6020_aon[] = { 0x98, 0xa0, 0xa8, 0x78 };
+ /* The PLL-off word and the clock generator's mux words, outside "ps"'s window */
+ #define T6020_PLL		0x28e224000ULL
+ #define T6020_CLKGEN		0x28e038000ULL
++#define T6020_AXI2AF		0x39a000000ULL
+ /* AMCC: four instances of four planes; the error enables at +0x21000 */
+ #define T6020_AMCC(i, p, w)	(0x200000000ULL + (i) * 0x1000000ULL + (p) * 0x40000 + 0x21000 + 8 * (w))
+ #define T6020_AMCC_N		4
+@@ -125,7 +126,7 @@ module_param_named(t6020_sio_cpu_off, t6020_sio_cpu_off, bool, 0644);
+ MODULE_PARM_DESC(t6020_wake_mask, "T6020: write the wake mask and clear the latched status at the commit (0 = leave iBoot's, as Aura)");
+ 
+ static struct t6020_sleep {
+-	void __iomem *east, *mini, *clkgen, *pll;
++	void __iomem *east, *mini, *clkgen, *pll, *axi2af;
+ 	bool saved, attempt, committed, aic_masked;
+ 	u32 wake_mask[T6020_WAKE_WORDS];
+ 	u32 wake_entry[T6020_WAKE_WORDS];
+@@ -242,8 +243,9 @@ static int t6020_sleep_map_regs(struct apple_sleep *s)
+ 	/* Shared with their own drivers where they have one, so not claimed */
+ 	t->clkgen = t6020_ioremap(s, T6020_CLKGEN, 0x1000);
+ 	t->pll = t6020_ioremap(s, T6020_PLL, 0x100);
+-	if (!t->clkgen || !t->pll)
+-		return dev_err_probe(s->dev, -ENOMEM, "clock or PLL block not mapped\n");
++	t->axi2af = t6020_ioremap(s, T6020_AXI2AF, 0x1000);
++	if (!t->clkgen || !t->pll || !t->axi2af)
++		return dev_err_probe(s->dev, -ENOMEM, "clock, PLL or AXI2AF block not mapped\n");
+ 	t->npages = 0;
+ 	ret = t6020_map_pages(s);
+ 	if (ret)
+@@ -254,9 +256,44 @@ static int t6020_sleep_map_regs(struct apple_sleep *s)
+ 	return 0;
+ }
+ 
++static const struct {
++	u32 off, mask, val;
++} t6020_axi2af_tunables[] = {
++	{ 0x0,   0x3,        0x1 },
++	{ 0xc,   0xfffff,    0xd },
++	{ 0x10,  0xfffff,    0xc },
++	{ 0x14,  0xfff,      0x1 },
++	{ 0x18,  0xfff,      0x1 },
++	{ 0x1c,  0xfff,      0x3 },
++	{ 0x20,  0xfff,      0x3 },
++	{ 0x24,  0xfff,      0x3 },
++	{ 0x28,  0xfff,      0x3 },
++	{ 0x2c,  0xfff,      0x3 },
++	{ 0x108, 0x3,        0x1 },
++	{ 0x10c, 0xfffff,    0xd },
++	{ 0x110, 0xfffff,    0xc },
++	{ 0x114, 0xfff,      0x1 },
++	{ 0x118, 0xfff,      0x1 },
++	{ 0x11c, 0xfff,      0x3 },
++	{ 0x120, 0xfff,      0x3 },
++	{ 0x124, 0xfff,      0x3 },
++	{ 0x128, 0xfff,      0x3 },
++	{ 0x12c, 0xfff,      0x3 },
++	{ 0x400, 0xc00103ff, 0xc0010010 },
++	{ 0xa00, 0x1ffffff,  0x1ffffff },
++};
++
+ static int t6020_sleep_begin(struct apple_sleep *s)
+ {
+ 	struct t6020_sleep *t = &t6020_sleep;
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(t6020_axi2af_tunables); i++) {
++		void __iomem *reg = t->axi2af + t6020_axi2af_tunables[i].off;
++		u32 v = readl(reg);
++
++		writel((v & ~t6020_axi2af_tunables[i].mask) | t6020_axi2af_tunables[i].val, reg);
++	}
+ 
+ 	t->attempt = true;
+ 	t->committed = false;
+-- 
+2.56.1
+

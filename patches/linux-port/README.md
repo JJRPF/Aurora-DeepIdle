@@ -13,4 +13,5 @@ Exported from `~/Work/src/linux-port` on 2026-11-30. Apply with `git am` on the 
 - **bisect-psci**: the PSCI test bench (Aura 130 enters through the EFI PSCI conduit). B27/B28 woke on it. Reference only, not for merging.
 - **bisect-min**: bisect-psci minus the B15/B16/B23 whole-file swaps; B29 hung.
 - **c36**: port-step2 + psdump (debug, ps_dump=1) + the 13.5 DCP cold stop (B18) + the C37 debug switches (apple_sleep.t6020_replay, t6020_asc_late). Debug parts are not for the PR.
+- **t6020-nco**: base aurora/main `2c667a4be5a6`, tip `ed5fc89e75af`, 16 patches = t6020-main (`64564ace30be`, 14: the T6020 sleep port, AXI2AF tunables, DCP 13.5 fast cold stop) + @DjDeveloperr's #4200 (clk-apple-nco sleep handling, 2). Passes RAM-root S2R after audio open/release (C93); t6020-main alone does not (C92).
 - linux-aurora-73 (the old route kernel, gh5/s2r-7.3-gating 5962ac05f715) carries only the psdump hooks as uncommitted debug: `old-route-psdump.diff`.

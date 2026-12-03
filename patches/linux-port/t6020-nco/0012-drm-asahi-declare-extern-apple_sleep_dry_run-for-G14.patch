@@ -1,0 +1,34 @@
+From fa098efa346c5ef4712c700b98f38d598a34ba78 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Wed, 2 Dec 2026 08:10:50 -0500
+Subject: [PATCH 12/16] drm/asahi: declare extern apple_sleep_dry_run for G14S
+ sleep_prepare
+
+---
+ drivers/gpu/drm/asahi/driver.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/asahi/driver.rs b/drivers/gpu/drm/asahi/driver.rs
+index 7f8754c36b11..17dbba48c955 100644
+--- a/drivers/gpu/drm/asahi/driver.rs
++++ b/drivers/gpu/drm/asahi/driver.rs
+@@ -291,7 +291,7 @@ unsafe fn sleep_data<'a>(dev: *mut bindings::device) -> &'a AsahiPlatformDriverD
+     if let Some(gpu) = data.g17.as_ref() {
+         kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
+     // SAFETY: Reads a flag the sleep driver sets before any device's prepare.
+-    } else if unsafe { bindings::apple_sleep_dry_run() } {
++    } else if unsafe { apple_sleep_dry_run() } {
+         0
+     } else if let Some(gpu) = data.legacy.as_ref() {
+         kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
+@@ -308,6 +308,7 @@ fn asahi_sleep_pd_suspend_noirq_hold(
+         hold_firmware: bool,
+     ) -> core::ffi::c_int;
+     fn asahi_sleep_pd_resume_noirq(dev: *mut core::ffi::c_void) -> core::ffi::c_int;
++    fn apple_sleep_dry_run() -> bool;
+ }
+ 
+ /// Allocates per-device sleep power-domain hold state tied to `dev`'s binding.
+-- 
+2.56.1
+

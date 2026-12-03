@@ -1,0 +1,111 @@
+From 9518d8972e36b67caeb4e95f268e143e9c4912c4 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 23:22:15 -0500
+Subject: [PATCH 09/16] soc: apple: sleep: add post-0x83 suspend_finish
+ breadcrumbs and 90s WD1 safety net
+
+---
+ drivers/soc/apple/sleep.c       | 23 +++++++++++++++++++----
+ include/linux/soc/apple/sleep.h |  2 ++
+ kernel/power/suspend.c          |  6 ++++++
+ 3 files changed, 27 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 7e0263cad5b6..edfb79b3c8f1 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5532,6 +5532,13 @@ void apple_sleep_note_sub(u8 step)
+ }
+ EXPORT_SYMBOL_GPL(apple_sleep_note_sub);
+ 
++void apple_sleep_note_step(u8 step)
++{
++	if (apple_sleep)
++		sleep_note(apple_sleep, step);
++}
++EXPORT_SYMBOL_GPL(apple_sleep_note_step);
++
+ /*
+  * The DRAM-kept wake writes each of these words and gives its switch 171 us to report closed.
+  * A domain that went off with BUSY latched holds that poll until WD2 resets the SoC. The PMGR
+@@ -7258,11 +7265,19 @@ static void apple_sleep_end(void)
+ 		/* After apple_wdt's resume: WD1 as user space had it before the sleep */
+ 		spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
+ 		if (apple_sleep->wd1_saved) {
+-			writel(0, apple_sleep->wdt + WDT_WD1_CTL);
+-			writel(0, apple_sleep->wdt + WDT_WD1_COUNT);
+-			writel(apple_sleep->wd1_saved_bite, apple_sleep->wdt + WDT_WD1_BITE);
+-			writel(apple_sleep->wd1_saved_ctl, apple_sleep->wdt + WDT_WD1_CTL);
++			sleep_note_at(apple_sleep, 2, apple_sleep->wd1_saved_ctl & 0xff);
++			if (apple_sleep->soc->untested) {
++				apple_sleep_set_wd2(apple_sleep, 90);
++			} else {
++				writel(0, apple_sleep->wdt + WDT_WD1_CTL);
++				writel(0, apple_sleep->wdt + WDT_WD1_COUNT);
++				writel(apple_sleep->wd1_saved_bite, apple_sleep->wdt + WDT_WD1_BITE);
++				writel(apple_sleep->wd1_saved_ctl, apple_sleep->wdt + WDT_WD1_CTL);
++			}
+ 			apple_sleep->wd1_saved = false;
++		} else if (apple_sleep->soc->untested) {
++			sleep_note_at(apple_sleep, 2, 0xff);
++			apple_sleep_set_wd2(apple_sleep, 90);
+ 		}
+ 		apple_sleep_wd2_owned = false;
+ 		spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
+diff --git a/include/linux/soc/apple/sleep.h b/include/linux/soc/apple/sleep.h
+index b61473131dcf..dd80eab7cfaa 100644
+--- a/include/linux/soc/apple/sleep.h
++++ b/include/linux/soc/apple/sleep.h
+@@ -168,6 +168,7 @@ bool apple_sleep_dry_run(void);
+  * WD2 reset), next to the sleep driver's step and the coprocessor's slot.
+  */
+ void apple_sleep_note_sub(u8 step);
++void apple_sleep_note_step(u8 step);
+ 
+ /*
+  * The USB host sleeps in place for this sleep, as macOS's does: its always-on domain stays
+@@ -417,6 +418,7 @@ static inline int apple_sleep_coproc_wake_error(struct device *dev)
+ }
+ 
+ static inline void apple_sleep_note_sub(u8 step) {}
++static inline void apple_sleep_note_step(u8 step) {}
+ 
+ static inline void apple_sleep_set_commit_stops_coprocs(bool enable)
+ {
+diff --git a/kernel/power/suspend.c b/kernel/power/suspend.c
+index 93de42d73120..cc3b91090a73 100644
+--- a/kernel/power/suspend.c
++++ b/kernel/power/suspend.c
+@@ -31,6 +31,7 @@
+ #include <linux/compiler.h>
+ #include <linux/moduleparam.h>
+ #include <linux/fs.h>
++#include <linux/soc/apple/sleep.h>
+ 
+ #include "power.h"
+ 
+@@ -591,9 +592,13 @@ int suspend_devices_and_enter(suspend_state_t state)
+ static void suspend_finish(void)
+ {
+ 	suspend_thaw_processes();
++	apple_sleep_note_step(0x85);
+ 	filesystems_thaw();
++	apple_sleep_note_step(0x86);
+ 	pm_notifier_call_chain(PM_POST_SUSPEND);
++	apple_sleep_note_step(0x87);
+ 	pm_restore_console();
++	apple_sleep_note_step(0x88);
+ }
+ 
+ /**
+@@ -650,6 +655,7 @@ static int enter_state(suspend_state_t state)
+ 	trace_suspend_resume(TPS("suspend_enter"), state, false);
+ 	pm_pr_dbg("Suspending system (%s)\n", mem_sleep_labels[state]);
+ 	error = suspend_devices_and_enter(state);
++	apple_sleep_note_step(0x84);
+ 	/*
+ 	 * Every device has resumed, but nothing woke the system that user space
+ 	 * needs to see: go back to sleep with user space still frozen.
+-- 
+2.56.1
+

@@ -1,0 +1,88 @@
+From ed5fc89e75af2771a8de75cbbf57c02091dc1aba Mon Sep 17 00:00:00 2001
+From: DjDeveloperr <hey@djdev.me>
+Date: Thu, 3 Dec 2026 09:15:07 -0500
+Subject: [PATCH 16/16] clk: apple-nco: only keep the channels running over a
+ firmware sleep
+
+On T6020 (J414s) a deep sleep entered with a programmed, disabled channel
+also woke when suspend_late only set the enable bit of every channel and
+left DIV, INC1, INC2 and ACCINIT alone. That is what the T8103, T8112 and
+T8122 sleep code already does with stopped channels at the commit, so do
+only that here too.
+
+It leaves a channel with a user at its rate instead of moving it to the
+probe-time values, and no longer depends on what the registers held at
+probe. The registers are still put back in resume_early.
+
+Signed-off-by: DjDeveloperr <hey@djdev.me>
+---
+ drivers/clk/clk-apple-nco.c | 23 ++++++++++-------------
+ 1 file changed, 10 insertions(+), 13 deletions(-)
+
+diff --git a/drivers/clk/clk-apple-nco.c b/drivers/clk/clk-apple-nco.c
+index 6cbf04dd9c76..5e9a51c03437 100644
+--- a/drivers/clk/clk-apple-nco.c
++++ b/drivers/clk/clk-apple-nco.c
+@@ -82,9 +82,8 @@ struct applnco_channel {
+ 
+ 	spinlock_t lock;
+ 
+-	struct applnco_regs boot;	/* as found at probe */
+ 	struct applnco_regs saved;	/* over a system sleep */
+-	bool parked;
++	bool suspended;
+ };
+ 
+ #define to_applnco_channel(_hw) container_of(_hw, struct applnco_channel, hw)
+@@ -290,12 +289,11 @@ static void applnco_write_regs(struct applnco_channel *chan, const struct applnc
+ }
+ 
+ /*
+- * Enter a sleep through the firmware with every channel as it was at probe. On
+- * T6020 the wake stalls if a channel has been programmed and then disabled, and
+- * completes with the probe-time registers back in place. Which register matters
+- * isn't known, so all of them are put back. applnco_resume_early() restores the
+- * live ones, so a consumer that keeps its clock enabled finds it running at its
+- * rate when it resumes.
++ * Enter a sleep through the firmware with every channel running. On T6020 the
++ * wake stalls if one has been programmed and then disabled, and the T8103, T8112
++ * and T8122 sleep code enables stopped channels for the same sleep. The sleep can
++ * reset the registers (it does on T8122), so applnco_resume_early() puts all of
++ * them back, with the channel running only if it was.
+  */
+ static int applnco_suspend_late(struct device *dev)
+ {
+@@ -311,8 +309,8 @@ static int applnco_suspend_late(struct device *dev)
+ 
+ 		spin_lock_irqsave(&chan->lock, flags);
+ 		applnco_read_regs(chan, &chan->saved);
+-		applnco_write_regs(chan, &chan->boot);
+-		chan->parked = true;
++		applnco_enable_nolock(&chan->hw);
++		chan->suspended = true;
+ 		spin_unlock_irqrestore(&chan->lock, flags);
+ 	}
+ 
+@@ -329,9 +327,9 @@ static int applnco_resume_early(struct device *dev)
+ 		struct applnco_channel *chan = to_applnco_channel(onecell_data->hws[i]);
+ 
+ 		spin_lock_irqsave(&chan->lock, flags);
+-		if (chan->parked)
++		if (chan->suspended)
+ 			applnco_write_regs(chan, &chan->saved);
+-		chan->parked = false;
++		chan->suspended = false;
+ 		spin_unlock_irqrestore(&chan->lock, flags);
+ 	}
+ 
+@@ -383,7 +381,6 @@ static int applnco_probe(struct platform_device *pdev)
+ 		chan->base = base + NCO_CHANNEL_STRIDE * i;
+ 		chan->tbl = tbl;
+ 		spin_lock_init(&chan->lock);
+-		applnco_read_regs(chan, &chan->boot);
+ 
+ 		memset(&init, 0, sizeof(init));
+ 		init.name = devm_kasprintf(&pdev->dev, GFP_KERNEL,
+-- 
+2.56.1
+

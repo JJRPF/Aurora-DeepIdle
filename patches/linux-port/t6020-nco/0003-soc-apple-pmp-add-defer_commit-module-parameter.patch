@@ -1,0 +1,62 @@
+From acccf927225ee25a559c63ab1b3b4bbab9dbe51c Mon Sep 17 00:00:00 2001
+From: Pim Jeursen <pim@green-dna.nl>
+Date: Tue, 1 Dec 2026 17:33:58 +0100
+Subject: [PATCH 03/16] soc: apple: pmp: add defer_commit module parameter
+
+On T6020 (verified on J414s, system-fw 26.6.2, os-fw 13.5), deferring
+PMP idle to the polled no-IRQ commit stage times out (-ETIMEDOUT),
+leaving the PMP running and causing the SMC to hold off SLP_S2R until
+watchdog reset. Stopping PMP in suspend_late with IRQs enabled succeeds
+and allows hardware SLP_S2R entry and wake.
+
+Add an apple_pmp.defer_commit module parameter defaulting to true so
+existing SoCs are unchanged while T6020 can opt into suspend_late PMP
+idle via apple_pmp.defer_commit=0.
+
+Tested on J414s (T6020) full desktop deep sleep and wake
+(aurora-silicon/linux#3336).
+
+Signed-off-by: Pim Jeursen <pim@green-dna.nl>
+---
+ drivers/soc/apple/pmp-export.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index 73a65697a640..41ba9288a180 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -2,6 +2,7 @@
+ #include <linux/device.h>
+ #include <linux/export.h>
+ #include <linux/io.h>
++#include <linux/moduleparam.h>
+ #include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+@@ -234,6 +235,11 @@ static int apple_pmp_commit_prepare(struct device *dev)
+ 	return 0;
+ }
+ 
++static bool defer_commit = true;
++module_param(defer_commit, bool, 0644);
++MODULE_PARM_DESC(defer_commit,
++		 "Defer PMP idle/stop to the sleep commit stage (0: idle in suspend_late with IRQs enabled)");
++
+ static int apple_pmp_suspend_late(struct device *dev)
+ {
+ 	bool at_commit;
+@@ -245,9 +251,9 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 	guard(mutex)(&pmp_lock);
+ 	if (pmp_device != dev || pmp_asleep)
+ 		return 0;
+-	at_commit = apple_pmp_commit_available(dev);
++	at_commit = READ_ONCE(defer_commit) && apple_pmp_commit_available(dev);
+ 	/* Idled any earlier, a refusal after it would leave it stopped. */
+-	if (!at_commit && apple_sleep_commit_stops_coprocs()) {
++	if (READ_ONCE(defer_commit) && !at_commit && apple_sleep_commit_stops_coprocs()) {
+ 		dev_err(dev, "no stop at the sleep's commit: refusing the sleep\n");
+ 		return -EBUSY;
+ 	}
+-- 
+2.56.1
+

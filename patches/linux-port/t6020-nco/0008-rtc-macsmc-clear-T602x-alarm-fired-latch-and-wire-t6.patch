@@ -1,0 +1,80 @@
+From c8247e9d928c479d4262336b29956c3a0b099aa2 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 22:23:36 -0500
+Subject: [PATCH 08/16] rtc: macsmc: clear T602x alarm fired latch and wire
+ t602x-die0 RTC cells
+
+---
+ arch/arm64/boot/dts/apple/t602x-die0.dtsi | 26 +++++++++++++++++++++--
+ drivers/rtc/rtc-macsmc.c                  |  3 ++-
+ 2 files changed, 26 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/apple/t602x-die0.dtsi b/arch/arm64/boot/dts/apple/t602x-die0.dtsi
+index c5bfadfa4451..f77bdb4ebfed 100644
+--- a/arch/arm64/boot/dts/apple/t602x-die0.dtsi
++++ b/arch/arm64/boot/dts/apple/t602x-die0.dtsi
+@@ -334,14 +334,31 @@ nvmem-layout {
+ 				#address-cells = <1>;
+ 				#size-cells = <1>;
+ 
++				rtc_ctrl: rtc-ctrl@1401 {
++					reg = <0x1401 0x1>;
++				};
++
+ 				pm_setting: pm-setting@1405 {
+ 					reg = <0x1405 0x1>;
+ 				};
+ 
++				rtc_alarm: rtc-alarm@140c {
++					reg = <0x140c 0x4>;
++				};
++
+ 				rtc_offset: rtc-offset@1411 {
+ 					reg = <0x1411 0x6>;
+ 				};
+ 
++				rtc_alarm_event: rtc-alarm-event@14c0 {
++					reg = <0x14c0 0x1>;
++				};
++
++				rtc_alarm_mask: rtc-alarm-mask@14c2,0 {
++					reg = <0x14c2 0x1>;
++					bits = <0 1>;
++				};
++
+ 				boot_stage: boot-stage@6001 {
+ 					reg = <0x6001 0x1>;
+ 				};
+@@ -424,8 +441,13 @@ smc_hwmon: hwmon {
+ 
+ 		rtc {
+ 			compatible = "apple,smc-rtc";
+-			nvmem-cells = <&rtc_offset>;
+-			nvmem-cell-names = "rtc_offset";
++			nvmem-cells = <&rtc_offset>, <&rtc_ctrl>, <&rtc_alarm>,
++				<&rtc_alarm_mask>, <&rtc_alarm_event>;
++			nvmem-cell-names = "rtc_offset", "rtc_ctrl", "rtc_alarm",
++				"rtc_alarm_mask", "rtc_alarm_event";
++			/* The PMU alarm, SPMI peripheral interrupt 2 of nub-spmi0 (AIC 724) */
++			interrupts-extended = <&nub_spmi0 2 IRQ_TYPE_EDGE_RISING>;
++			wakeup-source;
+ 		};
+ 	};
+ 
+diff --git a/drivers/rtc/rtc-macsmc.c b/drivers/rtc/rtc-macsmc.c
+index db64d4ca6cc4..82604024b26a 100644
+--- a/drivers/rtc/rtc-macsmc.c
++++ b/drivers/rtc/rtc-macsmc.c
+@@ -248,7 +248,8 @@ static int macsmc_rtc_write_ctrl(struct macsmc_rtc *rtc, u8 ctrl)
+ 	ret = macsmc_rtc_read_u8(rtc->alarm_ctrl, &cur);
+ 	if (ret)
+ 		return ret;
+-	return macsmc_rtc_write_u8(rtc->alarm_ctrl, (cur & ~RTC_CTRL_ALARM_EN) |
++	return macsmc_rtc_write_u8(rtc->alarm_ctrl,
++				   (cur & ~(RTC_CTRL_ALARM_EN | RTC_CTRL_ALARM_EVENT)) |
+ 				   (ctrl & RTC_CTRL_ALARM_EN));
+ }
+ 
+-- 
+2.56.1
+

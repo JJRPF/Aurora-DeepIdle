@@ -1,0 +1,26 @@
+From eb7deccfc47324bb8c5cb36609f25797c223b542 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Wed, 2 Dec 2026 17:34:45 -0500
+Subject: [PATCH 10/16] soc: apple: sleep: map pinctrl_ap fallback on t6020
+
+---
+ drivers/soc/apple/sleep.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index edfb79b3c8f1..165e8e422c35 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -8258,6 +8258,9 @@ static void apple_sleep_map_pins(struct apple_sleep *s)
+ 	u32 npins, pin;
+ 	int i, n;
+ 
++	if (!np && of_device_is_compatible(s->dev->of_node, "apple,t6020-sleep"))
++		np = of_find_node_by_path("/soc/pinctrl@39b028000");
++
+ 	s->radio_perst = -1;
+ 	if (!np)
+ 		return;
+-- 
+2.56.1
+

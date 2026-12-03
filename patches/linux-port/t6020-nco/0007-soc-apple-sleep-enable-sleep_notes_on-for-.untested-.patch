@@ -1,0 +1,26 @@
+From 1cee71b69c47bdb1fd20534409e77c6b8ef01e30 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Tue, 1 Dec 2026 20:16:56 -0500
+Subject: [PATCH 07/16] soc: apple: sleep: enable sleep_notes_on() for
+ .untested SoCs (C56)
+
+---
+ drivers/soc/apple/sleep.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index f9d898644012..7e0263cad5b6 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -5505,7 +5505,7 @@ static void sleep_spmi_sources_report(struct apple_sleep *s)
+ 
+ static bool sleep_notes_on(struct apple_sleep *s)
+ {
+-	return s && s->spmi && s->soc->derived && !s->soc->no_pmu_notes &&
++	return s && s->spmi && (s->soc->derived || s->soc->untested) && !s->soc->no_pmu_notes &&
+ 	       READ_ONCE(sleep_pmu_notes);
+ }
+ 
+-- 
+2.56.1
+

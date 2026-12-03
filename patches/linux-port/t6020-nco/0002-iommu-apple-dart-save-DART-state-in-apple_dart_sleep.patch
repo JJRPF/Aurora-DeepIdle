@@ -1,0 +1,51 @@
+From d9329c2d83791dfa5ca025edf85598645a2027ec Mon Sep 17 00:00:00 2001
+From: Pim Jeursen <pim@green-dna.nl>
+Date: Tue, 1 Dec 2026 17:33:58 +0100
+Subject: [PATCH 02/16] iommu/apple-dart: save DART state in
+ apple_dart_sleep_prepare() without apple,sleep-restore
+
+When a DART node has no apple,sleep-restore register sequence,
+apple_dart_sleep_prepare() currently returns 0 without saving translation
+state or stream enables. Consumers that manually power-cycle their block
+across firmware S2R (such as internal DCP disp0 warm restart on T6020)
+then call apple_dart_sleep_restore_lost(dev, true) and find sleep_saved
+false.
+
+Fall back to saving standard DART state and stream enables before
+returning 0.
+
+Based on Justin Pfister's aurora-deepidle S2R patch series; verified on
+J414s (T6020, os-fw 13.5) full desktop deep sleep and wake.
+
+Co-developed-by: Justin Pfister <git@jjrpf.com>
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+Signed-off-by: Pim Jeursen <pim@green-dna.nl>
+---
+ drivers/iommu/apple-dart.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/iommu/apple-dart.c b/drivers/iommu/apple-dart.c
+index de369f0eaf20..74750d4536da 100644
+--- a/drivers/iommu/apple-dart.c
++++ b/drivers/iommu/apple-dart.c
+@@ -7642,8 +7642,16 @@ int apple_dart_sleep_prepare(struct device *dev)
+ 
+ 	if (!dart)
+ 		return -ENODEV;
+-	if (!dart->sleep_restore.count)
++	if (!dart->sleep_restore.count) {
++		spin_lock_irqsave(&dart->lock, flags);
++		apple_dart_save_state(dart);
++		for (i = 0; i < BITS_TO_U32(dart->num_streams); i++)
++			dart->sleep_enable[i] =
++				apple_dart_readl(dart, dart->hw->enable_streams + 4 * i);
++		dart->sleep_saved = true;
++		spin_unlock_irqrestore(&dart->lock, flags);
+ 		return 0;
++	}
+ 
+ 	apple_dart_sleep_cfg_read(dart, dart->sleep_cfg);
+ 	spin_lock_irqsave(&dart->lock, flags);
+-- 
+2.56.1
+

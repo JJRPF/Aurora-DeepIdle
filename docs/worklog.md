@@ -7096,3 +7096,10 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - So the desktop failure is reproduced in RAM-root by audio open/release alone. That supports @muness / @DjDeveloperr's clk-apple-nco theory. clk_summary showed only `nco_ref` (the NCO channels are not in the debugfs summary under these names), so the job could not show the channel state directly.
 - Next: C93 = branch `t6020-nco` (DJ's #4200, `faf75a3db05f` + `ed5fc89e75af`) with the same job.
 - C93 armed 2026-12-03 17:01: t6020-nco `ed5fc89e75af` (UKI `2a69e14e3d2b1288`, root.sfs `4d73e699ec07e007`), boot-test.bin.port6, job `c93-nco-fix` (= C92's job).
+
+### C93 (2026-12-03 17:03): PASS. The NCO fix (#4200) fixes the audio-then-sleep failure
+- Branch `t6020-nco` `ed5fc89e75af` = t6020-main + @DjDeveloperr's #4200 (`faf75a3db05f` puts the probe-time registers back for a firmware sleep, `ed5fc89e75af` keeps only running channels on over it). Same job as C92 (`c93-nco-fix`): every PCM opened and released, then `SLP_S2R` 30 s.
+- **Result:** `C93 END rc=0`, `wall=31.3957 s`, `online 0-9`, `boot object resumes 0 -> 1`, NVMe 64 MiB read at 3.3 GB/s after the wake, `WARN=0`, `ERR=5` (the same five known errors as C88, e.g. `PS prores: resync after sleep failed: -5`). `applnco_suspend_late` 45 us and `applnco_resume_early` 28 us. PMU `0x6027 = 88`, `0x8308 = a5 88 04 01 bb`.
+- C92 (the same job without #4200) reset at 0xb8, so the A/B isolates clk-apple-nco: once an NCO channel has been programmed and disabled (audio opened then released), the commit fails unless the NCO's registers are put back for the sleep. This explains the desktop failure (a desktop audio server opens the card at login; RAM-root never did).
+- Saved: the postwake dir (misnamed `20261203-220359-c92-7.3.0-port+` by the job label) and `docs/postwake/c93-nco-fix-run.log`. Kernel series exported to `patches/linux-port/t6020-nco/`.
+- Next: the desktop on t6020-nco (UKI + boot-test.bin.port6), then the replies on #3336 (@muness) and #3811 (@DjDeveloperr) with the C92/C93 A/B (owner's OK before posting).

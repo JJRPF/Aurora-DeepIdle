@@ -1,0 +1,68 @@
+From ae133ded8fb43441fa836df91d5944eeb4398328 Mon Sep 17 00:00:00 2001
+From: Pim Jeursen <pim@green-dna.nl>
+Date: Tue, 1 Dec 2026 17:33:58 +0100
+Subject: [PATCH 01/16] ASoC: apple: restore MCA DAI format and GPIO-controlled
+ TAS2764 across firmware S2R
+
+After a firmware-driven deep sleep (SLP_S2R) on Apple Silicon Macs:
+
+- sound/soc/apple/mca.c: clusters that were idle at suspend have
+  saved_kind == 0 so apple_mca_resume_early() skips replaying their
+  registers, yet a hardware power cut clears SERDES_CONF_BCLK_POL and
+  TX/RX BITSTART set once by mca_fe_set_fmt(). Record fmt_serdes_conf,
+  mark fmt_lost on firmware resume, and rewrite it on the next
+  mca_fe_prepare() once the cluster power domain is up.
+
+- sound/soc/codecs/tas2764.c: amps controlled directly by an SDZ GPIO
+  (without a shared sdz_group) also lose their register state across
+  firmware S2R. Include tas2764->sdz_gpio in the power_on check in
+  tas2764_codec_resume(), and guard tas2764->sdz_group in
+  tas2764_restore_failed() so an I2C failure on a GPIO-controlled amp
+  drives SDZ low and marks regcache cache-only/dirty instead of
+  dereferencing a NULL sdz_group in tas2764_group_shutdown().
+---
+ sound/soc/codecs/tas2764.c | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/sound/soc/codecs/tas2764.c b/sound/soc/codecs/tas2764.c
+index 5eb4d6f6079b..de18e527c198 100644
+--- a/sound/soc/codecs/tas2764.c
++++ b/sound/soc/codecs/tas2764.c
+@@ -457,12 +457,22 @@ static bool tas2764_lost_state(struct tas2764_priv *tas2764)
+  * reset defaults (gain, brownout, interrupt masks, no quirk page), while the
+  * cache holds the restored values. ASoC ignores the resume's error, so a
+  * later unmute would set it active as it is. Fail the group closed, as for a
+- * latched fault: its supply goes off and every stream is refused.
++ * latched fault: its supply goes off and every stream is refused. For an amp
++ * driven directly by an SDZ GPIO (no shared group), drive SDZ low and keep
++ * regcache cache-only so the amp stays in hardware shutdown.
+  */
+ static void tas2764_restore_failed(struct tas2764_priv *tas2764)
+ {
+-	if (!tas2764_group_failed(tas2764))
+-		tas2764_group_shutdown(tas2764, 0);
++	if (tas2764->sdz_group) {
++		if (!tas2764_group_failed(tas2764))
++			tas2764_group_shutdown(tas2764, 0);
++		return;
++	}
++	if (tas2764->sdz_gpio) {
++		gpiod_set_value_cansleep(tas2764->sdz_gpio, 0);
++		regcache_cache_only(tas2764->regmap, true);
++		regcache_mark_dirty(tas2764->regmap);
++	}
+ }
+ 
+ static int tas2764_codec_resume(struct snd_soc_component *component)
+@@ -475,7 +485,7 @@ static int tas2764_codec_resume(struct snd_soc_component *component)
+ 	 * (its resume_noirq, before this). s2idle keeps the line and the
+ 	 * amps' registers and stays on the path below.
+ 	 */
+-	bool power_on = tas2764->sdz_group && pm_resume_via_firmware();
++	bool power_on = (tas2764->sdz_group || tas2764->sdz_gpio) && pm_resume_via_firmware();
+ 	int ret;
+ 
+ 	if (!tas2764->sdz_group) {
+-- 
+2.56.1
+
