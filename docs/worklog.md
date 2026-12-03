@@ -7049,3 +7049,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - `harness/usbtest/jobs/c84-desktop-parity` on rebased `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`): set `usbcore.autosuspend=-1` and reloaded `apple_sep` (`rmmod apple_sep` + `modprobe apple_sep xart_writes=1 provision_keybag=1`, `sleep 5`) before `SLP_S2R`.
 - **Result (2026-12-02 20:22, `0x6027 = b8`, `0x6007 = b8` (`sep_gated=1`), `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
   - **Reproduced `0xb8` + 60 s WD2 safely inside RAM-root!** Splitting `usbcore.autosuspend=-1` vs `apple_sep` reload in C85 (`jobs/c85-usbcore-only`).
+
+### C85 (2026-12-02 22:16–22:54): RAM-root split (`usbcore.autosuspend=-1` only, no `apple_sep` reload)
+- `harness/usbtest/jobs/c85-usbcore-only` on rebased `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`): set `usbcore.autosuspend=-1` only (no `rmmod/modprobe apple_sep`), 100% zero-unbind.
+- **Result (2026-12-02 22:18, `rc=0`, `wall=31.765 s`, `online 0-9`, `WARN=0`, `ERR=8`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261203-031833-c85-7.3.0-port+/`):**
+  - **C85 PASSED!** `usbcore.autosuspend=-1` does not cause `0xb8`; C84's `0xb8` (`sep_gated=1`) was from `rmmod/modprobe apple_sep` with 5 s settle. NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0229397 s`).
