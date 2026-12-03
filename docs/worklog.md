@@ -7089,3 +7089,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Correction: the 07:53:47 `macsmc-input: Triggering forced shutdown!` was a real long hold of the Touch ID/power button, not a wake bug. SMC events after resume were `01 06 01` (press, 07:53:43), `01 fe 01` (held short, 07:53:45), `01 00 01` (held long, 07:53:47). `macsmc_input_event_button()` does an emergency shutdown on held-long by design. The sleep itself is fine.
 - Battery 57376200 -> 57079800 uWh (-296.4 mWh) over sleep plus reboot; `charge_control_end_threshold` restored to 80. Logs: `docs/postwake/c91c-patatman-45m-wake.txt`, `docs/postwake/c91c-long-start.txt`.
 - C92 armed 2026-12-03 16:56: control = t6020-main 64564ace30be (UKI fd73324925cd94ea, root.sfs 446dd2b0fc630572 now with alsa-utils), boot-test.bin.port6, job c92-nco-audio-release (opens/releases every PCM, then SLP_S2R 30 s). Expect a reset at 0xb8 if the NCO theory holds; C93 = t6020-nco (#4200) same job.
+
+### C92 (2026-12-03 16:57): control reproduces the desktop failure in RAM-root
+- t6020-main `64564ace30be`, job `c92-nco-audio-release`: opened and released every PCM (`plughw:1,0` rc 0, `1,1` rc 1 (no backend DAI), `8,0` HDMI rc 0, `9,0` USB-C DP rc 0), then `SLP_S2R` 30 s.
+- **Result: no wake.** Suspend entry at 16:57:59, reset, back on stock at 16:59:27 (away 194 s, no report from the test boot). PMU `0x6027 = b8`, `0x8308 = a5 b8 00 01 bb`: the same last note (0xb8, just before the commit word) as the desktop failures. C82-C88 passed the same path without audio.
+- So the desktop failure is reproduced in RAM-root by audio open/release alone. That supports @muness / @DjDeveloperr's clk-apple-nco theory. clk_summary showed only `nco_ref` (the NCO channels are not in the debugfs summary under these names), so the job could not show the channel state directly.
+- Next: C93 = branch `t6020-nco` (DJ's #4200, `faf75a3db05f` + `ed5fc89e75af`) with the same job.
