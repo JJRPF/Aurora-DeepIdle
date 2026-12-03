@@ -7030,3 +7030,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - **Result (2026-12-02 17:49, `rc=0`, `wall=31.0217 s`, `online 0-9`, `WARN=0`, `ERR=8`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261202-224949-c66-7.3.0-port+/`):**
   - **100% zero-unbind `SLP_S2R` PASSED on rebased `aurora/main` + `#3811` with zero userspace MMIO writes!** Confirmed in-kernel `t6020_axi2af_tunables` in `t6020_sleep_begin()` works identically to pre-sleep `mmio-write`, `boot object resumes 0 -> 1`, `pcie-apple` relinked `pci@0,0` + `pci@1,0` in `633 ms`, NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0231926 s`), `WARN=0`, zero audio/codec/I2C wake errors.
   - Restored stock `boot.bin` (`d1e1b367808cfb6a`) + Limine default (`UKI 69e2b7eaaf7296bf`) and pushed rebased `t6020-main` (`8613749d3655`) to `jjrpf/t6020-s2r-main`.
+
+### C83 (2026-12-02 19:34): Desktop UKI on rebased `t6020-main` (`8613749d3655`) + `aura#639` (`boot-test.bin.port6`)
+- Moved `deeptest.efi` (71 MiB) to `/var/lib/deepidle/deeptest.efi.c82` to give `/boot/efi` 130 MiB free space, then rebuilt `/boot/efi/EFI/Linux/omarchy_linux-aurora-port.efi` (`a05a0b04bfd4fb11`, `7.3.0-port+` from `t6020-main` `8613749d3655`) via `port-uki.sh`.
+- Arming one-shot `OmarchyPort` + `boot-test.bin.port6` (`8cd452070cb8f128` from `aura#639` `ae08762a`) via `aura-main-try.sh armport` to run live desktop `SLP_S2R` + camera/GPU/audio/Wi-Fi/BT verification.
+
