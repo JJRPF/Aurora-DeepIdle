@@ -7066,3 +7066,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - **Result (2026-12-02 23:04, `rc=0`, `wall=31.052 s`, `online 0-9`, `WARN=0`, `ERR=8`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261203-040412-c86-7.3.0-port+/`):**
   - **C86 PASSED!** NVMe 64 MiB direct read @ `3.0 GB/s` (`0.0224153 s`).
   - `C86 genpd_on` diff against live desktop `pm_genpd_summary` identified `audio_p` (`0x290280270`) and `sio_adma` (`0x290280278`) ON on live desktop vs OFF in C86 (and `audio_p` is not in `t6020_macos_off[]`).
+
+### C87 (2026-12-02 23:11–23:17): RAM-root audio/BT test (`jobs/c87-audio-bt-active`)
+- `harness/usbtest/jobs/c87-audio-bt-active` on rebased `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`): wrote `0x2ff` to `audio_p` (`0x290280270`) and `sio_adma` (`0x290280278`, read back `0x200` auto-gated) and restored `boot-stock.bin.bak-r62y` -> `boot.bin` at job end.
+- **Result (2026-12-02 23:14, `rc=0`, `wall=31.4794 s`, `online 0-9`, `WARN=0`, `ERR=8`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261203-041401-c87-7.3.0-port+/`):**
+  - **C87 PASSED!** NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0230105 s`).
