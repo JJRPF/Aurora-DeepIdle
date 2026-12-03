@@ -7034,4 +7034,13 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C83 (2026-12-02 19:34): Desktop UKI on rebased `t6020-main` (`8613749d3655`) + `aura#639` (`boot-test.bin.port6`)
 - Moved `deeptest.efi` (71 MiB) to `/var/lib/deepidle/deeptest.efi.c82` to give `/boot/efi` 130 MiB free space, then rebuilt `/boot/efi/EFI/Linux/omarchy_linux-aurora-port.efi` (`a05a0b04bfd4fb11`, `7.3.0-port+` from `t6020-main` `8613749d3655`) via `port-uki.sh`.
 - Arming one-shot `OmarchyPort` + `boot-test.bin.port6` (`8cd452070cb8f128` from `aura#639` `ae08762a`) via `aura-main-try.sh armport` to run live desktop `SLP_S2R` + camera/GPU/audio/Wi-Fi/BT verification.
+- **Result (2026-12-02 20:13, boot failed to emergency shell, fell back to `7.3.0-1-1-ARCH`):**
+  - Photo `PXL_20261203_003949993.jpg` showed `Timed out waiting for device /dev/gpt-auto-root` (`systemd-gpt-auto-generator` fallback).
+  - **Root cause:** `harness/usbtest/port-uki.sh` ran `objcopy -O binary --only-section=.cmdline /boot/efi/EFI/Linux/omarchy_linux-aurora-s2r.efi /dev/stdout`, which silently produced an empty string inside `$()`, so `omarchy_linux-aurora-port.efi` was built without `root=UUID=...` or `rd.luks.name=...`.
+  - Verified `btrfs device stats /` has **0 errors** across all counters (zero FS damage). Fixed `port-uki.sh` to extract `.cmdline` to `$T/cmdline` and require `root=UUID=`, removed `/OmarchyPort` & broken `omarchy_linux-aurora-port.efi`, moved `deeptest.efi` back to `/boot/efi/EFI/Linux/deeptest.efi`, and set `default_entry: 2` (`7.3.0-1-1-ARCH`).
+  - **Policy:** Keep all sleep testing 100% inside RAM-root (`deeptest.efi` / `usbtest`) until RAM-root has 0 errors AND the desktop `0xb8` hang is reproduced and fixed in RAM-root.
+
+### C84 (2026-12-02 20:19): RAM-root desktop-parity test (`usbcore.autosuspend=-1` + `apple_sep` desktop params)
+- Created `harness/usbtest/jobs/c84-desktop-parity` (`UNBIND_DEVS=""`, `PCI_UNBIND=""`, `AXI2AF=""`, `WAKE_S=30`, `USB_NOWAKE=1`, `PMP_DEFER_COMMIT=0`) on `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`), applying `/etc/modprobe.d/omarchy-usb-autosuspend.conf` (`usbcore.autosuspend=-1`) and `/etc/modprobe.d/omarchy-mac-touchid.conf` (`apple_sep xart_writes=1 provision_keybag=1`) inside RAM-root before `echo mem > /sys/power/state`.
+
 
