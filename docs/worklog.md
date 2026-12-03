@@ -7071,3 +7071,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - `harness/usbtest/jobs/c87-audio-bt-active` on rebased `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`): wrote `0x2ff` to `audio_p` (`0x290280270`) and `sio_adma` (`0x290280278`, read back `0x200` auto-gated) and restored `boot-stock.bin.bak-r62y` -> `boot.bin` at job end.
 - **Result (2026-12-02 23:14, `rc=0`, `wall=31.4794 s`, `online 0-9`, `WARN=0`, `ERR=8`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261203-041401-c87-7.3.0-port+/`):**
   - **C87 PASSED!** NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0230105 s`).
+
+### C88 (2026-12-02 23:18–23:27): Skip 1 s RTKit AP-idle timeout on 13.5 DCP cold stop (`64564ace30be`)
+- `linux-port` (`t6020-main` `64564ace30be`): replaced `apple_rtkit_idle_with(dcp->rtk, dcp_secure_port_idle, dcp)` with `dcp_secure_port_idle(dcp)` in `s2r_cold_13_5` (`drivers/gpu/drm/apple/dcp.c`), rebuilt `appledrm.ko`, repacked `root.sfs` (`81d1e334acfebd9b`), and ran `harness/usbtest/jobs/c88-dcp-fast-coldstop`.
+- **Result (2026-12-02 23:23, `rc=0`, `wall=31.1475 s`, `online 0-9`, `WARN=0`, `ERR=5`, `0x6027 = 88`, `0x8308 = a5 88 04 01 bb 00 00 00`, saved `/boot/deeptest/postwake/20261203-042343-c88-7.3.0-port+/`):**
+  - **C88 PASSED!** Eliminated all 3 `apple-dcp` `RTKit: AP idle not acknowledged: -62` errors (`ERR` dropped `8 -> 5`) and cut DCP cold-stop suspend time from `3.10 s` down to `60 us` (`23 us`, `20 us`, `17 us`). NVMe 64 MiB direct read @ `2.9 GB/s` (`0.0229333 s`).
