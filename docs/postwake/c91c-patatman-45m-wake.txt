@@ -1,0 +1,533 @@
+Dec 03 07:08:01 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=186 TOS=0x00 PREC=0x00 TTL=60 ID=36252 DF PROTO=TCP SPT=443 DPT=54676 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 03 07:08:09 omarchy sudo[28762]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/python3 -
+Dec 03 07:08:09 omarchy sudo[28762]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:08:09 omarchy sudo[28762]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:08:09 omarchy sudo[28769]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/dmesg -C
+Dec 03 07:08:09 omarchy sudo[28769]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:08:09 omarchy sudo[28769]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:08:09 omarchy sudo[28774]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/tee /sys/power/state
+Dec 03 07:08:09 omarchy sudo[28774]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:08:09 omarchy kernel: PM: suspend entry (deep)
+Dec 03 07:08:09 omarchy kernel: Filesystems sync: 0.022 seconds
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9973 ms remaining
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:0
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8500
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+Dec 03 07:08:09 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:6
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+Dec 03 07:08:10 omarchy kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+Dec 03 07:08:10 omarchy kernel: snd-soc-macaudio sound: Speaker volumes locked: System suspend
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/ldac
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/aptx_hd
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx_hd
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/aptx
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/aac
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aac
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/opus_g
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/opus_g
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/sbc
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/sbc
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/faststream
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/faststream_duplex
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/opus_05
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/opus_05
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Endpoint unregistered: sender=:1.158 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Failed to remove UUID: Failed (0x03)
+Dec 03 07:08:10 omarchy kernel: iio_aop_las las.0.auto: reports off for sleep (interval 1000000 us): status 0x0
+Dec 03 07:08:10 omarchy kernel: Bluetooth: hci0: Opcode 0x0c24 failed: -112
+Dec 03 07:08:10 omarchy kernel: Bluetooth: hci0: unexpected event for opcode 0x0c1a
+Dec 03 07:08:10 omarchy kernel: xhci-hcd xhci-hcd.7.auto: remove, state 4
+Dec 03 07:08:10 omarchy kernel: usb usb2: USB disconnect, device number 1
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy iwd[1582]: Received Deauthentication event, reason: 1, from_ap: false
+Dec 03 07:08:10 omarchy iwd[1582]: event: disconnect-info, reason: 1
+Dec 03 07:08:10 omarchy kernel: xhci-hcd xhci-hcd.7.auto: USB bus 2 deregistered
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy iwd[1582]: event: state, old: connected, new: disconnected
+Dec 03 07:08:10 omarchy iwd[1582]: event: state, old: disconnected, new: autoconnect_quick
+Dec 03 07:08:10 omarchy kernel: xhci-hcd xhci-hcd.7.auto: remove, state 1
+Dec 03 07:08:10 omarchy kernel: usb usb1: USB disconnect, device number 1
+Dec 03 07:08:10 omarchy kernel: usb 1-1: USB disconnect, device number 2
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy wireplumber[1345]: wp-properties: wp_properties_get: assertion 'self != NULL' failed
+Dec 03 07:08:10 omarchy kernel: xhci-hcd xhci-hcd.7.auto: USB bus 1 deregistered
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Interface wlan0.IPv6 no longer relevant for mDNS.
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Leaving mDNS multicast group on interface wlan0.IPv6 with address fd7e:814:9b59:7ce9:8c07:81ca:78ec:cd39.
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fd7e:814:9b59:7ce9::/64, gw=, outif=5, table=254
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fda8:df48:1ec5:1::/64, gw=fe80::c467:fa65:8cd9:e60b, outif=5, table=254
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fda8:df48:1ec5:1::/64, gw=fe80::3847:87ff:fed8:1345, outif=5, table=254
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fe80::/64, gw=, outif=5, table=254
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fd7e:814:9b59:7ce9:8c07:81ca:78ec:cd39/128, gw=, outif=5, table=255
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=fe80::9f50:8689:c9c2:810/128, gw=, outif=5, table=255
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=, dst=ff00::/8, gw=, outif=5, table=255
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Interface wlan0.IPv4 no longer relevant for mDNS.
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Leaving mDNS multicast group on interface wlan0.IPv4 with address 192.168.1.64.
+Dec 03 07:08:10 omarchy tailscaled[1137]: monitor: RTM_DELROUTE: src=192.168.1.64/0, dst=192.168.1.64/32, gw=, outif=5, table=255
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Withdrawing address record for fd7e:814:9b59:7ce9:8c07:81ca:78ec:cd39 on wlan0.
+Dec 03 07:08:10 omarchy avahi-daemon[1011]: Withdrawing address record for 192.168.1.64 on wlan0.
+Dec 03 07:08:10 omarchy iwd[1582]: Removing scan context for wdev 200000001
+Dec 03 07:08:10 omarchy tailscaled[1137]: tsdial: closing system connection 192.168.1.64:50702->192.200.0.102:443 due to link change
+Dec 03 07:08:10 omarchy tailscaled[1137]: control: setPaused(true)
+Dec 03 07:08:10 omarchy tailscaled[1137]: control: authRoutine: awaiting unpause
+Dec 03 07:08:10 omarchy tailscaled[1137]: control: mapRoutine: paused
+Dec 03 07:08:10 omarchy tailscaled[1137]: control: mapRoutine: awaiting unpause
+Dec 03 07:08:10 omarchy tailscaled[1137]: control: updateRoutine: awaiting unpause
+Dec 03 07:08:10 omarchy tailscaled[1137]: LinkChange: all links down; pausing: old: interfaces.State{defaultRoute=wlan0 ifs={tailscale0:[100.96.214.114/32 fd7a:115c:a1e0::1f30:d673/128 llu6] wlan0:[192.168.1.64/24 fd7e:814:9b59:7ce9:8c07:81ca:78ec:cd39/64 llu6]} v4=true v6=true} new: interfaces.State{defaultRoute= ifs={tailscale0:[100.96.214.114/32 fd7a:115c:a1e0::1f30:d673/128 llu6]} v4=false v6=false} diff: HaveV6: true->false; HaveV4: true->false; DefaultRoute: "wlan0"->""; numInterfaces: 3->2; numInterfaceIPs: 3->2; if wlan0: removed; ips wlan0: [192.168.1.64/24 fd7e:814:9b59:7ce9:8c07:81ca:78ec:cd39/64 fe80::9f50:8689:c9c2:810/64]->[]
+Dec 03 07:08:10 omarchy tailscaled[1137]: magicsock: SetNetworkUp(false)
+Dec 03 07:08:10 omarchy tailscaled[1137]: magicsock: closing connection to derp-1 (network-down), age 2m5s
+Dec 03 07:08:10 omarchy tailscaled[1137]: magicsock: 0 active derp conns
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6011] device (wlan0): new IWD device state is disconnected
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6013] device (wlan0): state change: activated -> failed (reason 'supplicant-disconnect', managed-type: 'full')
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <warn>  [1796299690.6017] device (wlan0): Activation: failed for connection 'LiveFreeOrDie'
+Dec 03 07:08:10 omarchy systemd[1]: Starting Network Manager Script Dispatcher Service...
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <error> [1796299690.6066] iwd-manager[0xaaaabefd8850]: if_nametoindex failed for Name wlan0 for Device at /net/connman/iwd/2/5: 19
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6072] device (wlan0): state change: failed -> unmanaged (reason 'unmanaged-link-not-init', managed-type: 'removed')
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6075] dhcp4 (wlan0): canceled DHCP transaction
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6075] dhcp4 (wlan0): activation: beginning transaction (timeout in 45 seconds)
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6075] dhcp4 (wlan0): state changed no lease
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6093] manager: NetworkManager state is now CONNECTED_LOCAL
+Dec 03 07:08:10 omarchy systemd[1]: Starting Load/Save RF Kill Switch Status...
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <info>  [1796299690.6103] radio killswitch /sys/devices/platform/soc/580000000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/ieee80211/phy2/rfkill4 disappeared
+Dec 03 07:08:10 omarchy NetworkManager[1080]: <warn>  [1796299690.6105] dns-sd-resolved[e3ce622471fd90d7]: send-updates SetLinkDomains@5 failed: GDBus.Error:org.freedesktop.resolve1.NoSuchLink: Link 5 not known
+Dec 03 07:08:10 omarchy systemd[1]: Started Network Manager Script Dispatcher Service.
+Dec 03 07:08:10 omarchy systemd[1]: Started Load/Save RF Kill Switch Status.
+Dec 03 07:08:10 omarchy omarchy-audio-asahi-mic-map[1356]: No Asahi DSP microphone is present; user service will retry if an array appears
+Dec 03 07:08:10 omarchy dbus-broker[1009]: A security policy denied :1.47 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.34.
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Battery Provider Manager destroyed
+Dec 03 07:08:10 omarchy bluetoothd[1611]: Ranging Provider Manager destroyed
+Dec 03 07:08:10 omarchy systemd[1121]: Stopped target Bluetooth.
+Dec 03 07:08:10 omarchy systemd[1]: Stopped target Bluetooth Support.
+Dec 03 07:53:43 omarchy kernel: pcie-apple 580000000.pcie: s2r: unbound 3 endpoint(s) before freeze
+Dec 03 07:53:43 omarchy systemd-resolved[750]: Clock change detected. Flushing caches.
+Dec 03 07:53:43 omarchy kernel: Freezing user space processes
+Dec 03 07:53:43 omarchy systemd-resolved[750]: Switching to fallback DNS server 9.9.9.9#dns.quad9.net.
+Dec 03 07:53:43 omarchy kernel: Freezing user space processes completed (elapsed 0.003 seconds)
+Dec 03 07:53:43 omarchy kernel: OOM killer disabled.
+Dec 03 07:53:43 omarchy kernel: Freezing remaining freezable tasks
+Dec 03 07:53:43 omarchy kernel: Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+Dec 03 07:53:43 omarchy tailscaled[1137]: monitor: time jump detected (slept 45m33s), probably wake from sleep
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Dec 03 07:53:43 omarchy tailscaled[1137]: LinkChange: all links down; pausing: old: interfaces.State{defaultRoute= ifs={tailscale0:[100.96.214.114/32 fd7a:115c:a1e0::1f30:d673/128 llu6]} v4=false v6=false} new: interfaces.State{defaultRoute= ifs={tailscale0:[100.96.214.114/32 fd7a:115c:a1e0::1f30:d673/128 llu6]} v4=false v6=false}
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 389 ms - clog 27811279
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: s2r: internal DCP A500: 0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: s2r: internal DCP idled and stopped for warm S2R
+Dec 03 07:53:43 omarchy kernel: apple-mca 39b600000.mca: 1 cluster(s) in use: registers saved for the sleep
+Dec 03 07:53:43 omarchy kernel: aurora 406400000.gpu: s2r: GPU firmware idled for sleep
+Dec 03 07:53:43 omarchy kernel: Disabling non-boot CPUs ...
+Dec 03 07:53:43 omarchy kernel: apple-sleep 29e5c4000.sleep-controller: 0 coprocessors up and stopped
+Dec 03 07:53:43 omarchy kernel: apple-sleep 29e5c4000.sleep-controller: 194 of 252 AP pins changed by the sleep, all put back
+Dec 03 07:53:43 omarchy kernel: Enabling non-boot CPUs ...
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU1
+Dec 03 07:53:43 omarchy kernel: CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+Dec 03 07:53:43 omarchy kernel: CPU1 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU2
+Dec 03 07:53:43 omarchy kernel: CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+Dec 03 07:53:43 omarchy kernel: CPU2 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU3
+Dec 03 07:53:43 omarchy kernel: CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+Dec 03 07:53:43 omarchy kernel: CPU3 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU4
+Dec 03 07:53:43 omarchy kernel: CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU4 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU5
+Dec 03 07:53:43 omarchy kernel: CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU5 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU6
+Dec 03 07:53:43 omarchy kernel: CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU6 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU7
+Dec 03 07:53:43 omarchy kernel: CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU7 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU8
+Dec 03 07:53:43 omarchy kernel: CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU8 is up
+Dec 03 07:53:43 omarchy kernel: Detected PIPT I-cache on CPU9
+Dec 03 07:53:43 omarchy kernel: CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+Dec 03 07:53:43 omarchy kernel: CPU9 is up
+Dec 03 07:53:43 omarchy kernel: apple-sleep 29e5c4000.sleep-controller: wake complete: clusters E 0xf P0 0xf P1 0xf, ps restored 19 (left 3), sep 0x1000070f -> 0x1000030f (-110), wd2 ctl=0x0 cnt=0xd62ea0 alarm=0x55d4a800
+Dec 03 07:53:43 omarchy kernel: apple-sleep 29e5c4000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+Dec 03 07:53:43 omarchy kernel: macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+Dec 03 07:53:43 omarchy kernel: macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+Dec 03 07:53:43 omarchy kernel: apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+Dec 03 07:53:43 omarchy kernel: pci 0000:01:00.1: Unable to change power state from unknown to D0, device inaccessible
+Dec 03 07:53:43 omarchy kernel: pci 0000:01:00.0: Unable to change power state from unknown to D0, device inaccessible
+Dec 03 07:53:43 omarchy kernel: pci 0000:02:00.0: Unable to change power state from unknown to D0, device inaccessible
+Dec 03 07:53:43 omarchy kernel: apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+Dec 03 07:53:43 omarchy kernel: apple-sio 39bc00000.sio: RTKit: Initializing (protocol version 12)
+Dec 03 07:53:43 omarchy kernel: apple-mca 39b600000.mca: 1 cluster(s) in use: registers back after the sleep
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_ir.c:66: Wake Debug: Keyboard interface IR 0x1
+Dec 03 07:53:43 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: s2r: disp0 cycle complete: cpu0 0x1f0403ff fe 0x3ff sys 0x3ff (0 0 0 0 0 0)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: Initializing (protocol version 12)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: s2r: internal DCP warm restart complete (0)
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9973 ms remaining
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8500
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Dec 03 07:53:43 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:6
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+Dec 03 07:53:43 omarchy sudo[28774]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+Dec 03 07:53:43 omarchy kernel: apple_sep 396400000.sep: the enclave is back from its sleep request
+Dec 03 07:53:43 omarchy kernel: cpu cpu0: could not find frequency for pstate 1
+Dec 03 07:53:43 omarchy kernel: aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+Dec 03 07:53:43 omarchy kernel: aurora 406400000.gpu: s2r: GPU firmware restarted warm (kick Ok(()))
+Dec 03 07:53:43 omarchy kernel: OOM killer enabled.
+Dec 03 07:53:43 omarchy kernel: Restarting tasks: Starting
+Dec 03 07:53:43 omarchy kernel: Restarting tasks: Done
+Dec 03 07:53:43 omarchy kernel: random: crng reseeded on system resumption
+Dec 03 07:53:43 omarchy kernel: iio_aop_las las.0.auto: reports back after sleep (interval 1000000 us): status 0x0
+Dec 03 07:53:43 omarchy kernel: PM: suspend exit
+Dec 03 07:53:43 omarchy systemd[1]: Started Store current charge_control_end_threshold value persistently.
+Dec 03 07:53:43 omarchy systemd[1]: macsmc-battery-charge-control-end-threshold.service: Deactivated successfully.
+Dec 03 07:53:43 omarchy wireplumber[1345]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded: No such file or directory
+Dec 03 07:53:43 omarchy wireplumber[1345]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+Dec 03 07:53:43 omarchy sudo[28886]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/tee /sys/class/power_supply/macsmc-battery/charge_control_end_threshold
+Dec 03 07:53:43 omarchy sudo[28886]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:53:43 omarchy sudo[28886]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:53:43 omarchy systemd[1]: Started Store current charge_control_end_threshold value persistently.
+Dec 03 07:53:43 omarchy sudo[28902]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/dmesg
+Dec 03 07:53:43 omarchy sudo[28902]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:53:43 omarchy systemd[1]: macsmc-battery-charge-control-end-threshold.service: Deactivated successfully.
+Dec 03 07:53:43 omarchy sudo[28902]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+Dec 03 07:53:43 omarchy sudo[28912]:      jjr : TTY=pts/187 ; PWD=/home/jjr/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths ; USER=root ; COMMAND=/usr/bin/dd if=/dev/nvme0n1 of=/dev/null bs=1M count=64 iflag=direct
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Dec 03 07:53:43 omarchy sudo[28912]: pam_unix(sudo:session): session opened for user root(uid=0) by jjr(uid=1000)
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+Dec 03 07:53:43 omarchy sudo[28912]: pam_unix(sudo:session): session closed for user root
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Dec 03 07:53:43 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+Dec 03 07:53:43 omarchy speakersafetyd[1061]: WARN  [speakersafetyd] Expected 4096 samples, got 1536
+Dec 03 07:53:43 omarchy kernel: snd-soc-macaudio sound: Speaker volumes unlocked
+Dec 03 07:53:43 omarchy speakersafetyd[1061]: WARN  [speakersafetyd] Suspend detected!
+Dec 03 07:53:43 omarchy speakersafetyd[1061]: WARN  [speakersafetyd] Reinitializing PCM to work around kernel bug...
+Dec 03 07:53:43 omarchy speakersafetyd[1061]: PCM rate: 48000..48000
+Dec 03 07:53:43 omarchy kernel: apple-mca 39b600000.mca: cluster 1: DAI format written again after a firmware suspend
+Dec 03 07:53:43 omarchy kernel: apple-mca 39b600000.mca: cluster 2: DAI format written again after a firmware suspend
+Dec 03 07:53:43 omarchy kernel: cs42l84 2-004b: PLL lock error
+Dec 03 07:53:43 omarchy kernel: apple-mca 39b600000.mca: cluster 0: DAI format written again after a firmware suspend
+Dec 03 07:53:43 omarchy kernel: cs42l84 2-004b: PLL lock error
+Dec 03 07:53:43 omarchy kernel: cs42l84 2-004b: PLL lock error
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: xHCI Host Controller
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: new USB bus registered, assigned bus number 1
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: irq 146, io mem 0xb02280000
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: xHCI Host Controller
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: new USB bus registered, assigned bus number 2
+Dec 03 07:53:43 omarchy kernel: xhci-hcd xhci-hcd.7.auto: Host supports USB 3.1 Enhanced SuperSpeed
+Dec 03 07:53:43 omarchy kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Dec 03 07:53:43 omarchy kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 03 07:53:43 omarchy kernel: usb usb1: Product: xHCI Host Controller
+Dec 03 07:53:43 omarchy kernel: usb usb1: Manufacturer: Linux 7.3.0-patatman+ xhci-hcd
+Dec 03 07:53:43 omarchy kernel: usb usb1: SerialNumber: xhci-hcd.7.auto
+Dec 03 07:53:43 omarchy kernel: hub 1-0:1.0: USB hub found
+Dec 03 07:53:43 omarchy kernel: hub 1-0:1.0: 1 port detected
+Dec 03 07:53:43 omarchy kernel: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+Dec 03 07:53:43 omarchy kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Dec 03 07:53:43 omarchy kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 03 07:53:43 omarchy kernel: usb usb2: Product: xHCI Host Controller
+Dec 03 07:53:43 omarchy kernel: usb usb2: Manufacturer: Linux 7.3.0-patatman+ xhci-hcd
+Dec 03 07:53:43 omarchy kernel: usb usb2: SerialNumber: xhci-hcd.7.auto
+Dec 03 07:53:43 omarchy kernel: hub 2-0:1.0: USB hub found
+Dec 03 07:53:43 omarchy kernel: hub 2-0:1.0: 1 port detected
+Dec 03 07:53:43 omarchy kernel: usb 1-1: new full-speed USB device number 2 using xhci-hcd
+Dec 03 07:53:43 omarchy kernel: usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+Dec 03 07:53:43 omarchy kernel: usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Dec 03 07:53:43 omarchy kernel: usb 1-1: Product: USB Receiver
+Dec 03 07:53:43 omarchy kernel: usb 1-1: Manufacturer: Logitech
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.0/0003:046D:C548.0012/input/input25
+Dec 03 07:53:43 omarchy kernel: hid-generic 0003:046D:C548.0012: input,hidraw4: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.7.auto-1/input0
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input26
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input27
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input28
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0013/input/input29
+Dec 03 07:53:43 omarchy kernel: hid-generic 0003:046D:C548.0013: input,hiddev96,hidraw5: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.7.auto-1/input1
+Dec 03 07:53:43 omarchy kernel: hid-generic 0003:046D:C548.0014: hiddev97,hidraw6: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.7.auto-1/input2
+Dec 03 07:53:43 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0015/input/input30
+Dec 03 07:53:43 omarchy kernel: hid-multitouch 0003:046D:C548.0015: input,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.7.auto-1/input3
+Dec 03 07:53:43 omarchy mtp-probe[29062]: checking bus 1, device 2: "/sys/devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1"
+Dec 03 07:53:43 omarchy mtp-probe[29062]: bus: 1, device: 2 was not an MTP device
+Dec 03 07:53:43 omarchy systemd-logind[1019]: Watching system buttons on /dev/input/event9 (Logitech USB Receiver System Control)
+Dec 03 07:53:43 omarchy systemd-logind[1019]: Watching system buttons on /dev/input/event6 (Logitech USB Receiver)
+Dec 03 07:53:43 omarchy systemd-logind[1019]: Watching system buttons on /dev/input/event8 (Logitech USB Receiver Consumer Control)
+Dec 03 07:53:43 omarchy systemd-logind[1019]: Power key pressed short.
+Dec 03 07:53:43 omarchy kernel: macsmc 2a2400000.smc: RTKit: syslog message: apComms.cpp:354: SMC HID Event: 01 06 01
+Dec 03 07:53:43 omarchy mtp-probe[29079]: checking bus 1, device 2: "/sys/devices/platform/soc/b02280000.usb/xhci-hcd.7.auto/usb1/1-1"
+Dec 03 07:53:43 omarchy mtp-probe[29079]: bus: 1, device: 2 was not an MTP device
+Dec 03 07:53:44 omarchy kernel: pcie-apple 580000000.pcie: Link up on /soc/pcie@580000000/pci@0,0
+Dec 03 07:53:44 omarchy kernel: pcie-apple 580000000.pcie: port /soc/pcie@580000000/pci@0,0 link up after deep sleep (0x9b000001)
+Dec 03 07:53:45 omarchy kernel: pcie-apple 580000000.pcie: Link up on /soc/pcie@580000000/pci@1,0
+Dec 03 07:53:45 omarchy kernel: pcie-apple 580000000.pcie: port /soc/pcie@580000000/pci@1,0 link up after deep sleep (0xd9000001)
+Dec 03 07:53:45 omarchy kernel: pci_bus 0000:02: busn_res: [bus 02] is released
+Dec 03 07:53:45 omarchy kernel: pci_bus 0000:01: busn_res: [bus 01] is released
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: PCI bridge to [bus 01]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0:   bridge window [mem 0x5c0000000-0x5c20fffff]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: PME# supported from D0 D3hot D3cold
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: runtime PM trying to activate child device 0000:00:00.0 but parent (pci0000:00) is not active
+Dec 03 07:53:45 omarchy kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: PCI bridge to [bus 02]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0:   bridge window [mem 0x5c2100000-0x5c21fffff]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: runtime PM trying to activate child device 0000:00:01.0 but parent (pci0000:00) is not active
+Dec 03 07:53:45 omarchy kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: [14e4:4434] type 00 class 0x028000 PCIe Endpoint
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: BAR 0 [mem 0x00000000-0x0000ffff 64bit]
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: supports D1 D2
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: Adding to iommu group 19
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: [14e4:5f72] type 00 class 0x028000 PCIe Endpoint
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: BAR 0 [mem 0x00000000-0x00007fff 64bit]
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: supports D1 D2
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: PME# supported from D0 D1 D2 D3hot D3cold
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: Adding to iommu group 19
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: ASPM: current common clock configuration is inconsistent, reconfiguring
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: ASPM: default states L1
+Dec 03 07:53:45 omarchy kernel: pci_bus 0000:01: busn_res: [bus 01-04] end is updated to 01
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: [17a0:9755] type 00 class 0x080501 PCIe Endpoint
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: BAR 0 [mem 0x00000000-0x00000fff]
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: supports D1 D2
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: PME# supported from D1 D2 D3hot D3cold
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: Adding to iommu group 20
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: ASPM: current common clock configuration is inconsistent, reconfiguring
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: ASPM: default states L1
+Dec 03 07:53:45 omarchy kernel: pci_bus 0000:02: busn_res: [bus 02-04] end is updated to 02
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: bridge window [mem 0x5c0000000-0x5c20fffff]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: bridge window [mem 0x5c2100000-0x5c21fffff]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: BAR 2 [mem 0x5c0000000-0x5c0ffffff 64bit]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: BAR 2 [mem 0x5c1000000-0x5c1ffffff 64bit]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.0: BAR 0 [mem 0x5c2000000-0x5c200ffff 64bit]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:01:00.1: BAR 0 [mem 0x5c2010000-0x5c2017fff 64bit]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: PCI bridge to [bus 01]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0:   bridge window [mem 0x5c0000000-0x5c20fffff]
+Dec 03 07:53:45 omarchy kernel: pci 0000:02:00.0: BAR 0 [mem 0x5c2100000-0x5c2100fff]: assigned
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: PCI bridge to [bus 02]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0:   bridge window [mem 0x5c2100000-0x5c21fffff]
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:00.0: Enabling runtime PM for inactive device with active children
+Dec 03 07:53:45 omarchy kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+Dec 03 07:53:45 omarchy kernel: pcieport 0000:00:00.0: PME: Signaling with IRQ 126
+Dec 03 07:53:45 omarchy kernel: pcieport 0000:00:00.0: AER: enabled with IRQ 126
+Dec 03 07:53:45 omarchy kernel: pci 0000:00:01.0: Enabling runtime PM for inactive device with active children
+Dec 03 07:53:45 omarchy kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+Dec 03 07:53:45 omarchy kernel: pcieport 0000:00:01.0: PME: Signaling with IRQ 128
+Dec 03 07:53:45 omarchy kernel: pcieport 0000:00:01.0: AER: enabled with IRQ 128
+Dec 03 07:53:45 omarchy kernel: brcmfmac 0000:01:00.0: enabling device (0000 -> 0002)
+Dec 03 07:53:45 omarchy kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+Dec 03 07:53:45 omarchy kernel: hci_bcm4377 0000:01:00.1: enabling device (0000 -> 0002)
+Dec 03 07:53:45 omarchy kernel: macsmc 2a2400000.smc: RTKit: syslog message: apComms.cpp:354: SMC HID Event: 01 fe 01
+Dec 03 07:53:46 omarchy tailscaled[1137]: health(warnable=network-status): error: Tailscale cannot connect because the network is down. Check your Internet connection.
+Dec 03 07:53:46 omarchy tailscaled[1137]: health: connectivity impacted; triggering captive portal detection
+Dec 03 07:53:46 omarchy kernel: brcmfmac 0000:01:00.0: using bidirectional receive DMA
+Dec 03 07:53:46 omarchy kernel: brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+Dec 03 07:53:46 omarchy kernel: brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+Dec 03 07:53:46 omarchy kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+Dec 03 07:53:47 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+Dec 03 07:53:47 omarchy iwd[1582]: Wiphy: 3, Name: phy3
+Dec 03 07:53:47 omarchy iwd[1582]:         Permanent Address: 6c:7e:67:bf:c7:03
+Dec 03 07:53:47 omarchy iwd[1582]:         2.4GHz Band:
+Dec 03 07:53:47 omarchy iwd[1582]:                 Bitrates (non-HT):
+Dec 03 07:53:47 omarchy iwd[1582]:                          1.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          2.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          5.5 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         11.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          6.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          9.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         12.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         18.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         24.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         36.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         48.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         54.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                 HT Capabilities:
+Dec 03 07:53:47 omarchy iwd[1582]:                         HT40
+Dec 03 07:53:47 omarchy iwd[1582]:                         Short GI for 20Mhz
+Dec 03 07:53:47 omarchy iwd[1582]:                 HT RX MCS indexes:
+Dec 03 07:53:47 omarchy iwd[1582]:                         0-15
+Dec 03 07:53:47 omarchy iwd[1582]:                 HE Capabilities
+Dec 03 07:53:47 omarchy iwd[1582]:                         Interface Types: station
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE RX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE TX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:         5GHz Band:
+Dec 03 07:53:47 omarchy iwd[1582]:                 Bitrates (non-HT):
+Dec 03 07:53:47 omarchy iwd[1582]:                          6.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          9.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         12.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         18.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         24.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         36.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         48.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         54.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                 HT Capabilities:
+Dec 03 07:53:47 omarchy iwd[1582]:                         HT40
+Dec 03 07:53:47 omarchy iwd[1582]:                         Short GI for 20Mhz
+Dec 03 07:53:47 omarchy iwd[1582]:                         Short GI for 40Mhz
+Dec 03 07:53:47 omarchy iwd[1582]:                 HT RX MCS indexes:
+Dec 03 07:53:47 omarchy iwd[1582]:                         0-15
+Dec 03 07:53:47 omarchy iwd[1582]:                 VHT Capabilities:
+Dec 03 07:53:47 omarchy iwd[1582]:                         160 Mhz operation
+Dec 03 07:53:47 omarchy iwd[1582]:                         Short GI for 80Mhz
+Dec 03 07:53:47 omarchy iwd[1582]:                         Short GI for 160 and 80 + 80 Mhz
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max RX MCS: 0-9 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max TX MCS: 0-9 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                 HE Capabilities
+Dec 03 07:53:47 omarchy iwd[1582]:                         Interface Types: station
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE RX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE TX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE RX <= 160MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE TX <= 160MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:         6GHz Band:
+Dec 03 07:53:47 omarchy iwd[1582]:                 Bitrates (non-HT):
+Dec 03 07:53:47 omarchy iwd[1582]:                          6.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                          9.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         12.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         18.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         24.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         36.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         48.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                         54.0 Mbps
+Dec 03 07:53:47 omarchy iwd[1582]:                 HE Capabilities
+Dec 03 07:53:47 omarchy iwd[1582]:                         Interface Types: station
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE RX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE TX <= 80MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE RX <= 160MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:                         Max HE TX <= 160MHz MCS: 0-11 for NSS: 2
+Dec 03 07:53:47 omarchy iwd[1582]:         Ciphers: BIP-CMAC-256 BIP-GMAC-256 BIP-GMAC-128 CCMP-256
+Dec 03 07:53:47 omarchy iwd[1582]:                  GCMP-256 GCMP-128 BIP-CMAC-128 CCMP-128
+Dec 03 07:53:47 omarchy iwd[1582]:                  TKIP
+Dec 03 07:53:47 omarchy iwd[1582]:         Supported iftypes: ad-hoc station ap
+Dec 03 07:53:47 omarchy iwd[1582]:         Driver Flags: DefaultInterface
+Dec 03 07:53:47 omarchy iwd[1582]: Wiphy phy3 will only use the default interface
+Dec 03 07:53:47 omarchy iwd[1582]: No default interface for wiphy 3
+Dec 03 07:53:47 omarchy NetworkManager[1080]: <info>  [1796302427.4358] rfkill6: found Wi-Fi radio killswitch (at /sys/devices/platform/soc/580000000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/ieee80211/phy3/rfkill6) (driver brcmfmac)
+Dec 03 07:53:47 omarchy iwd[1582]: event: state, old: disconnected, new: autoconnect_quick
+Dec 03 07:53:47 omarchy NetworkManager[1080]: <info>  [1796302427.5371] manager: (wlan0): new 802.11 Wi-Fi device (/org/freedesktop/NetworkManager/Devices/6)
+Dec 03 07:53:47 omarchy NetworkManager[1080]: <info>  [1796302427.5375] device (wlan0): new IWD device state is disconnected
+Dec 03 07:53:47 omarchy NetworkManager[1080]: <info>  [1796302427.5392] device (wlan0): state change: unmanaged -> unavailable (reason 'managed', managed-type: 'external')
+Dec 03 07:53:47 omarchy NetworkManager[1080]: <info>  [1796302427.5396] device (wlan0): state change: unavailable -> disconnected (reason 'none', managed-type: 'full')
+Dec 03 07:53:47 omarchy iwd[1582]: udev interface=wlan0 ifindex=6
+Dec 03 07:53:47 omarchy kernel: pcieport 0000:00:01.0: mask Replay Timer Timeout Correctable Errors due to 0000:02:00.0 hardware defect
+Dec 03 07:53:47 omarchy kernel: pcie-apple 580000000.pcie: rescanned 2 PCI devices after deep sleep
+Dec 03 07:53:47 omarchy kernel: sdhci-pci 0000:02:00.0: SDHCI controller found [17a0:9755] (rev 1)
+Dec 03 07:53:47 omarchy kernel: sdhci-pci 0000:02:00.0: enabling device (0000 -> 0002)
+Dec 03 07:53:47 omarchy systemd[1121]: Reached target Bluetooth.
+Dec 03 07:53:47 omarchy systemd[1]: Reached target Bluetooth Support.
+Dec 03 07:53:47 omarchy kernel: mmc0: SDHCI controller on PCI [0000:02:00.0] using ADMA 64-bit
+Dec 03 07:53:47 omarchy kernel: macsmc 2a2400000.smc: RTKit: syslog message: apComms.cpp:354: SMC HID Event: 01 00 01
+Dec 03 07:53:47 omarchy kernel: macsmc-input macsmc-input: Triggering forced shutdown!
