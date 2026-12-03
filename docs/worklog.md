@@ -7044,3 +7044,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Created `harness/usbtest/jobs/c84-desktop-parity` (`UNBIND_DEVS=""`, `PCI_UNBIND=""`, `AXI2AF=""`, `WAKE_S=30`, `USB_NOWAKE=1`, `PMP_DEFER_COMMIT=0`) on `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`), applying `/etc/modprobe.d/omarchy-usb-autosuspend.conf` (`usbcore.autosuspend=-1`) and `/etc/modprobe.d/omarchy-mac-touchid.conf` (`apple_sep xart_writes=1 provision_keybag=1`) inside RAM-root before `echo mem > /sys/power/state`.
 
 
+
+### C84 (2026-12-02 20:19–22:14): RAM-root desktop-parity (`usbcore.autosuspend=-1` + `apple_sep` reload)
+- `harness/usbtest/jobs/c84-desktop-parity` on rebased `t6020-main` (`8613749d3655`) + `boot-test.bin.port6` (`8cd452070cb8f128`): set `usbcore.autosuspend=-1` and reloaded `apple_sep` (`rmmod apple_sep` + `modprobe apple_sep xart_writes=1 provision_keybag=1`, `sleep 5`) before `SLP_S2R`.
+- **Result (2026-12-02 20:22, `0x6027 = b8`, `0x6007 = b8` (`sep_gated=1`), `0x8308 = a5 b8 00 01 bb 00 00 00`, 60 s WD2 auto-reset):**
+  - **Reproduced `0xb8` + 60 s WD2 safely inside RAM-root!** Splitting `usbcore.autosuspend=-1` vs `apple_sep` reload in C85 (`jobs/c85-usbcore-only`).
