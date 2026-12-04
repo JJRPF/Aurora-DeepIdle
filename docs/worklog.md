@@ -7169,3 +7169,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - 4/4, each wall 3582 s, `boot object resumes 8 -> 12`, each `s2r: GPU firmware stops at the sleep commit` / `restarted warm (real true, idle ~2.7 ms, kick Ok(()))`. Battery 100% before and after (capacity rounding; energy_now 55.99 Wh after).
 - After: eglgears runs, pw-play (Headphones) ok, CPUs 0-9, wlan0 up, hci0; 0 GPU errors; suspend_stats 13/0 for the boot.
 - Log docs/postwake/c99-run.log, kernel log c99-run-dmesg.txt.
+
+### 2026-12-04: default boot to follow aurora-silicon main + #4313 (C100 next)
+- Kernel: branch daily/aurora-main-4313 = aurora/main `5bce6852512b` + #4313 (`ac347653552c`), build #86, release 7.3.0-port+; port UKI `b48ee326302ffd22` (test), DTBs copied to /usr/lib/modules/7.3.0-port+/dtbs.
+- Omarchy's linux-aurora package (7.3.0.aurora7) is built from omacom/linux-aurora `carry/aurora-7.3.0-7`, not aurora-silicon main (its tip even keeps s2idle the default on legacy GPU firmware), so the default kernel is built here from aurora-silicon main.
+- Boot image: the stock update-m1n1 recipe (m1n1.bin + DTBs + gzip U-Boot + m1n1.conf), checked by rebuilding the current stock boot.bin byte for byte (`8166bf503562e46c`), with Aura 1.0.0b18.r20261203-2 and uboot-aurora 2026.07.aurora12-1 (signed Omarchy packages, downloaded, not installed) and main's 142 apple DTBs: ~/Work/psci-test/boot-daily-b18.bin `85756318c5a38d4c`. b18's source commit isn't in aurora-silicon/aura, so whether it carries aura#639 is checked by the test boot.
+- Next C100: one-shot boot of that image + the daily kernel, the C98 test, then persist + a default UKI with the stock cmdline.
