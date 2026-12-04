@@ -1,0 +1,11 @@
+[17:50:36] kernel 7.3.0-port+ stage2 1.0.0b19-42-g193dcca3-dirty mem_sleep s2idle [deep]
+[17:51:18] sleep 1 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:52:00] sleep 2 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:52:42] sleep 3 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:53:24] sleep 4 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:54:06] sleep 5 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:54:48] sleep 6 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:55:30] sleep 7 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:56:12] sleep 8 rc=0 wall=42s hci=[hci0 ] driver=[hci_bcm4377] powered=[yes]
+[17:56:12] suspend_stats success=9 fail=0
+[17:56:12] BT END

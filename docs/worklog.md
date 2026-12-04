@@ -7233,3 +7233,13 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Found the old 99-deepidle-s2r-default.hook script would have put /OmarchyS2R (7.3.0-s2r73+) back as the default after any kernel/limine/asahi-boot update. Replaced /usr/local/sbin/deepidle-s2r-default with harness/usbtest/deepidle-default.sh: re-adds /OmarchyAurora (main UKI) first and sets the default by name; old script saved in /var/lib/deepidle/deepidle-s2r-default.old-s2r73. Simulated on a regenerated limine.conf (no custom entries, no default_entry): /OmarchyAurora back as 1.
 - deepidle-loader-check message updated for the new image (copy: harness/usbtest/deepidle-loader-check.sh).
 - Not covered: the Omarchy boot check (omarchy-apple-silicon-boot-check) stops because the running kernel isn't the linux-aurora package's; expected with a custom kernel.
+
+### Bluetooth after deep sleep: rebind race (2026-12-04 17:50-18:15)
+- Default boot, 8 plain 30 s deep sleeps (harness/usbtest/bt-sleep.sh): hci0 kept every time; each wake the BCM4387 (0x5f72) had lost power (`D3hot to D0 ... inaccessible` x3) and `power_lost_work` booted it again in ~2.5 s.
+- C104's loss explained: a command sent during that boot (bluetoothd's 0x0c24 Write Class of Device) times out after 2 s, `bcm4377_hci_reset()` queues "rebinding the driver", which races the boot; in C104 the second rebind's `device_reprobe()` failed `-16` and left 0000:01:00.1 without a driver (hci0 gone, manual bind EBUSY).
+- Reproducer harness/usbtest/bt-race.sh (btmgmt class right after each wake): 2 of 4 wakes hit the timeout + rebind on the boot-loaded module. After an rmmod/modprobe the timeouts no longer happen with either module (0/8 patched, 0/8 original), so the fix must be tested on a fresh boot.
+- Not covered upstream: the J493-only guarded recovery (`bcm4377_resume_recovery_supported`, BCM4378+J493) and #2808 (BCM4378 by chip) leave BCM4387 on plain rebind.
+- Fix (linux-port daily branch `591c08b6d646`, patch in patches/linux-port/bcm4377-rebind-race/): don't rebind while `power_lost_work` is pending/running; a boot that fails queues the rebind itself. Built (no warnings), installed as /lib/modules/7.3.0-port+/.../hci_bcm4377.ko (original kept in /var/lib/deepidle/hci_bcm4377.ko.main-efef67). Fresh-boot test next.
+
+### Downstream to Omarchy: findings and plan
+- docs/downstream-omarchy-plan.md. Short: no automatic sync. Kernel = aurora main @ Nov 28 + cherry-picks (carry/aurora-7.3.0-N); Aura = omacom/m1n1 carry/edgeB5-7.3 (v1.0.0b18 + carried aura PRs via carry.toml). Omarchy lacks #4228 (so J414s stays s2idle) and aura#639 (even upstream v1.0.0b19 lacks it). Neo sleep reached Omarchy only via the Nov 28 base.
