@@ -7243,3 +7243,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### Downstream to Omarchy: findings and plan
 - docs/downstream-omarchy-plan.md. Short: no automatic sync. Kernel = aurora main @ Nov 28 + cherry-picks (carry/aurora-7.3.0-N); Aura = omacom/m1n1 carry/edgeB5-7.3 (v1.0.0b18 + carried aura PRs via carry.toml). Omarchy lacks #4228 (so J414s stays s2idle) and aura#639 (even upstream v1.0.0b19 lacks it). Neo sleep reached Omarchy only via the Nov 28 base.
+
+### Bluetooth fix on a fresh boot (2026-12-04 18:20-18:33)
+- Boot 18:20, kernel #87, patched hci_bcm4377 (591c08b6d646) loaded from boot, [deep].
+- bt-race.sh N=10 (one class write per wake): 10/10 wakes kept hci0; 10 firmware reboots, 0 tx timeouts, 0 rebinds.
+- harness/usbtest/bt-race2.sh N=10 (ten class writes over the first 3 s): 10/10 kept hci0; 0 tx timeouts.
+- Result: no regression (20/20), but the timeout path the fix changes was not hit. The race reproduced only in the first session after the C104 boot (2 of 4 wakes, uptime ~820-850 s) and not in the 46 wakes since, on either module. mgmt commands probably wait on hci_req_sync_lock during the reboot, so whatever sent the timed-out 0x0c24 then was likely already queued when the wake began. The patched module stays installed (it changes nothing unless a command times out during the post-sleep boot); watch the journal for "not rebinding".
