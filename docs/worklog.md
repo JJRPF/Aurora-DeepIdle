@@ -7191,3 +7191,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Logs: docs/postwake/c100-run.log, c100-dmesg-prevboot.txt.
 
 - C101 armed 16:38 from stock (old /OmarchyPort entry removed first; one entry, default 1, flag a5). PR #4313 got a bot review (6194681856) on the dry-run extern at 19e136: fixed by the unpushed d87896.
+
+### C101 (2026-12-04 16:41): FAIL. Same reset on the first deep sleep, after 180 s of uptime
+- Same b18 image and kernel #87 as C100; the test waited for 180 s uptime (started 16:41:40, ~3 min after boot). Reset on T1's first 30 s `rtcwake -m mem`; back on stock stage 2 b13 at ~16:42:30. No pstore.
+- Not an early-boot race. Left: the b18 boot image (its m1n1 or main efef67's DTBs) or kernel #87. C102: kernel #87 with boot-test.bin.main95 (7a734813, C98/C99's image).

@@ -1,0 +1,9 @@
+[16:41:40] kernel 7.3.0-port+ #87 SMP PREEMPT_DYNAMIC Fri Dec  4 12:36:30 EST 2026
+[16:41:40] mem_sleep: s2idle [deep]
+[16:41:40] cmdline: root=UUID=4f4d5801-524f-4f54-8000-000000000001 rw rootflags=subvol=@,x-systemd.device-timeout=0 zswap.enabled=0 rootfstype=btrfs user4k=on reserve_mem=1M:2M:oops rd.luks.name=d8d0005a-d8aa-43c5-9138-4b86c7cf0edd=root quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0 plymouth.ignore-serial-consoles no_console_suspend ramoops.mem_name=oops ramoops.console_size=524288 ramoops.record_size=65536 ramoops.ecc=0 ramoops.dump_oops=1
+[    0.067825] apple-sleep 28e080000.sleep-controller: sleep data derived for this SoC, through full sleeps and wakes on this machine (apple,sleep-tested)
+[    0.067827] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+[    8.901539] apple_sep: M2 Pro/Max on system firmware 27.2 (mBoot-20457.41.3), OS firmware 13.5: using the variant-5 key store
+[16:41:40] audio: pw-play to Headphones sink 64
+[16:41:41] pw-play rc=0
+[16:41:41] T1: idle desktop, 30 + 3 x 45 s

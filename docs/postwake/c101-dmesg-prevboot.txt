@@ -1,0 +1,1221 @@
+Nov 10 09:39:46.054351 archlinux kernel: Booting Linux on physical CPU 0x0000000000 [0x611f0340]
+Nov 10 09:39:46.054371 archlinux kernel: Linux version 7.3.0-port+ (jjr@omarchy) (clang version 23.1.5, LLD 23.1.5) #87 SMP PREEMPT_DYNAMIC Fri Dec  4 12:36:30 EST 2026
+Nov 10 09:39:46.054377 archlinux kernel: random: crng init done
+Nov 10 09:39:46.054381 archlinux kernel: Machine model: Apple MacBook Pro (14-inch, M2 Pro, 2023)
+Nov 10 09:39:46.054385 archlinux kernel: efi: EFI v2.11 by Das U-Boot
+Nov 10 09:39:46.054388 archlinux kernel: efi: RTPROP=0x107c9544040 SMBIOS 3.0=0x107ca60e000 INITRD=0x107c9529040 MEMRESERVE=0x107c9528040 
+Nov 10 09:39:46.054392 archlinux kernel: OF: reserved mem: 0x000001000196c000..0x0000010001c7ffff (3152 KiB) nomap non-reusable asc-firmware@1000196c000
+Nov 10 09:39:46.054396 archlinux kernel: OF: reserved mem: 0x00000100009fc000..0x000001000132ffff (9424 KiB) nomap non-reusable asc-firmware@100009fc000
+Nov 10 09:39:46.054399 archlinux kernel: OF: reserved mem: 0x00000100026cc000..0x00000100026dffff (80 KiB) nomap non-reusable asc-firmware@100026cc000
+Nov 10 09:39:46.054402 archlinux kernel: OF: reserved mem: 0x0000010000834000..0x0000010000847fff (80 KiB) nomap non-reusable asc-firmware@10000834000
+Nov 10 09:39:46.054406 archlinux kernel: OF: reserved mem: 0x00000107ce6f0000..0x00000107ce6f3fff (16 KiB) nomap non-reusable sio-firmware-data@107ce6f0000
+Nov 10 09:39:46.054409 archlinux kernel: OF: reserved mem: 0x00000107ce6f4000..0x00000107ce6f7fff (16 KiB) nomap non-reusable sio-firmware-data@107ce6f4000
+Nov 10 09:39:46.054412 archlinux kernel: OF: reserved mem: 0x00000107ce6f8000..0x00000107ce717fff (128 KiB) nomap non-reusable sio-firmware-data@107ce6f8000
+Nov 10 09:39:46.054416 archlinux kernel: OF: reserved mem: 0x00000107ce718000..0x00000107ce71bfff (16 KiB) nomap non-reusable sio-firmware-data@107ce718000
+Nov 10 09:39:46.054419 archlinux kernel: OF: reserved mem: 0x0000010001d48000..0x0000010001e3ffff (992 KiB) nomap non-reusable asc-firmware@10001d48000
+Nov 10 09:39:46.054423 archlinux kernel: OF: reserved mem: 0x00000100013e4000..0x00000100013fffff (112 KiB) nomap non-reusable asc-firmware@100013e4000
+Nov 10 09:39:46.054426 archlinux kernel: OF: reserved mem: 0x0000010006498000..0x0000010006a43fff (5808 KiB) map non-reusable sep-firmware
+Nov 10 09:39:46.054430 archlinux kernel: OF: reserved mem: 0x00000107d2f98000..0x00000107d8743fff (89776 KiB) nomap non-reusable framebuffer@107d2f98000
+Nov 10 09:39:46.054432 archlinux kernel: OF: reserved mem: 0x00000107d0694000..0x00000107d1693fff (16384 KiB) nomap non-reusable asc-firmware@107d0694000
+Nov 10 09:39:46.054436 archlinux kernel: OF: reserved mem: 0x00000107d1694000..0x00000107d1993fff (3072 KiB) nomap non-reusable asc-firmware@107d1694000
+Nov 10 09:39:46.054439 archlinux kernel: OF: reserved mem: 0x00000107d1994000..0x00000107d2993fff (16384 KiB) nomap non-reusable asc-firmware@107d1994000
+Nov 10 09:39:46.054442 archlinux kernel: OF: reserved mem: 0x00000107d2994000..0x00000107d2c93fff (3072 KiB) nomap non-reusable asc-firmware@107d2994000
+Nov 10 09:39:46.054445 archlinux kernel: OF: reserved mem: 0x00000107d2f94000..0x00000107d2f97fff (16 KiB) nomap non-reusable region157@107d2f94000
+Nov 10 09:39:46.054448 archlinux kernel: OF: reserved mem: 0x00000107d8744000..0x00000107d8803fff (768 KiB) nomap non-reusable region95@107d8744000
+Nov 10 09:39:46.054455 archlinux kernel: OF: reserved mem: 0x00000107d8804000..0x00000107d8b63fff (3456 KiB) nomap non-reusable region94@107d8804000
+Nov 10 09:39:46.054460 archlinux kernel: OF: reserved mem: 0x00000107d8b64000..0x00000107d9b63fff (16384 KiB) nomap non-reusable region57@107d8b64000
+Nov 10 09:39:46.054463 archlinux kernel: OF: reserved mem: 0x00000107d2c94000..0x00000107d2f93fff (3072 KiB) nomap non-reusable dcp_data@107d2c94000
+Nov 10 09:39:46.054465 archlinux kernel: OF: reserved mem: 0x0000010000230000..0x0000010000833fff (6160 KiB) nomap non-reusable asc-firmware@10000230000
+Nov 10 09:39:46.054469 archlinux kernel: OF: reserved mem: 0x0000010001838000..0x000001000196bfff (1232 KiB) nomap non-reusable asc-firmware@10001838000
+Nov 10 09:39:46.054473 archlinux kernel: OF: reserved mem: 0x000001000090c000..0x00000100009fbfff (960 KiB) nomap non-reusable asc-firmware@1000090c000
+Nov 10 09:39:46.054477 archlinux kernel: OF: reserved mem: 0x00000107ce740000..0x00000107ce743fff (16 KiB) map non-reusable flash@107ce740000
+Nov 10 09:39:46.054480 archlinux kernel: OF: reserved mem: 0x00000100024dc000..0x0000010002553fff (480 KiB) map non-reusable flash@100024dc000
+Nov 10 09:39:46.054483 archlinux kernel: OF: reserved mem: 0x00000107ce71c000..0x00000107ce733fff (96 KiB) map non-reusable globals
+Nov 10 09:39:46.054487 archlinux kernel: OF: reserved mem: 0x00000107ce738000..0x00000107ce73ffff (32 KiB) map non-reusable hw-cal-a
+Nov 10 09:39:46.054490 archlinux kernel: OF: reserved mem: 0x00000107ce734000..0x00000107ce737fff (16 KiB) map non-reusable hw-cal-b
+Nov 10 09:39:46.054494 archlinux kernel: OF: reserved mem: 0x00000107fff70000..0x00000107fff73fff (16 KiB) map non-reusable uat-handoff@10
+Nov 10 09:39:46.054497 archlinux kernel: OF: reserved mem: 0x00000107fff78000..0x00000107fffb7fff (256 KiB) map non-reusable uat-pagetables@20
+Nov 10 09:39:46.054500 archlinux kernel: OF: reserved mem: 0x00000107fffb8000..0x00000107fffbbfff (16 KiB) map non-reusable uat-ttbs@30
+Nov 10 09:39:46.054504 archlinux kernel: OF: reserved mem: 0x00000107ce744000..0x00000107ce9fbfff (2784 KiB) nomap non-reusable isp-heap@0
+Nov 10 09:39:46.054508 archlinux kernel: cma: Reserved 64 MiB at 0x000001000a000000
+Nov 10 09:39:46.054511 archlinux kernel: spin-table CPUs can park: the boot object brings them back
+Nov 10 09:39:46.054514 archlinux kernel: Zone ranges:
+Nov 10 09:39:46.054518 archlinux kernel:   DMA      [mem 0x0000010000230000-0x00000107fffbbfff]
+Nov 10 09:39:46.054520 archlinux kernel:   DMA32    empty
+Nov 10 09:39:46.054523 archlinux kernel:   Normal   empty
+Nov 10 09:39:46.054528 archlinux kernel: Movable zone start for each node
+Nov 10 09:39:46.054531 archlinux kernel: Early memory node ranges
+Nov 10 09:39:46.054534 archlinux kernel:   node   0: [mem 0x0000010000230000-0x0000010000847fff]
+Nov 10 09:39:46.054537 archlinux kernel:   node   0: [mem 0x000001000090c000-0x000001000132ffff]
+Nov 10 09:39:46.054540 archlinux kernel:   node   0: [mem 0x00000100013e4000-0x00000100013fffff]
+Nov 10 09:39:46.054543 archlinux kernel:   node   0: [mem 0x0000010001838000-0x0000010001c7ffff]
+Nov 10 09:39:46.054548 archlinux kernel:   node   0: [mem 0x0000010001d48000-0x0000010001e3ffff]
+Nov 10 09:39:46.054551 archlinux kernel:   node   0: [mem 0x0000010001e40000-0x00000100025abfff]
+Nov 10 09:39:46.054554 archlinux kernel:   node   0: [mem 0x00000100025ac000-0x0000010002957fff]
+Nov 10 09:39:46.054557 archlinux kernel:   node   0: [mem 0x0000010002958000-0x000001000853ffff]
+Nov 10 09:39:46.054561 archlinux kernel:   node   0: [mem 0x0000010008540000-0x00000100085a7fff]
+Nov 10 09:39:46.054563 archlinux kernel:   node   0: [mem 0x00000100085a8000-0x00000107307fffff]
+Nov 10 09:39:46.054567 archlinux kernel:   node   0: [mem 0x0000010730800000-0x0000010730803fff]
+Nov 10 09:39:46.054570 archlinux kernel:   node   0: [mem 0x0000010730804000-0x00000107c9543fff]
+Nov 10 09:39:46.054575 archlinux kernel:   node   0: [mem 0x00000107c9544000-0x00000107c9567fff]
+Nov 10 09:39:46.054577 archlinux kernel:   node   0: [mem 0x00000107c9568000-0x00000107ca60bfff]
+Nov 10 09:39:46.054581 archlinux kernel:   node   0: [mem 0x00000107ca60c000-0x00000107ca60ffff]
+Nov 10 09:39:46.054584 archlinux kernel:   node   0: [mem 0x00000107ca610000-0x00000107ce5cffff]
+Nov 10 09:39:46.054587 archlinux kernel:   node   0: [mem 0x00000107ce5d0000-0x00000107ce5dffff]
+Nov 10 09:39:46.054589 archlinux kernel:   node   0: [mem 0x00000107ce5e0000-0x00000107ce6ebfff]
+Nov 10 09:39:46.054599 archlinux kernel:   node   0: [mem 0x00000107ce6f0000-0x00000107ce71bfff]
+Nov 10 09:39:46.054601 archlinux kernel:   node   0: [mem 0x00000107ce71c000-0x00000107ce743fff]
+Nov 10 09:39:46.054605 archlinux kernel:   node   0: [mem 0x00000107ce744000-0x00000107ce9fbfff]
+Nov 10 09:39:46.054608 archlinux kernel:   node   0: [mem 0x00000107d0694000-0x00000107d9b63fff]
+Nov 10 09:39:46.054611 archlinux kernel:   node   0: [mem 0x00000107fff70000-0x00000107fff73fff]
+Nov 10 09:39:46.054615 archlinux kernel:   node   0: [mem 0x00000107fff78000-0x00000107fffbbfff]
+Nov 10 09:39:46.054618 archlinux kernel: Initmem setup node 0 [mem 0x0000010000230000-0x00000107fffbbfff]
+Nov 10 09:39:46.054620 archlinux kernel: On node 0, zone DMA: 140 pages in unavailable ranges
+Nov 10 09:39:46.054623 archlinux kernel: On node 0, zone DMA: 49 pages in unavailable ranges
+Nov 10 09:39:46.054626 archlinux kernel: On node 0, zone DMA: 45 pages in unavailable ranges
+Nov 10 09:39:46.054629 archlinux kernel: On node 0, zone DMA: 270 pages in unavailable ranges
+Nov 10 09:39:46.054632 archlinux kernel: On node 0, zone DMA: 50 pages in unavailable ranges
+Nov 10 09:39:46.054635 archlinux kernel: On node 0, zone DMA: 1 pages in unavailable ranges
+Nov 10 09:39:46.054638 archlinux kernel: On node 0, zone DMA: 1830 pages in unavailable ranges
+Nov 10 09:39:46.054641 archlinux kernel: On node 0, zone DMA: 14595 pages in unavailable ranges
+Nov 10 09:39:46.054644 archlinux kernel: On node 0, zone DMA: 1 pages in unavailable ranges
+Nov 10 09:39:46.054646 archlinux kernel: On node 0, zone DMA: 17 pages in unavailable ranges
+Nov 10 09:39:46.054649 archlinux kernel: percpu: Embedded 9 pages/cpu s104216 r8192 d35048 u147456
+Nov 10 09:39:46.054652 archlinux kernel: pcpu-alloc: s104216 r8192 d35048 u147456 alloc=9*16384
+Nov 10 09:39:46.054656 archlinux kernel: pcpu-alloc: [0] 00 [0] 01 [0] 02 [0] 03 [0] 04 [0] 05 [0] 06 [0] 07 
+Nov 10 09:39:46.054658 archlinux kernel: pcpu-alloc: [0] 08 [0] 09 
+Nov 10 09:39:46.054662 archlinux kernel: Detected PIPT I-cache on CPU0
+Nov 10 09:39:46.054664 archlinux kernel: CPU features: detected: Address authentication (IMP DEF algorithm)
+Nov 10 09:39:46.054667 archlinux kernel: CPU features: detected: Virtualization Host Extensions
+Nov 10 09:39:46.054670 archlinux kernel: CPU features: detected: Spectre-v4
+Nov 10 09:39:46.054673 archlinux kernel: CPU features: detected: Spectre-BHB
+Nov 10 09:39:46.054676 archlinux kernel: CPU features: detected: Apple IMPDEF PMUv3 Traps
+Nov 10 09:39:46.054679 archlinux kernel: alternatives: applying boot alternatives
+Nov 10 09:39:46.054682 archlinux kernel: Kernel command line: root=UUID=4f4d5801-524f-4f54-8000-000000000001 rw rootflags=subvol=@,x-systemd.device-timeout=0 zswap.enabled=0 rootfstype=btrfs user4k=on reserve_mem=1M:2M:oops rd.luks.name=d8d0005a-d8aa-43c5-9138-4b86c7cf0edd=root quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0 plymouth.ignore-serial-consoles no_console_suspend ramoops.mem_name=oops ramoops.console_size=524288 ramoops.record_size=65536 ramoops.ecc=0 ramoops.dump_oops=1
+Nov 10 09:39:46.054686 archlinux kernel: Unknown kernel command line parameters "splash", will be passed to user space.
+Nov 10 09:39:46.054689 archlinux kernel: printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+Nov 10 09:39:46.054692 archlinux kernel: Dentry cache hash table entries: 4194304 (order: 11, 33554432 bytes, linear)
+Nov 10 09:39:46.054695 archlinux kernel: Inode-cache hash table entries: 2097152 (order: 10, 16777216 bytes, linear)
+Nov 10 09:39:46.054699 archlinux kernel: software IO TLB: SWIOTLB bounce buffer size adjusted to 31MB
+Nov 10 09:39:46.054701 archlinux kernel: software IO TLB: area num 16.
+Nov 10 09:39:46.054705 archlinux kernel: software IO TLB: SWIOTLB bounce buffer size roundup to 32MB
+Nov 10 09:39:46.054708 archlinux kernel: software IO TLB: mapped [mem 0x00000107c0400000-0x00000107c2400000] (32MB)
+Nov 10 09:39:46.054712 archlinux kernel: Built 1 zonelists, mobility grouping on.  Total pages: 2055578
+Nov 10 09:39:46.054714 archlinux kernel: mem auto-init: stack:off, heap alloc:on, heap free:off
+Nov 10 09:39:46.054718 archlinux kernel: SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=10, Nodes=1
+Nov 10 09:39:46.054720 archlinux kernel: allocated 66322432 bytes of page_ext
+Nov 10 09:39:46.054724 archlinux kernel: Dynamic Preempt: full
+Nov 10 09:39:46.054727 archlinux kernel: rcu: Preemptible hierarchical RCU implementation.
+Nov 10 09:39:46.054732 archlinux kernel: rcu:         RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=10.
+Nov 10 09:39:46.054734 archlinux kernel:         Trampoline variant of Tasks RCU enabled.
+Nov 10 09:39:46.054737 archlinux kernel:         Tracing variant of Tasks RCU enabled.
+Nov 10 09:39:46.054740 archlinux kernel: rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+Nov 10 09:39:46.054742 archlinux kernel: rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=10
+Nov 10 09:39:46.054746 archlinux kernel: RCU Tasks: Setting shift to 4 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=10.
+Nov 10 09:39:46.054748 archlinux kernel: NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+Nov 10 09:39:46.054751 archlinux kernel: Root IRQ handler: aic_handle_irq
+Nov 10 09:39:46.054754 archlinux kernel: Root FIQ handler: aic_handle_fiq
+Nov 10 09:39:46.054759 archlinux kernel: irq_apple_aic: Using Fast IPIs
+Nov 10 09:39:46.054762 archlinux kernel: irq_apple_aic: Initialized with 1961/4096 IRQs * 1/8 die(s), 7 FIQs, 32 vIPIs
+Nov 10 09:39:46.054765 archlinux kernel: rcu: srcu_init: Setting srcu_struct sizes based on contention.
+Nov 10 09:39:46.054767 archlinux kernel: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+Nov 10 09:39:46.054770 archlinux kernel: arch_timer: cp15 timer running at 24.00MHz (hyp-virt).
+Nov 10 09:39:46.054773 archlinux kernel: clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+Nov 10 09:39:46.054777 archlinux kernel: sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+Nov 10 09:39:46.054779 archlinux kernel: Console: colour dummy device 80x25
+Nov 10 09:39:46.054783 archlinux kernel: printk: legacy console [tty0] enabled
+Nov 10 09:39:46.054790 archlinux kernel: Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=24000)
+Nov 10 09:39:46.054794 archlinux kernel: pid_max: default: 32768 minimum: 301
+Nov 10 09:39:46.054798 archlinux kernel: landlock: Up and running.
+Nov 10 09:39:46.054801 archlinux kernel: Yama: becoming mindful.
+Nov 10 09:39:46.054804 archlinux kernel: AppArmor: AppArmor initialized
+Nov 10 09:39:46.054808 archlinux kernel: Mount-cache hash table entries: 65536 (order: 5, 524288 bytes, linear)
+Nov 10 09:39:46.054812 archlinux kernel: Mountpoint-cache hash table entries: 65536 (order: 5, 524288 bytes, linear)
+Nov 10 09:39:46.054815 archlinux kernel: VFS: Finished mounting rootfs on nullfs
+Nov 10 09:39:46.054818 archlinux kernel: rcu: Hierarchical SRCU implementation.
+Nov 10 09:39:46.054822 archlinux kernel: rcu:         Max phase no-delay instances is 400.
+Nov 10 09:39:46.054825 archlinux kernel: Timer migration: 2 hierarchy levels; 8 children per group; 2 crossnode level
+Nov 10 09:39:46.054828 archlinux kernel: Remapping and enabling EFI services.
+Nov 10 09:39:46.054832 archlinux kernel: smp: Bringing up secondary CPUs ...
+Nov 10 09:39:46.054836 archlinux kernel: Detected PIPT I-cache on CPU1
+Nov 10 09:39:46.054839 archlinux kernel: CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+Nov 10 09:39:46.054843 archlinux kernel: Detected PIPT I-cache on CPU2
+Nov 10 09:39:46.054846 archlinux kernel: CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+Nov 10 09:39:46.054850 archlinux kernel: Detected PIPT I-cache on CPU3
+Nov 10 09:39:46.054854 archlinux kernel: CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+Nov 10 09:39:46.054857 archlinux kernel: Detected PIPT I-cache on CPU4
+Nov 10 09:39:46.054862 archlinux kernel: CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+Nov 10 09:39:46.054865 archlinux kernel: Detected PIPT I-cache on CPU5
+Nov 10 09:39:46.054868 archlinux kernel: CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+Nov 10 09:39:46.054872 archlinux kernel: Detected PIPT I-cache on CPU6
+Nov 10 09:39:46.054876 archlinux kernel: CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+Nov 10 09:39:46.054879 archlinux kernel: Detected PIPT I-cache on CPU7
+Nov 10 09:39:46.054883 archlinux kernel: CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+Nov 10 09:39:46.054887 archlinux kernel: Detected PIPT I-cache on CPU8
+Nov 10 09:39:46.054890 archlinux kernel: CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+Nov 10 09:39:46.054893 archlinux kernel: Detected PIPT I-cache on CPU9
+Nov 10 09:39:46.054896 archlinux kernel: CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+Nov 10 09:39:46.054898 archlinux kernel: smp: Brought up 1 node, 10 CPUs
+Nov 10 09:39:46.054901 archlinux kernel: SMP: Total of 10 processors activated.
+Nov 10 09:39:46.054905 archlinux kernel: CPU: All CPU(s) started at EL2
+Nov 10 09:39:46.054909 archlinux kernel: CPU features: detected: Branch Target Identification
+Nov 10 09:39:46.054913 archlinux kernel: CPU features: detected: ARMv8.4 Translation Table Level
+Nov 10 09:39:46.054917 archlinux kernel: CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+Nov 10 09:39:46.054921 archlinux kernel: CPU features: detected: Common not Private translations
+Nov 10 09:39:46.054924 archlinux kernel: CPU features: detected: CRC32 instructions
+Nov 10 09:39:46.054927 archlinux kernel: CPU features: detected: Data independent timing control (DIT)
+Nov 10 09:39:46.054930 archlinux kernel: CPU features: detected: E0PD
+Nov 10 09:39:46.054934 archlinux kernel: CPU features: detected: Enhanced Counter Virtualization
+Nov 10 09:39:46.054938 archlinux kernel: CPU features: detected: Enhanced Virtualization Traps
+Nov 10 09:39:46.054942 archlinux kernel: CPU features: detected: Fine Grained Traps
+Nov 10 09:39:46.054948 archlinux kernel: CPU features: detected: Generic authentication (IMP DEF algorithm)
+Nov 10 09:39:46.054952 archlinux kernel: CPU features: detected: RCpc load-acquire (LDAPR)
+Nov 10 09:39:46.054955 archlinux kernel: CPU features: detected: LSE atomic instructions
+Nov 10 09:39:46.054958 archlinux kernel: CPU features: detected: Privileged Access Never
+Nov 10 09:39:46.054962 archlinux kernel: CPU features: detected: RAS Extension Support
+Nov 10 09:39:46.054965 archlinux kernel: CPU features: detected: Speculation barrier (SB)
+Nov 10 09:39:46.054968 archlinux kernel: CPU features: detected: Stage-2 Force Write-Back
+Nov 10 09:39:46.054972 archlinux kernel: CPU features: detected: TLB range maintenance instructions
+Nov 10 09:39:46.054975 archlinux kernel: CPU features: detected: 4K userspace translation granule
+Nov 10 09:39:46.054978 archlinux kernel: CPU features: detected: XNX
+Nov 10 09:39:46.054981 archlinux kernel: CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+Nov 10 09:39:46.054985 archlinux kernel: CPU features: detected: Known broken GICv3 SEIS implementation
+Nov 10 09:39:46.054989 archlinux kernel: alternatives: applying system-wide alternatives
+Nov 10 09:39:46.054993 archlinux kernel: CPU features: detected: ACTLR virtualization (architectural?)
+Nov 10 09:39:46.054996 archlinux kernel: CPU features: detected: x86 floating-point mode (Apple AFP)
+Nov 10 09:39:46.055001 archlinux kernel: CPU features: detected: x86 parity and adjust flags (Apple APFLG)
+Nov 10 09:39:46.055004 archlinux kernel: CPU features: detected: Matrix coprocessor (Apple AMX)
+Nov 10 09:39:46.055007 archlinux kernel: CPU features: detected: ICV_DIR_EL1 trapping
+Nov 10 09:39:46.055010 archlinux kernel: CPU features: detected: Scalar FP upper-lane preservation (Apple PRSV)
+Nov 10 09:39:46.055013 archlinux kernel: CPU features: detected: TSO memory model (Apple)
+Nov 10 09:39:46.055017 archlinux kernel: Memory: 32260208K/32889248K available (16064K kernel code, 2946K rwdata, 12400K rodata, 1664K init, 624K bss, 486048K reserved, 65536K cma-reserved)
+Nov 10 09:39:46.055020 archlinux kernel: devtmpfs: initialized
+Nov 10 09:39:46.055023 archlinux kernel: posixtimers hash table entries: 8192 (order: 3, 131072 bytes, linear)
+Nov 10 09:39:46.055026 archlinux kernel: futex hash table entries: 4096 (262144 bytes on 1 NUMA nodes, total 256 KiB, linear).
+Nov 10 09:39:46.055029 archlinux kernel: 6060 pages in range for non-PLT usage
+Nov 10 09:39:46.055035 archlinux kernel: 128940 pages in range for PLT usage
+Nov 10 09:39:46.055038 archlinux kernel: DMI: SMBIOS 3.7.0 present.
+Nov 10 09:39:46.055042 archlinux kernel: DMI: Apple Inc. MacBook Pro (14-inch, M2 Pro)/J414s, BIOS aura 1.0.0b18-gbddf4541 / U-Boot 2026.07-g84382f65f672-dirty 07/01/2026
+Nov 10 09:39:46.055046 archlinux kernel: DMI: Memory slots populated: 1/1
+Nov 10 09:39:46.055049 archlinux kernel: NET: Registered PF_NETLINK/PF_ROUTE protocol family
+Nov 10 09:39:46.055052 archlinux kernel: DMA: preallocated 4096 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+Nov 10 09:39:46.055055 archlinux kernel: audit: initializing netlink subsys (disabled)
+Nov 10 09:39:46.055058 archlinux kernel: audit: type=2000 audit(0.011:1): state=initialized audit_enabled=0 res=1
+Nov 10 09:39:46.055061 archlinux kernel: ramoops: using module parameters
+Nov 10 09:39:46.055064 archlinux kernel: pstore: Using crash dump compression: deflate
+Nov 10 09:39:46.055067 archlinux kernel: printk: legacy console [ramoops-1] enabled
+Nov 10 09:39:46.055070 archlinux kernel: pstore: Registered ramoops as persistent store backend
+Nov 10 09:39:46.055073 archlinux kernel: ramoops: using 0x100000@0x107c5400000, ecc: 0
+Nov 10 09:39:46.055076 archlinux kernel: thermal_sys: Registered thermal governor 'fair_share'
+Nov 10 09:39:46.055080 archlinux kernel: thermal_sys: Registered thermal governor 'bang_bang'
+Nov 10 09:39:46.055083 archlinux kernel: thermal_sys: Registered thermal governor 'step_wise'
+Nov 10 09:39:46.055086 archlinux kernel: thermal_sys: Registered thermal governor 'user_space'
+Nov 10 09:39:46.055089 archlinux kernel: thermal_sys: Registered thermal governor 'power_allocator'
+Nov 10 09:39:46.055092 archlinux kernel: cpuidle: using governor ladder
+Nov 10 09:39:46.055094 archlinux kernel: cpuidle: using governor menu
+Nov 10 09:39:46.055097 archlinux kernel: hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+Nov 10 09:39:46.055100 archlinux kernel: ASID allocator initialised with 256 entries
+Nov 10 09:39:46.055103 archlinux kernel: Serial: AMBA PL011 UART driver
+Nov 10 09:39:46.055109 archlinux kernel: /soc/dcp@289c00000/typec-routes/route@0: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+Nov 10 09:39:46.055112 archlinux kernel: /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@0
+Nov 10 09:39:46.055115 archlinux kernel: /soc/dcp@315c00000/typec-routes/route@0: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+Nov 10 09:39:46.055119 archlinux kernel: /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@0
+Nov 10 09:39:46.055122 archlinux kernel: /soc/cio@701ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+Nov 10 09:39:46.055125 archlinux kernel: /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/cio@701ac0000
+Nov 10 09:39:46.055128 archlinux kernel: /soc/usb@702280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+Nov 10 09:39:46.055131 archlinux kernel: /soc/phy@703000000: Fixed dependency cycle(s) with /soc/usb@702280000
+Nov 10 09:39:46.055134 archlinux kernel: /soc/phy@703000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@38/connector
+Nov 10 09:39:46.055137 archlinux kernel: /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/phy@703000000
+Nov 10 09:39:46.055140 archlinux kernel: /soc/usb@702280000: Fixed dependency cycle(s) with /soc/phy@703000000
+Nov 10 09:39:46.055143 archlinux kernel: /soc/i2c@39b040000/usb-pd@38/connector: Fixed dependency cycle(s) with /soc/usb@702280000
+Nov 10 09:39:46.055146 archlinux kernel: /soc/dcp@289c00000/typec-routes/route@1: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+Nov 10 09:39:46.055149 archlinux kernel: /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@1
+Nov 10 09:39:46.055153 archlinux kernel: /soc/dcp@315c00000/typec-routes/route@1: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+Nov 10 09:39:46.055156 archlinux kernel: /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@1
+Nov 10 09:39:46.055159 archlinux kernel: /soc/cio@b01ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+Nov 10 09:39:46.055162 archlinux kernel: /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/cio@b01ac0000
+Nov 10 09:39:46.055165 archlinux kernel: /soc/usb@b02280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+Nov 10 09:39:46.055168 archlinux kernel: /soc/phy@b03000000: Fixed dependency cycle(s) with /soc/usb@b02280000
+Nov 10 09:39:46.055171 archlinux kernel: /soc/phy@b03000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3f/connector
+Nov 10 09:39:46.055174 archlinux kernel: /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/phy@b03000000
+Nov 10 09:39:46.055177 archlinux kernel: /soc/usb@b02280000: Fixed dependency cycle(s) with /soc/phy@b03000000
+Nov 10 09:39:46.055181 archlinux kernel: /soc/i2c@39b040000/usb-pd@3f/connector: Fixed dependency cycle(s) with /soc/usb@b02280000
+Nov 10 09:39:46.055184 archlinux kernel: /soc/dcp@289c00000/typec-routes/route@2: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+Nov 10 09:39:46.055187 archlinux kernel: /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/dcp@289c00000/typec-routes/route@2
+Nov 10 09:39:46.055190 archlinux kernel: /soc/dcp@315c00000/typec-routes/route@2: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+Nov 10 09:39:46.055193 archlinux kernel: /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/dcp@315c00000/typec-routes/route@2
+Nov 10 09:39:46.055196 archlinux kernel: /soc/cio@f01ac0000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+Nov 10 09:39:46.055199 archlinux kernel: /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/cio@f01ac0000
+Nov 10 09:39:46.055202 archlinux kernel: /soc/usb@f02280000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+Nov 10 09:39:46.055205 archlinux kernel: /soc/phy@f03000000: Fixed dependency cycle(s) with /soc/usb@f02280000
+Nov 10 09:39:46.055208 archlinux kernel: /soc/phy@f03000000: Fixed dependency cycle(s) with /soc/i2c@39b040000/usb-pd@3b/connector
+Nov 10 09:39:46.055211 archlinux kernel: /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/phy@f03000000
+Nov 10 09:39:46.055214 archlinux kernel: /soc/usb@f02280000: Fixed dependency cycle(s) with /soc/phy@f03000000
+Nov 10 09:39:46.055217 archlinux kernel: /soc/i2c@39b040000/usb-pd@3b/connector: Fixed dependency cycle(s) with /soc/usb@f02280000
+Nov 10 09:39:46.055220 archlinux kernel: /soc/pcie@580000000: Fixed dependency cycle(s) with /soc/pcie@580000000
+Nov 10 09:39:46.055223 archlinux kernel: /soc/pcie@580000000/pci@0,0: Fixed dependency cycle(s) with /soc/pcie@580000000/pci@0,0
+Nov 10 09:39:46.055226 archlinux kernel: /soc/pcie@580000000/pci@1,0: Fixed dependency cycle(s) with /soc/pcie@580000000/pci@1,0
+Nov 10 09:39:46.055229 archlinux kernel: /soc/audio-controller@39b540000: Fixed dependency cycle(s) with /soc/dcp@289c00000
+Nov 10 09:39:46.055232 archlinux kernel: /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/audio-controller@39b540000
+Nov 10 09:39:46.055235 archlinux kernel: /soc/phy@1303000000: Fixed dependency cycle(s) with /soc/dcp@289c00000
+Nov 10 09:39:46.055238 archlinux kernel: /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@1303000000
+Nov 10 09:39:46.055242 archlinux kernel: /soc/audio-controller@39b580000: Fixed dependency cycle(s) with /soc/dcp@315c00000
+Nov 10 09:39:46.055245 archlinux kernel: /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/audio-controller@39b580000
+Nov 10 09:39:46.055248 archlinux kernel: /soc/usb4-pcie-tunnel-0/pcie@730000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-0/pcie@730000000
+Nov 10 09:39:46.055251 archlinux kernel: /soc/usb4-pcie-tunnel-0/pcie@730000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-0/pcie@730000000/pci@0,0
+Nov 10 09:39:46.055255 archlinux kernel: /soc/usb4-pcie-tunnel-1/pcie@b30000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-1/pcie@b30000000
+Nov 10 09:39:46.055258 archlinux kernel: /soc/usb4-pcie-tunnel-1/pcie@b30000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-1/pcie@b30000000/pci@0,0
+Nov 10 09:39:46.055261 archlinux kernel: /soc/usb4-pcie-tunnel-2/pcie@f30000000: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-2/pcie@f30000000
+Nov 10 09:39:46.055264 archlinux kernel: /soc/usb4-pcie-tunnel-2/pcie@f30000000/pci@0,0: Fixed dependency cycle(s) with /soc/usb4-pcie-tunnel-2/pcie@f30000000/pci@0,0
+Nov 10 09:39:46.055267 archlinux kernel: /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@f03000000
+Nov 10 09:39:46.055270 archlinux kernel: /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@b03000000
+Nov 10 09:39:46.055274 archlinux kernel: /soc/dcp@289c00000: Fixed dependency cycle(s) with /soc/phy@703000000
+Nov 10 09:39:46.055277 archlinux kernel: /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@f03000000
+Nov 10 09:39:46.055280 archlinux kernel: /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@b03000000
+Nov 10 09:39:46.055283 archlinux kernel: /soc/dcp@315c00000: Fixed dependency cycle(s) with /soc/phy@703000000
+Nov 10 09:39:46.055286 archlinux kernel: HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+Nov 10 09:39:46.055290 archlinux kernel: HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+Nov 10 09:39:46.055293 archlinux kernel: HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+Nov 10 09:39:46.055296 archlinux kernel: HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+Nov 10 09:39:46.055299 archlinux kernel: HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+Nov 10 09:39:46.055302 archlinux kernel: HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+Nov 10 09:39:46.055304 archlinux kernel: iommu: Default domain type: Translated
+Nov 10 09:39:46.055307 archlinux kernel: iommu: DMA domain TLB invalidation policy: strict mode
+Nov 10 09:39:46.055310 archlinux kernel: SCSI subsystem initialized
+Nov 10 09:39:46.055313 archlinux kernel: usbcore: registered new interface driver usbfs
+Nov 10 09:39:46.055316 archlinux kernel: usbcore: registered new interface driver hub
+Nov 10 09:39:46.055319 archlinux kernel: usbcore: registered new device driver usb
+Nov 10 09:39:46.055322 archlinux kernel: pps_core: LinuxPPS API ver. 1 registered
+Nov 10 09:39:46.055325 archlinux kernel: pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+Nov 10 09:39:46.055328 archlinux kernel: efivars: Registered efivars operations
+Nov 10 09:39:46.055331 archlinux kernel: Advanced Linux Sound Architecture Driver Initialized.
+Nov 10 09:39:46.055334 archlinux kernel: NetLabel: Initializing
+Nov 10 09:39:46.055337 archlinux kernel: NetLabel:  domain hash size = 128
+Nov 10 09:39:46.055339 archlinux kernel: NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+Nov 10 09:39:46.055342 archlinux kernel: NetLabel:  unlabeled traffic allowed by default
+Nov 10 09:39:46.055347 archlinux kernel: vgaarb: loaded
+Nov 10 09:39:46.055350 archlinux kernel: clocksource: Switched to clocksource arch_sys_counter
+Nov 10 09:39:46.055354 archlinux kernel: VFS: Disk quotas dquot_6.6.0
+Nov 10 09:39:46.055357 archlinux kernel: VFS: Dquot-cache hash table entries: 2048 (16384 bytes)
+Nov 10 09:39:46.055360 archlinux kernel: AppArmor: AppArmor Filesystem Enabled
+Nov 10 09:39:46.055364 archlinux kernel: NET: Registered PF_INET protocol family
+Nov 10 09:39:46.055367 archlinux kernel: IP idents hash table entries: 262144 (order: 7, 2097152 bytes, linear)
+Nov 10 09:39:46.055370 archlinux kernel: tcp_listen_portaddr_hash hash table entries: 16384 (order: 4, 262144 bytes, linear)
+Nov 10 09:39:46.055373 archlinux kernel: Table-perturb hash table entries: 65536 (order: 4, 262144 bytes, linear)
+Nov 10 09:39:46.055376 archlinux kernel: TCP established hash table entries: 262144 (order: 7, 2097152 bytes, linear)
+Nov 10 09:39:46.055379 archlinux kernel: TCP bind hash table entries: 65536 (order: 7, 2097152 bytes, linear)
+Nov 10 09:39:46.055382 archlinux kernel: TCP: Hash tables configured (established 262144 bind 65536)
+Nov 10 09:39:46.055385 archlinux kernel: MPTCP token hash table entries: 32768 (order: 6, 786432 bytes, linear)
+Nov 10 09:39:46.055388 archlinux kernel: UDP hash table entries: 16384 (order: 6, 1048576 bytes, linear)
+Nov 10 09:39:46.055391 archlinux kernel: NET: Registered PF_UNIX/PF_LOCAL protocol family
+Nov 10 09:39:46.055394 archlinux kernel: RPC: Registered named UNIX socket transport module.
+Nov 10 09:39:46.055397 archlinux kernel: RPC: Registered udp transport module.
+Nov 10 09:39:46.055399 archlinux kernel: RPC: Registered tcp transport module.
+Nov 10 09:39:46.055402 archlinux kernel: RPC: Registered tcp-with-tls transport module.
+Nov 10 09:39:46.055405 archlinux kernel: RPC: Registered tcp NFSv4.1 backchannel transport module.
+Nov 10 09:39:46.055409 archlinux kernel: PCI: CLS 0 bytes, default 64
+Nov 10 09:39:46.055412 archlinux kernel: Trying to unpack rootfs image as initramfs...
+Nov 10 09:39:46.055415 archlinux kernel: kvm [1]: nv: 571 coarse grained trap handlers
+Nov 10 09:39:46.055417 archlinux kernel: kvm [1]: nv: 710 fine grained trap handlers
+Nov 10 09:39:46.055420 archlinux kernel: kvm [1]: IPA Size Limit: 42 bits
+Nov 10 09:39:46.055423 archlinux kernel: kvm [1]: Non-architectural vgic, tainting kernel
+Nov 10 09:39:46.055427 archlinux kernel: kvm [1]: GICv3: no GICV resource entry
+Nov 10 09:39:46.055430 archlinux kernel: kvm [1]: disabling GICv2 emulation
+Nov 10 09:39:46.055434 archlinux kernel: kvm [1]: GICv3 sysreg trapping enabled ([G0G1D], reduced performance)
+Nov 10 09:39:46.055437 archlinux kernel: kvm [1]: GIC system register CPU interface enabled
+Nov 10 09:39:46.055440 archlinux kernel: kvm [1]: vgic interrupt IRQ33
+Nov 10 09:39:46.055443 archlinux kernel: kvm [1]: VHE mode initialized successfully
+Nov 10 09:39:46.055446 archlinux kernel: Initialise system trusted keyrings
+Nov 10 09:39:46.055452 archlinux kernel: workingset: timestamp_bits=46 (anon: 41) max_order=21 bucket_order=0 (anon: 0)
+Nov 10 09:39:46.055455 archlinux kernel: NFS: Registering the id_resolver key type
+Nov 10 09:39:46.055458 archlinux kernel: Key type id_resolver registered
+Nov 10 09:39:46.055461 archlinux kernel: Key type id_legacy registered
+Nov 10 09:39:46.055464 archlinux kernel: nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+Nov 10 09:39:46.055467 archlinux kernel: nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+Nov 10 09:39:46.055470 archlinux kernel: cryptd: max_cpu_qlen set to 1000
+Nov 10 09:39:46.055473 archlinux kernel: NET: Registered PF_ALG protocol family
+Nov 10 09:39:46.055477 archlinux kernel: Key type asymmetric registered
+Nov 10 09:39:46.055480 archlinux kernel: Asymmetric key parser 'x509' registered
+Nov 10 09:39:46.055483 archlinux kernel: Asymmetric key parser 'pkcs8' registered
+Nov 10 09:39:46.055486 archlinux kernel: Block layer SCSI generic (bsg) driver version 0.4 loaded (major 247)
+Nov 10 09:39:46.055489 archlinux kernel: io scheduler mq-deadline registered
+Nov 10 09:39:46.055492 archlinux kernel: io scheduler kyber registered
+Nov 10 09:39:46.055495 archlinux kernel: io scheduler bfq registered
+Nov 10 09:39:46.055498 archlinux kernel: ledtrig-cpu: registered to indicate activity on CPUs
+Nov 10 09:39:46.055620 archlinux kernel: apple-pmgr-misc 28e20c000.power-management: PMP manages fabric and DCS p-states
+Nov 10 09:39:46.055720 archlinux kernel: apple-sleep 28e080000.sleep-controller: sleep data derived for this SoC, through full sleeps and wakes on this machine (apple,sleep-tested)
+Nov 10 09:39:46.055800 archlinux kernel: apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+Nov 10 09:39:46.055804 archlinux kernel: aurora: boot chain unverified, advisory (3 measurements, last stage stage2/off, stage1 unknown, uefi secure boot unknown, lockdown from it: no)
+Nov 10 09:39:46.055834 archlinux kernel: apple-pmgr-pwrstate 28e080000.power-management:power-controller@240: always-on domain atc3_common is off at boot, turning it on
+Nov 10 09:39:46.055856 archlinux kernel: apple-pmgr-pwrstate 28e080000.power-management:power-controller@278: always-on domain atc0_pcie is off at boot, turning it on
+Nov 10 09:39:46.055884 archlinux kernel: apple-pmgr-pwrstate 28e080000.power-management:power-controller@288: always-on domain atc1_pcie is off at boot, turning it on
+Nov 10 09:39:46.055912 archlinux kernel: apple-pmgr-pwrstate 28e080000.power-management:power-controller@298: always-on domain atc2_pcie is off at boot, turning it on
+Nov 10 09:39:46.055942 archlinux kernel: apple-pmgr-pwrstate 28e080000.power-management:power-controller@2a8: always-on domain atc3_pcie is off at boot, turning it on
+Nov 10 09:39:46.055964 archlinux kernel: apple-pmgr-pwrstate 29e280000.power-management:power-controller@78: always-on domain msg is off at boot, turning it on
+Nov 10 09:39:46.055990 archlinux kernel: apple-pmgr-pwrstate 29e280000.power-management:power-controller@a8: always-on domain atc3_usb_aon is off at boot, turning it on
+Nov 10 09:39:46.055995 archlinux kernel: 39b200000.serial: ttySAC0 MMIO32:0x000000039b200000 (irq = 55, base_baud = 0) is a APPLE S5L
+Nov 10 09:39:46.056101 archlinux kernel: apple-dart 285800000.iommu: params 1e313020 31221403 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056203 archlinux kernel: apple-dart 285810000.iommu: params 2e313048 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056290 archlinux kernel: apple-dart 285820000.iommu: params 2e313044 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056383 archlinux kernel: platform 284000000.ane: Adding to iommu group 0
+Nov 10 09:39:46.056476 archlinux kernel: apple-dart 28e300000.iommu: params 0e311020 31122003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 000001e7/000001e7, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056561 archlinux kernel: platform 28e700000.pmp: Adding to iommu group 1
+Nov 10 09:39:46.056645 archlinux kernel: apple-dart 2a6808000.iommu: params 3e312020 31111003 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056734 archlinux kernel: platform 2a6980000.dma-controller: Adding to iommu group 2
+Nov 10 09:39:46.056820 archlinux kernel: platform 2a6c00000.aop: Adding to iommu group 3
+Nov 10 09:39:46.056906 archlinux kernel: apple-dart 2a9808000.iommu: params 1e311020 31111007 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 0000001a/0000001a, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.056997 archlinux kernel: platform 2a9400000.mtp: still using legacy "apple,dma-range" property
+Nov 10 09:39:46.057075 archlinux kernel: platform 2a9400000.mtp: Adding to iommu group 4
+Nov 10 09:39:46.057161 archlinux kernel: apple-dart 3860e8000.iommu: params 1e311020 31121003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057240 archlinux kernel: apple-dart 3860e8000.iommu: PM domain pmp-isp-sys will not be powered off
+Nov 10 09:39:46.057328 archlinux kernel: apple-dart 3860f4000.iommu: params 2e311020 30110063 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057413 archlinux kernel: apple-dart 3860fc000.iommu: params 6e311020 30110063 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057491 archlinux kernel: platform 384000000.isp: Adding to iommu group 5
+Nov 10 09:39:46.057572 archlinux kernel: apple-dart 389304000.iommu: params 5e313010 3011007b 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 000001e1/000001e1, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057658 archlinux kernel: platform 389c00000.dcp: Adding to iommu group 6
+Nov 10 09:39:46.057741 archlinux kernel: apple-dart 594000000.iommu: params 9e313020 30110003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057819 archlinux kernel: apple-dart 595000000.iommu: params 9e313020 30110003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057899 archlinux kernel: apple-dart 287010000.iommu: params 2e313036 30110023 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.057977 archlinux kernel: platform 287080000.avd: Adding to iommu group 7
+Nov 10 09:39:46.058070 archlinux kernel: platform 315c00000.dcp: Adding to iommu group 8
+Nov 10 09:39:46.058153 archlinux kernel: apple-dart 39b008000.iommu: params be313024 31221003 2a2a0200 00100010, version 0200, 16 streams, AS 42 -> 42, protect 00000002/00000002, diag lock 00000000; 22 tunables, 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058244 archlinux kernel: platform 39b400000.dma-controller: Adding to iommu group 9
+Nov 10 09:39:46.058319 archlinux kernel: platform 39bc00000.sio: Adding to iommu group 10
+Nov 10 09:39:46.058394 archlinux kernel: apple-dart 702f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058488 archlinux kernel: apple-dart 702f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058565 archlinux kernel: platform 702280000.usb: Adding to iommu group 11
+Nov 10 09:39:46.058646 archlinux kernel: apple-dart b02f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058722 archlinux kernel: apple-dart b02f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058806 archlinux kernel: platform b02280000.usb: Adding to iommu group 12
+Nov 10 09:39:46.058886 archlinux kernel: apple-dart f02f00000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.058965 archlinux kernel: apple-dart f02f80000.iommu: params 8e311020 30111003 2a2a0200 00010010, version 0200, 16 streams, AS 42 -> 42, protect 00000000/00000000, diag lock 00000000; 6 tunables (no client partitions), 0 bypass streams, CTC flush off
+Nov 10 09:39:46.059058 archlinux kernel: platform f02280000.usb: Adding to iommu group 13
+Nov 10 09:39:46.059063 archlinux kernel: [drm] Initialized simpledrm 1.0.0 for 107d2f98000.framebuffer on minor 0
+Nov 10 09:39:46.059068 archlinux kernel: Console: switching to colour frame buffer device 189x61
+Nov 10 09:39:46.059175 archlinux kernel: simple-framebuffer 107d2f98000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+Nov 10 09:39:46.059182 archlinux kernel: mousedev: PS/2 mouse device common for all mice
+Nov 10 09:39:46.059185 archlinux kernel: device-mapper: uevent: version 1.0.3
+Nov 10 09:39:46.059189 archlinux kernel: device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+Nov 10 09:39:46.059192 archlinux kernel: hid: raw HID events driver (C) Jiri Kosina
+Nov 10 09:39:46.059195 archlinux kernel: watchdog: NMI not fully supported
+Nov 10 09:39:46.059198 archlinux kernel: watchdog: Hard watchdog permanently disabled
+Nov 10 09:39:46.059201 archlinux kernel: hw perfevents: enabled with apple_blizzard_pmu PMU driver, 10 (0,000003ff) counters available
+Nov 10 09:39:46.059204 archlinux kernel: hw perfevents: enabled with apple_avalanche_pmu PMU driver, 10 (0,000003ff) counters available
+Nov 10 09:39:46.059207 archlinux kernel: Initializing XFRM netlink socket
+Nov 10 09:39:46.059209 archlinux kernel: NET: Registered PF_INET6 protocol family
+Nov 10 09:39:46.059212 archlinux kernel: Segment Routing with IPv6
+Nov 10 09:39:46.059215 archlinux kernel: In-situ OAM (IOAM) with IPv6
+Nov 10 09:39:46.059218 archlinux kernel: mip6: Mobile IPv6
+Nov 10 09:39:46.059221 archlinux kernel: NET: Registered PF_PACKET protocol family
+Nov 10 09:39:46.059224 archlinux kernel: Key type dns_resolver registered
+Nov 10 09:39:46.059227 archlinux kernel: registered taskstats version 1
+Nov 10 09:39:46.059230 archlinux kernel: Loading compiled-in X.509 certificates
+Nov 10 09:39:46.059232 archlinux kernel: Key type .fscrypt registered
+Nov 10 09:39:46.059235 archlinux kernel: Key type fscrypt-provisioning registered
+Nov 10 09:39:46.059238 archlinux kernel: Key type encrypted registered
+Nov 10 09:39:46.059241 archlinux kernel: AppArmor: AppArmor sha256 policy hashing enabled
+Nov 10 09:39:46.059324 archlinux kernel: platform soc:display-subsystem: Adding to iommu group 14
+Nov 10 09:39:46.059402 archlinux kernel: platform 289c00000.dcp: Adding to iommu group 15
+Nov 10 09:39:46.059406 archlinux kernel: clk: Disabling unused clocks
+Nov 10 09:39:46.059409 archlinux kernel: PM: genpd: Disabling unused power domains
+Nov 10 09:39:46.059412 archlinux kernel: ALSA device list:
+Nov 10 09:39:46.059414 archlinux kernel:   No soundcards found.
+Nov 10 09:39:46.059417 archlinux kernel: Freeing initrd memory: 31152K
+Nov 10 09:39:46.059420 archlinux kernel: Freeing unused kernel memory: 1664K
+Nov 10 09:39:46.059423 archlinux kernel: Checked W+X mappings: passed, no W+X pages found
+Nov 10 09:39:46.059426 archlinux kernel: Run /init as init process
+Nov 10 09:39:46.059429 archlinux kernel:   with arguments:
+Nov 10 09:39:46.059433 archlinux kernel:     /init
+Nov 10 09:39:46.059435 archlinux kernel:     splash
+Nov 10 09:39:46.059438 archlinux kernel:   with environment:
+Nov 10 09:39:46.059441 archlinux kernel:     HOME=/
+Nov 10 09:39:46.059444 archlinux kernel:     TERM=linux
+Nov 10 09:39:46.059447 archlinux systemd[1]: System time advanced to built-in epoch: Tue 2026-11-10 14:39:46 UTC
+Nov 10 09:39:46.059459 archlinux systemd[1]: Successfully made /usr/ read-only.
+Nov 10 09:39:46.059465 archlinux systemd[1]: systemd 262.2-1-arch running in system mode (+PAM +AUDIT -SELINUX +APPARMOR -IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +LIBARCHIVE)
+Nov 10 09:39:46.059469 archlinux systemd[1]: Detected architecture arm64.
+Nov 10 09:39:46.059473 archlinux systemd[1]: Running in initrd.
+Nov 10 09:39:46.059477 archlinux systemd[1]: Initializing machine ID from random generator.
+Nov 10 09:39:46.059481 archlinux systemd[1]: No hostname configured, using default hostname.
+Nov 10 09:39:46.059485 archlinux systemd[1]: Hostname set to <archlinux>.
+Nov 10 09:39:46.059488 archlinux systemd[1]: Queued start job for default target Initrd Default Target.
+Nov 10 09:39:46.059491 archlinux systemd[1]: Created slice Slice /system/systemd-cryptsetup.
+Nov 10 09:39:46.059495 archlinux systemd[1]: Expecting device /dev/disk/by-uuid/4f4d5801-524f-4f54-8000-000000000001...
+Nov 10 09:39:46.059498 archlinux systemd[1]: Expecting device /dev/disk/by-uuid/d8d0005a-d8aa-43c5-9138-4b86c7cf0edd...
+Nov 10 09:39:46.059501 archlinux systemd[1]: Reached target Slice Units.
+Nov 10 09:39:46.059504 archlinux systemd[1]: Reached target Swaps.
+Nov 10 09:39:46.059507 archlinux systemd[1]: Reached target Timer Units.
+Nov 10 09:39:46.059511 archlinux systemd[1]: Listening on Journal Socket (/dev/log).
+Nov 10 09:39:46.059514 archlinux systemd[1]: Listening on Journal Sockets.
+Nov 10 09:39:46.059517 archlinux systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+Nov 10 09:39:46.059520 archlinux systemd[1]: Listening on udev Kernel Socket.
+Nov 10 09:39:46.059523 archlinux systemd[1]: Listening on udev Varlink Socket.
+Nov 10 09:39:46.059526 archlinux systemd[1]: Reached target Socket Units.
+Nov 10 09:39:46.059529 archlinux systemd[1]: Starting Create List of Static Device Nodes...
+Nov 10 09:39:46.059533 archlinux systemd[1]: Starting Journal Service...
+Nov 10 09:39:46.059536 archlinux systemd[1]: Starting Load Kernel Modules...
+Nov 10 09:39:46.059539 archlinux systemd[1]: TPM PCR OS Separator skipped, unmet condition check ConditionSecurity=measured-os
+Nov 10 09:39:46.059542 archlinux systemd[1]: TPM PCR Barrier (initrd) skipped, unmet condition check ConditionSecurity=measured-os
+Nov 10 09:39:46.059545 archlinux systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+Nov 10 09:39:46.059549 archlinux systemd[1]: TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionSecurity=measured-os
+Nov 10 09:39:46.059553 archlinux systemd[1]: Starting Coldplug All udev Devices...
+Nov 10 09:39:46.059556 archlinux systemd[1]: Starting Virtual Console Setup...
+Nov 10 09:39:46.059559 archlinux systemd[1]: Finished Create List of Static Device Nodes.
+Nov 10 09:39:46.059562 archlinux systemd[1]: Starting Create Static Device Nodes in /dev...
+Nov 10 09:39:46.059644 archlinux kernel: apple-display-crossbar 70304c000.mux: Switched dpphy to disconnected state
+Nov 10 09:39:46.059716 archlinux kernel: apple-display-crossbar 70304c000.mux: Switched dpin0 to disconnected state
+Nov 10 09:39:46.059782 archlinux kernel: apple-display-crossbar 70304c000.mux: Switched dpin1 to disconnected state
+Nov 10 09:39:46.059879 archlinux kernel: cpu cpu0: EM: created perf domain
+Nov 10 09:39:46.059958 archlinux kernel: apple-display-crossbar b0304c000.mux: Switched dpphy to disconnected state
+Nov 10 09:39:46.060025 archlinux kernel: apple-display-crossbar b0304c000.mux: Switched dpin0 to disconnected state
+Nov 10 09:39:46.060097 archlinux kernel: apple-display-crossbar b0304c000.mux: Switched dpin1 to disconnected state
+Nov 10 09:39:46.060101 archlinux kernel: usbcore: registered new interface driver usbhid
+Nov 10 09:39:46.060104 archlinux kernel: usbhid: USB HID core driver
+Nov 10 09:39:46.060180 archlinux kernel: apple-display-crossbar f0304c000.mux: Switched dpphy to disconnected state
+Nov 10 09:39:46.060258 archlinux kernel: apple-display-crossbar f0304c000.mux: Switched dpin0 to disconnected state
+Nov 10 09:39:46.060330 archlinux kernel: apple-display-crossbar f0304c000.mux: Switched dpin1 to disconnected state
+Nov 10 09:39:46.060408 archlinux kernel: apple-display-crossbar 130304c000.mux: Switched dpphy to disconnected state
+Nov 10 09:39:46.060492 archlinux kernel: apple-display-crossbar 130304c000.mux: Switched dpin0 to disconnected state
+Nov 10 09:39:46.060558 archlinux kernel: apple-display-crossbar 130304c000.mux: Switched dpin1 to disconnected state
+Nov 10 09:39:46.060629 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.060633 archlinux systemd[1]: Finished Virtual Console Setup.
+Nov 10 09:39:46.060724 archlinux kernel: platform 2a9b30000.input: still using legacy "apple,dma-range" property
+Nov 10 09:39:46.060801 archlinux kernel: platform 2a9b30000.input: Adding to iommu group 4
+Nov 10 09:39:46.060889 archlinux kernel: cpu cpu4: EM: created perf domain
+Nov 10 09:39:46.060971 archlinux kernel: cpu cpu7: EM: created perf domain
+Nov 10 09:39:46.060974 archlinux kernel: energy_model: updating cpu0 cpu_cap=522 old capacity=756
+Nov 10 09:39:46.060977 archlinux systemd[1]: Finished Create Static Device Nodes in /dev.
+Nov 10 09:39:46.060980 archlinux systemd[1]: Reached target Preparation for Local File Systems.
+Nov 10 09:39:46.060983 archlinux systemd[1]: Reached target Local File Systems.
+Nov 10 09:39:46.061059 archlinux kernel: macsmc 2a2400000.smc: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.061063 archlinux systemd[1]: Starting Rule-based Manager for Device Events and Files...
+Nov 10 09:39:46.061077 archlinux systemd-journald[128]: Collecting audit messages is disabled.
+Nov 10 09:39:46.061166 archlinux kernel: apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.061238 archlinux kernel: apple_pmp 28e700000.pmp: PMP firmware and endpoint ready
+Nov 10 09:39:46.061242 archlinux systemd[1]: Finished Load Kernel Modules.
+Nov 10 09:39:46.061496 archlinux systemd[1]: Started Journal Service.
+Nov 10 09:39:46.074459 archlinux kernel: macsmc-gpio macsmc-gpio: First GPIO key: gP01 (0x67503031)
+Nov 10 09:39:46.076458 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tg04 unavailable (-5), temp5 hidden
+Nov 10 09:39:46.076657 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tg05 unavailable (-5), temp6 hidden
+Nov 10 09:39:46.076733 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tg0C unavailable (-5), temp7 hidden
+Nov 10 09:39:46.076803 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tg0D unavailable (-5), temp8 hidden
+Nov 10 09:39:46.076875 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Te00 unavailable (-5), temp10 hidden
+Nov 10 09:39:46.076942 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Te01 unavailable (-5), temp11 hidden
+Nov 10 09:39:46.077453 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Te02 unavailable (-5), temp12 hidden
+Nov 10 09:39:46.082457 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0G unavailable (-5), temp25 hidden
+Nov 10 09:39:46.082521 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0H unavailable (-5), temp26 hidden
+Nov 10 09:39:46.082596 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0I unavailable (-5), temp27 hidden
+Nov 10 09:39:46.082662 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0K unavailable (-5), temp28 hidden
+Nov 10 09:39:46.082738 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0L unavailable (-5), temp29 hidden
+Nov 10 09:39:46.082805 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0M unavailable (-5), temp30 hidden
+Nov 10 09:39:46.083457 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0O unavailable (-5), temp31 hidden
+Nov 10 09:39:46.083536 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0P unavailable (-5), temp32 hidden
+Nov 10 09:39:46.083605 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0Q unavailable (-5), temp33 hidden
+Nov 10 09:39:46.083679 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0S unavailable (-5), temp34 hidden
+Nov 10 09:39:46.083747 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0T unavailable (-5), temp35 hidden
+Nov 10 09:39:46.083811 archlinux kernel: macsmc-hwmon macsmc-hwmon: temperature-Tp0U unavailable (-5), temp36 hidden
+Nov 10 09:39:46.087470 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: stm_cr.c:98: ST management interface configuration completed
+Nov 10 09:39:46.087563 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: stm.c:97: ST management ready
+Nov 10 09:39:46.087650 archlinux kernel: dockchannel-hid 2a9b30000.input: Interface stm is now ready
+Nov 10 09:39:46.087762 archlinux kernel: hid-generic 0019:0000:0000.0001: hidraw0: HOST HID v0.00 Device [Apple MTP stm] on 2a9b30000.input-3 (stm)
+Nov 10 09:39:46.089455 archlinux kernel: macsmc-hwmon macsmc-hwmon: CPU0 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+Nov 10 09:39:46.089547 archlinux kernel: macsmc-hwmon macsmc-hwmon: CPU4 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+Nov 10 09:39:46.089616 archlinux kernel: macsmc-hwmon macsmc-hwmon: CPU7 cluster keeps its cpufreq ceiling: a cooling map of its thermal zones is not bound
+Nov 10 09:39:46.112464 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_iface.c:212: Grape interface configuration completed
+Nov 10 09:39:46.113462 archlinux kernel: input: Apple MTP multi-touch Force Click as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0002/input/input1
+Nov 10 09:39:46.113471 archlinux kernel: magicmouse 0019:05AC:0352.0002: initialised MTP haptics
+Nov 10 09:39:46.113593 archlinux kernel: input: Apple MTP multi-touch as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0002/input/input0
+Nov 10 09:39:46.113598 archlinux kernel: magicmouse 0019:05AC:0352.0002: input,hidraw1: HOST HID v2.70 Mouse [Apple MTP multi-touch] on 2a9b30000.input-1 (multi-touch)
+Nov 10 09:39:46.113804 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard_cr.c:78: Keyboard interface configuration completed
+Nov 10 09:39:46.114016 archlinux kernel: dockchannel-hid 2a9b30000.input: Interface keyboard is now ready
+Nov 10 09:39:46.114096 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: keyboard.c:75: Keyboard ready
+Nov 10 09:39:46.114457 archlinux kernel: input: Apple MTP keyboard as /devices/platform/soc/2a9b14000.fifo/2a9b30000.input/0019:05AC:0352.0003/input/input2
+Nov 10 09:39:46.147458 archlinux kernel: apple 0019:05AC:0352.0003: input,hidraw2: HOST HID v2.70 Keyboard [Apple MTP keyboard] on 2a9b30000.input-2 (keyboard)
+Nov 10 09:39:46.147668 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator_cr.c:88: Actuator interface configuration completed
+Nov 10 09:39:46.147777 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator.c:72: Actuator ready
+Nov 10 09:39:46.147891 archlinux kernel: dockchannel-hid 2a9b30000.input: Interface actuator is now ready
+Nov 10 09:39:46.148000 archlinux kernel: hid-apple-mtp-haptic 0019:05AC:0352.0004: hidraw3: HOST HID v2.70 Device [Apple MTP actuator] on 2a9b30000.input-4 (actuator)
+Nov 10 09:39:46.148129 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: actuator_cr.c:137: Intercepted 0x21 click handoff: 00
+Nov 10 09:39:46.148232 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: accel_cr.c:78: Accel interface configuration completed
+Nov 10 09:39:46.148321 archlinux kernel: dockchannel-hid 2a9b30000.input: Interface tp_accel is now ready
+Nov 10 09:39:46.148423 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: accel.c:72: Accel ready
+Nov 10 09:39:46.148556 archlinux kernel: hid-generic 0019:05AC:0352.0005: hidraw4: HOST HID v2.70 Device [Apple MTP tp_accel] on 2a9b30000.input-5 (tp_accel)
+Nov 10 09:39:46.217454 archlinux kernel: apple-sio 39bc00000.sio: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.218767 archlinux kernel: apple-sio 39bc00000.sio: SIO protocol v9
+Nov 10 09:39:46.225480 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.227451 archlinux kernel: pcie-apple 580000000.pcie: host bridge /soc/pcie@580000000 ranges:
+Nov 10 09:39:46.227556 archlinux kernel: pcie-apple 580000000.pcie:      MEM 0x05a0000000..0x05bfffffff -> 0x05a0000000
+Nov 10 09:39:46.227641 archlinux kernel: pcie-apple 580000000.pcie:      MEM 0x05c0000000..0x05ffffffff -> 0x00c0000000
+Nov 10 09:39:46.227725 archlinux kernel: pcie-apple 580000000.pcie: Using 0 auxiliary PERST#
+Nov 10 09:39:46.244474 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: afe_transport.c:143: Z2 AFE transport initialized
+Nov 10 09:39:46.244568 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:151: [Touch]: AFE transport initialization complete
+Nov 10 09:39:46.244631 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:153: [Touch]: Touch initialized
+Nov 10 09:39:46.244691 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:88: Touch Reset Ext Request: OK
+Nov 10 09:39:46.249467 archlinux kernel: apple_pmp 28e700000.pmp: RTKit: syslog message: io.cpp:41: PMP started
+Nov 10 09:39:46.282480 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=0
+Nov 10 09:39:46.282999 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+Nov 10 09:39:46.283256 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+Nov 10 09:39:46.283516 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.283749 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.283988 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.284212 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.284434 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.284670 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.284894 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.285114 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+Nov 10 09:39:46.301492 archlinux kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+Nov 10 09:39:46.303463 archlinux kernel: nvme nvme0: passthrough uses implicit buffer lengths
+Nov 10 09:39:46.306477 archlinux kernel:  nvme0n1: p1 p2 p3 p4 p5 p6 p7
+Nov 10 09:39:46.327479 archlinux kernel: appledrm: loading out-of-tree module taints kernel.
+Nov 10 09:39:46.338478 archlinux kernel: appledrm: unknown parameter 'show_notch' ignored
+Nov 10 09:39:46.343484 archlinux kernel: apple-display-crossbar 130304c000.mux: Switched dpphy to dispext0,0
+Nov 10 09:39:46.344063 archlinux kernel: apple-dcp 289c00000.dcp: typec_mux_set() returned: 0
+Nov 10 09:39:46.346329 archlinux kernel: apple-dcp 389c00000.dcp: Detected display with notch of 74 pixel (shown)
+Nov 10 09:39:46.346557 archlinux kernel: apple-dcp 389c00000.dcp: panel ADT: parsed, panel node absent, dimensions 302x196 mm
+Nov 10 09:39:46.346697 archlinux kernel: apple-dcp 389c00000.dcp: panel EDR headroom up to 16.000
+Nov 10 09:39:46.346848 archlinux kernel: platform 389c00000.dcp:piodma: Adding to iommu group 16
+Nov 10 09:39:46.347011 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.347182 archlinux kernel: apple-dcp 389c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d2ecc000 -> iomem: ffff8000879e0000
+Nov 10 09:39:46.347334 archlinux kernel: apple-dcp 389c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff8000875ac000
+Nov 10 09:39:46.348460 archlinux kernel: apple-dcp 389c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff800087344000
+Nov 10 09:39:46.348638 archlinux kernel: apple-drm soc:display-subsystem: bound 389c00000.dcp (ops dcp_comp_ops [appledrm])
+Nov 10 09:39:46.348767 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2611: IOMFB LACS_ERROR: DCP took too long to respond to LAS stats
+Nov 10 09:39:46.348885 archlinux kernel: apple-dcp 289c00000.dcp: DCP index:1 dptx target phy: 3 dptx die: 0
+Nov 10 09:39:46.349014 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2646: IOMFB: BLM LTS data hasn't been read in more than 10 secs
+Nov 10 09:39:46.349126 archlinux kernel: platform 289c00000.dcp:piodma: Adding to iommu group 17
+Nov 10 09:39:46.349261 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.349372 archlinux kernel: apple-dcp 289c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d2bcc000 -> iomem: ffff800087a00000
+Nov 10 09:39:46.349478 archlinux kernel: apple-dcp 289c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff80008733c000
+Nov 10 09:39:46.351464 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:382: Calibration blob 'TCAL' updated
+Nov 10 09:39:46.351643 archlinux kernel: apple-dcp 289c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff8000876dc000
+Nov 10 09:39:46.351727 archlinux kernel: apple-drm soc:display-subsystem: bound 289c00000.dcp (ops dcp_comp_ops [appledrm])
+Nov 10 09:39:46.351851 archlinux kernel: input: Apple HDMI HDMI/DP as /devices/platform/soc/39b540000.audio-controller/sound/card8/input3
+Nov 10 09:39:46.351857 archlinux kernel: apple-drm soc:display-subsystem: bound 39b540000.audio-controller (ops dcpaud_comp_ops [appledrm])
+Nov 10 09:39:46.352012 archlinux kernel: apple-dcp 315c00000.dcp: DCP index:2 dptx target phy: 0 dptx die: 0
+Nov 10 09:39:46.352108 archlinux kernel: platform 315c00000.dcp:piodma: Adding to iommu group 18
+Nov 10 09:39:46.352462 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:46.352536 archlinux kernel: apple-dcp 315c00000.dcp: shmem_setup: iova: 10080238000 -> pa: 107d18cc000 -> iomem: ffff800087ad0000
+Nov 10 09:39:46.352613 archlinux kernel: apple-dcp 315c00000.dcp: shmem_setup: iova: 10fffffc000, buffer: ffff800087884000
+Nov 10 09:39:46.354460 archlinux kernel: apple-dcp 315c00000.dcp: shmem_setup: iova: 10fffff8000, buffer: ffff8000878c4000
+Nov 10 09:39:46.355510 archlinux kernel: apple-drm soc:display-subsystem: bound 315c00000.dcp (ops dcp_comp_ops [appledrm])
+Nov 10 09:39:46.355647 archlinux kernel: input: Apple USB-C DisplayPort HDMI/DP as /devices/platform/soc/39b580000.audio-controller/sound/card9/input4
+Nov 10 09:39:46.355652 archlinux kernel: apple-drm soc:display-subsystem: bound 39b580000.audio-controller (ops dcpaud_comp_ops [appledrm])
+Nov 10 09:39:46.357460 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff0065c000
+Nov 10 09:39:46.357550 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+Nov 10 09:39:46.359458 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+Nov 10 09:39:46.359531 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+Nov 10 09:39:46.359614 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+Nov 10 09:39:46.359692 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1864: start_ios_gated: trigger pending HPD notification
+Nov 10 09:39:46.359774 archlinux kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:0
+Nov 10 09:39:46.363461 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+Nov 10 09:39:46.364464 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ableCompensator.cpp:903: IOMFB setup_table: Could not find table 'display-backlight-compensation-v1' in registry. Using default table.
+Nov 10 09:39:46.364536 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+Nov 10 09:39:46.364607 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+Nov 10 09:39:46.364678 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+Nov 10 09:39:46.365464 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+Nov 10 09:39:46.366464 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+Nov 10 09:39:46.366539 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+Nov 10 09:39:46.366598 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+Nov 10 09:39:46.366660 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Nov 10 09:39:46.367464 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+Nov 10 09:39:46.367532 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+Nov 10 09:39:46.367590 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+Nov 10 09:39:46.369461 archlinux kernel: apple-dcp 315c00000.dcp: AFK[ep:20]: new service system on channel 1
+Nov 10 09:39:46.369535 archlinux kernel: apple-dcp 289c00000.dcp: AFK[ep:20]: new service system on channel 1
+Nov 10 09:39:46.369607 archlinux kernel: apple-dcp 315c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 3
+Nov 10 09:39:46.369667 archlinux kernel: apple-dcp 289c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 3
+Nov 10 09:39:46.374464 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+Nov 10 09:39:46.375465 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+Nov 10 09:39:46.375539 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: boot.c:382: Calibration blob 'FCAL' updated
+Nov 10 09:39:46.375609 archlinux kernel: apple-dcp 389c00000.dcp: AFK[ep:20]: new service system on channel 5
+Nov 10 09:39:46.376468 archlinux kernel: apple-dcp 389c00000.dcp: AFK[ep:20]: new service powerlog-service on channel 7
+Nov 10 09:39:46.376542 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: dpointInterface.cpp:606: [AFK][AFKMailboxSharedMemoryEndpointInterface:#62] if:1 inCmd:0 inResp:0 outRepErr:0 outCmdErr:0 t:431507343
+Nov 10 09:39:46.377467 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: dpointInterface.cpp:606: [AFK][AFKMailboxSharedMemoryEndpointInterface:#65] if:3 inCmd:0 inResp:0 outRepErr:0 outCmdErr:0 t:431518805
+Nov 10 09:39:46.377536 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+Nov 10 09:39:46.377604 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+Nov 10 09:39:46.378460 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+Nov 10 09:39:46.382468 archlinux kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:12
+Nov 10 09:39:46.383459 archlinux kernel: apple-dcp 389c00000.dcp: DCP booted
+Nov 10 09:39:46.383534 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:2611: IOMFB LACS_ERROR: DCP took too long to respond to LAS stats
+Nov 10 09:39:46.383606 archlinux kernel: apple-dcp 389c00000.dcp: DCP is_main_display: 1
+Nov 10 09:39:46.383663 archlinux kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:0 nr_modes:12
+Nov 10 09:39:46.432487 archlinux kernel: pcie-apple 580000000.pcie: Using 0 auxiliary PERST#
+Nov 10 09:39:46.502491 archlinux kernel: dockchannel-hid 2a9b30000.input: Interface multi-touch is now ready
+Nov 10 09:39:46.504463 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: afe_transport.c:177: afe_transport_start() Z2 running
+Nov 10 09:39:46.504695 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr.c:216: [TPM] Mac Power Manager State Machine Started
+Nov 10 09:39:46.504861 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:128: Touch interface ready
+Nov 10 09:39:46.505018 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch.c:143: Touch MT ready
+Nov 10 09:39:46.505171 archlinux kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:286: Sending Cumulus Report to enter Dependent Mode (9A)
+Nov 10 09:39:46.640472 archlinux kernel: pcie-apple 580000000.pcie: ECAM at [mem 0x580000000-0x580ffffff] for [bus 00-04]
+Nov 10 09:39:46.640856 archlinux kernel: pcie-apple 580000000.pcie: PCI host bridge to bus 0000:00
+Nov 10 09:39:46.641033 archlinux kernel: pci_bus 0000:00: root bus resource [bus 00-04]
+Nov 10 09:39:46.641590 archlinux kernel: pci_bus 0000:00: root bus resource [mem 0x5a0000000-0x5bfffffff pref]
+Nov 10 09:39:46.642076 archlinux kernel: pci_bus 0000:00: root bus resource [mem 0x5c0000000-0x5ffffffff] (bus address [0xc0000000-0xffffffff])
+Nov 10 09:39:46.642636 archlinux kernel: pci 0000:00:00.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+Nov 10 09:39:46.642856 archlinux kernel: pci 0000:00:00.0: PCI bridge to [bus 01]
+Nov 10 09:39:46.643354 archlinux kernel: pci 0000:00:00.0: PME# supported from D0 D3hot D3cold
+Nov 10 09:39:46.643604 archlinux kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+Nov 10 09:39:46.643617 archlinux kernel: pci 0000:00:01.0: [106b:100c] type 01 class 0x060400 PCIe Root Port
+Nov 10 09:39:46.644041 archlinux kernel: pci 0000:00:01.0: PCI bridge to [bus 02]
+Nov 10 09:39:46.644440 archlinux kernel: pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+Nov 10 09:39:46.644867 archlinux kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+Nov 10 09:39:46.645467 archlinux kernel: pci 0000:01:00.0: [14e4:4434] type 00 class 0x028000 PCIe Endpoint
+Nov 10 09:39:46.645543 archlinux kernel: pci 0000:01:00.0: BAR 0 [mem 0x00000000-0x0000ffff 64bit]
+Nov 10 09:39:46.645598 archlinux kernel: pci 0000:01:00.0: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+Nov 10 09:39:46.645651 archlinux kernel: pci 0000:01:00.0: supports D1 D2
+Nov 10 09:39:46.645704 archlinux kernel: pci 0000:01:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Nov 10 09:39:46.646463 archlinux kernel: pci 0000:01:00.0: Adding to iommu group 19
+Nov 10 09:39:46.646730 archlinux kernel: pci 0000:01:00.1: [14e4:5f72] type 00 class 0x028000 PCIe Endpoint
+Nov 10 09:39:46.646947 archlinux kernel: pci 0000:01:00.1: BAR 0 [mem 0x00000000-0x00007fff 64bit]
+Nov 10 09:39:46.647125 archlinux kernel: pci 0000:01:00.1: BAR 2 [mem 0x00000000-0x00ffffff 64bit]
+Nov 10 09:39:46.647303 archlinux kernel: pci 0000:01:00.1: supports D1 D2
+Nov 10 09:39:46.647492 archlinux kernel: pci 0000:01:00.1: PME# supported from D0 D1 D2 D3hot D3cold
+Nov 10 09:39:46.647674 archlinux kernel: pci 0000:01:00.1: Adding to iommu group 19
+Nov 10 09:39:46.649460 archlinux kernel: pci 0000:01:00.0: ASPM: default states L1
+Nov 10 09:39:46.649680 archlinux kernel: pci_bus 0000:01: busn_res: [bus 01-04] end is updated to 01
+Nov 10 09:39:46.649885 archlinux kernel: pci 0000:02:00.0: [17a0:9755] type 00 class 0x080501 PCIe Endpoint
+Nov 10 09:39:46.650095 archlinux kernel: pci 0000:02:00.0: BAR 0 [mem 0x00000000-0x00000fff]
+Nov 10 09:39:46.650270 archlinux kernel: pci 0000:02:00.0: supports D1 D2
+Nov 10 09:39:46.650443 archlinux kernel: pci 0000:02:00.0: PME# supported from D1 D2 D3hot D3cold
+Nov 10 09:39:46.650632 archlinux kernel: pci 0000:02:00.0: Adding to iommu group 20
+Nov 10 09:39:46.650842 archlinux kernel: pci 0000:02:00.0: ASPM: default states L1
+Nov 10 09:39:46.651018 archlinux kernel: pci_bus 0000:02: busn_res: [bus 02-04] end is updated to 02
+Nov 10 09:39:46.651323 archlinux kernel: pci 0000:00:00.0: bridge window [mem 0x5c0000000-0x5c20fffff]: assigned
+Nov 10 09:39:46.651747 archlinux kernel: pci 0000:00:01.0: bridge window [mem 0x5c2100000-0x5c21fffff]: assigned
+Nov 10 09:39:46.652081 archlinux kernel: pci 0000:01:00.0: BAR 2 [mem 0x5c0000000-0x5c0ffffff 64bit]: assigned
+Nov 10 09:39:46.652353 archlinux kernel: pci 0000:01:00.1: BAR 2 [mem 0x5c1000000-0x5c1ffffff 64bit]: assigned
+Nov 10 09:39:46.652690 archlinux kernel: pci 0000:01:00.0: BAR 0 [mem 0x5c2000000-0x5c200ffff 64bit]: assigned
+Nov 10 09:39:46.652835 archlinux kernel: pci 0000:01:00.1: BAR 0 [mem 0x5c2010000-0x5c2017fff 64bit]: assigned
+Nov 10 09:39:46.652987 archlinux kernel: pci 0000:00:00.0: PCI bridge to [bus 01]
+Nov 10 09:39:46.653136 archlinux kernel: pci 0000:00:00.0:   bridge window [mem 0x5c0000000-0x5c20fffff]
+Nov 10 09:39:46.653291 archlinux kernel: pci 0000:02:00.0: BAR 0 [mem 0x5c2100000-0x5c2100fff]: assigned
+Nov 10 09:39:46.653455 archlinux kernel: pci 0000:00:01.0: PCI bridge to [bus 02]
+Nov 10 09:39:46.653585 archlinux kernel: pci 0000:00:01.0:   bridge window [mem 0x5c2100000-0x5c21fffff]
+Nov 10 09:39:46.653791 archlinux kernel: pci_bus 0000:00: resource 4 [mem 0x5a0000000-0x5bfffffff pref]
+Nov 10 09:39:46.653930 archlinux kernel: pci_bus 0000:00: resource 5 [mem 0x5c0000000-0x5ffffffff]
+Nov 10 09:39:46.654089 archlinux kernel: pci_bus 0000:01: resource 1 [mem 0x5c0000000-0x5c20fffff]
+Nov 10 09:39:46.654263 archlinux kernel: pci_bus 0000:02: resource 1 [mem 0x5c2100000-0x5c21fffff]
+Nov 10 09:39:46.654433 archlinux kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x0 on (null)
+Nov 10 09:39:46.654443 archlinux kernel: pcieport 0000:00:00.0: PME: Signaling with IRQ 127
+Nov 10 09:39:46.654642 archlinux kernel: pcieport 0000:00:00.0: AER: enabled with IRQ 127
+Nov 10 09:39:46.654814 archlinux kernel: OF: /soc/pcie@580000000: no iommu-map translation for id 0x8 on (null)
+Nov 10 09:39:46.654823 archlinux kernel: pcieport 0000:00:01.0: PME: Signaling with IRQ 129
+Nov 10 09:39:46.655047 archlinux kernel: pcieport 0000:00:01.0: AER: enabled with IRQ 129
+Nov 10 09:39:46.655494 archlinux kernel: pcieport 0000:00:01.0: mask Replay Timer Timeout Correctable Errors due to 0000:02:00.0 hardware defect
+Nov 10 09:39:47.414499 archlinux kernel: apple-dcp 315c00000.dcp: AFK[ep:23]: new service disp0-service on channel 1
+Nov 10 09:39:47.415177 archlinux kernel: apple-dcp 289c00000.dcp: AFK[ep:23]: new service disp0-service on channel 1
+Nov 10 09:39:47.424472 archlinux kernel: apple-dcp 289c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 1
+Nov 10 09:39:47.424820 archlinux kernel: apple-dcp 315c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 1
+Nov 10 09:39:47.425025 archlinux kernel: apple-dcp 289c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 3
+Nov 10 09:39:47.425220 archlinux kernel: apple-dcp 315c00000.dcp: AFK[ep:2a]: new service AppleDCPDPTXRemotePort on channel 3
+Nov 10 09:39:47.425414 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff00027000
+Nov 10 09:39:47.425660 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: ap_link.c:299: shared memory dva: 0x10fffe00000 0xffffffff00027000
+Nov 10 09:39:47.425860 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+Nov 10 09:39:47.426064 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: ap_link.c:276: ap_link: IOMFB: DCP heap size: 0x1030000 [iBoot:0x1030000] [LinkService:0x0]
+Nov 10 09:39:47.426290 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+Nov 10 09:39:47.426507 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4191: IOMFB: Could not find Backlight service
+Nov 10 09:39:47.426787 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+Nov 10 09:39:47.427081 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+Nov 10 09:39:47.427378 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:4199: IOMFB: Could not find nvram service
+Nov 10 09:39:47.427662 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1838: virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services
+Nov 10 09:39:47.430472 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+Nov 10 09:39:47.430663 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1871: virtual bool UnifiedPipeline::start_ios_gated(): Flushed RTPs
+Nov 10 09:39:47.432466 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+Nov 10 09:39:47.432666 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+Nov 10 09:39:47.434472 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+Nov 10 09:39:47.434717 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 1
+Nov 10 09:39:47.434976 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+Nov 10 09:39:47.435245 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11122: IOMFB setup_video_limits called on secondary display with no timing set
+Nov 10 09:39:47.436474 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 2 -> 1
+Nov 10 09:39:47.436736 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 2 -> 1
+Nov 10 09:39:47.436955 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Nov 10 09:39:47.437182 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Nov 10 09:39:47.437412 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Nov 10 09:39:47.437662 archlinux kernel: apple-dcp 315c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Nov 10 09:39:47.437923 archlinux kernel: apple-dcp 289c00000.dcp: DCP booted
+Nov 10 09:39:47.438148 archlinux kernel: apple-dcp 315c00000.dcp: DCP booted
+Nov 10 09:39:47.438393 archlinux kernel: apple-dcp 289c00000.dcp: DCP is_main_display: 0
+Nov 10 09:39:47.438639 archlinux kernel: apple-dcp 315c00000.dcp: DCP is_main_display: 0
+Nov 10 09:39:47.438880 archlinux kernel: apple-dcp 289c00000.dcp: dcp_hotplug() connected:0 valid_mode:0 nr_modes:0
+Nov 10 09:39:47.439139 archlinux kernel: apple-dcp 289c00000.dcp: dcp_fixed_hdmi_reconnect: DP2HDMI HPD connected:0
+Nov 10 09:39:47.439357 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:1962: IOMFB: swap_submit_dcp: swallowed swap ID 2 as fControllerPowerState is 0 for External Display
+Nov 10 09:39:47.439594 archlinux kernel: apple-dcp 289c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:1967: IOMFB: swap_submit_dcp: swallowed swap ID 2 as timinsg are not enabled for External Display
+Nov 10 09:39:47.439832 archlinux kernel: apple-dcp 289c00000.dcp: dcp_poweroff() done
+Nov 10 09:39:47.451480 archlinux kernel: Console: switching to colour dummy device 80x25
+Nov 10 09:39:47.460476 archlinux kernel: [drm] Initialized apple 1.0.0 for soc:display-subsystem on minor 1
+Nov 10 09:39:47.460533 archlinux kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+Nov 10 09:39:47.461476 archlinux kernel: Console: switching to colour frame buffer device 189x59
+Nov 10 09:39:47.461498 archlinux kernel: apple-drm soc:display-subsystem: [drm] fb0: appledrmfb frame buffer device
+Nov 10 09:39:47.482474 archlinux kernel: aurora: GPU memory: per-client limit 0 MiB (0 = none), unreclaimable limits device 21222 MiB, per client 15837 MiB, idle reclaim above 15837 MiB held (0 = disabled)
+Nov 10 09:39:47.482490 archlinux kernel: aurora 406400000.gpu: Probing...
+Nov 10 09:39:47.482643 archlinux kernel: aurora 406400000.gpu: MMU: Initializing...
+Nov 10 09:39:47.482744 archlinux kernel: aurora 406400000.gpu: MMU: Initializing kernel page table
+Nov 10 09:39:47.482839 archlinux kernel: aurora 406400000.gpu: MMU: Creating kernel page tables
+Nov 10 09:39:47.482933 archlinux kernel: aurora 406400000.gpu: MMU: Kernel page tables created
+Nov 10 09:39:47.494470 archlinux kernel: aurora 406400000.gpu: MMU: Initializing TTBs
+Nov 10 09:39:47.495057 archlinux kernel: aurora 406400000.gpu: MMU: initialized
+Nov 10 09:39:47.495274 archlinux kernel: aurora 406400000.gpu: GPU ID registers: 0x6031100 0x60602 0x21020a 0x40404 0x1320311 0x400c1802
+Nov 10 09:39:47.495924 archlinux kernel: aurora 406400000.gpu: Core masks: [
+                                             0x7bdef,
+                                             0x0,
+                                             0x0,
+                                         ]
+Nov 10 09:39:47.496114 archlinux kernel: aurora 406400000.gpu: GPU Information:
+Nov 10 09:39:47.496290 archlinux kernel: aurora 406400000.gpu:   Type: G14S
+Nov 10 09:39:47.496564 archlinux kernel: aurora 406400000.gpu:   Clusters: 2
+Nov 10 09:39:47.496843 archlinux kernel: aurora 406400000.gpu:   Cores: 10 (20)
+Nov 10 09:39:47.497077 archlinux kernel: aurora 406400000.gpu:   Frags: 10 (20)
+Nov 10 09:39:47.497251 archlinux kernel: aurora 406400000.gpu:   GPs: 4 (8)
+Nov 10 09:39:47.497418 archlinux kernel: aurora 406400000.gpu:   Core masks: [
+                                             0x1ef,
+                                             0x1ef,
+                                         ]
+Nov 10 09:39:47.498470 archlinux kernel: aurora 406400000.gpu:   Active cores: 16
+Nov 10 09:39:47.498680 archlinux kernel: aurora 406400000.gpu: Getting configuration from device tree...
+Nov 10 09:39:47.498862 archlinux kernel: aurora 406400000.gpu: Dynamic configuration fetched
+Nov 10 09:39:47.499050 archlinux kernel: aurora 406400000.gpu: !!! Hwdata A match
+Nov 10 09:39:47.499216 archlinux kernel: aurora 406400000.gpu: !!! Hwdata B match
+Nov 10 09:39:47.499403 archlinux kernel: aurora 406400000.gpu: !!! Globals match
+Nov 10 09:39:47.501376 archlinux kernel: aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:47.501548 archlinux kernel: [drm] Initialized aurora 1.0.0 for 406400000.gpu on minor 0
+Nov 10 09:39:47.545465 archlinux kernel: sdhci-pci 0000:02:00.0: SDHCI controller found [17a0:9755] (rev 1)
+Nov 10 09:39:47.545805 archlinux kernel: sdhci-pci 0000:02:00.0: enabling device (0000 -> 0002)
+Nov 10 09:39:47.569480 archlinux kernel: mmc0: SDHCI controller on PCI [0000:02:00.0] using ADMA 64-bit
+Nov 10 09:39:47.598464 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: Initializing (protocol version 12)
+Nov 10 09:39:47.600462 archlinux kernel: EXT4-fs (nvme0n1p5): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+Nov 10 09:39:47.600480 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: AOP_oslog_init.cpp:96: Start AOP OSLog init
+Nov 10 09:39:47.600668 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: P_os_log_support.cpp:60: AOP os log initialized
+Nov 10 09:39:47.603459 archlinux kernel: EXT4-fs (nvme0n1p5): mounted filesystem 4f4d5801-424f-4f54-8000-000000000001 r/w with ordered data mode. Quota mode: none.
+Nov 10 09:39:47.623541 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: ALSVD6286.cpp:80: [ALS1] VD6286 device found. Calibration Override:0
+Nov 10 09:39:47.623838 archlinux omarchy-mac-encrypt[342]: omarchy-mac-encrypt: phase=finished without a usable throwaway key; leaving unlock to sd-encrypt
+Nov 10 09:39:47.631521 archlinux kernel: EXT4-fs (nvme0n1p5): unmounting filesystem 4f4d5801-424f-4f54-8000-000000000001.
+Nov 10 09:39:47.662473 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: iggerController.cpp:129: VoiceTrig ready!! <AppleAOPVoiceTriggerController v240.2 built: Jun 30 202317:4
+Nov 10 09:39:47.663669 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: SPU_init.cpp:320: ===( AOP IS READY )===
+Nov 10 09:39:47.733608 archlinux kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+Nov 10 09:39:47.734162 archlinux kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 10000 ms remaining
+Nov 10 09:39:47.734346 archlinux kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+Nov 10 09:39:47.734531 archlinux kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+Nov 10 09:39:47.734694 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x0, mediaTargetRate = 0x0, Fractional Rate = 0
+Nov 10 09:39:47.734851 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+Nov 10 09:39:47.735007 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+Nov 10 09:39:47.735163 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+Nov 10 09:39:47.735318 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Nov 10 09:39:47.735482 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+Nov 10 09:39:47.737477 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+Nov 10 09:39:47.737664 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Nov 10 09:39:47.737827 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+Nov 10 09:39:47.816504 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Nov 10 09:39:47.817240 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7700: set_mode: timingID: 2 colorID: 1
+Nov 10 09:39:47.819479 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+Nov 10 09:39:47.819850 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+Nov 10 09:39:47.820154 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7356: IOMFBStatus UnifiedPipeline::mode_set_gated(uint32_t, uint32_t): 3024x1964@120 Hz link: 1
+Nov 10 09:39:47.820467 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+Nov 10 09:39:47.820770 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+Nov 10 09:39:47.821074 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+Nov 10 09:39:47.821374 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+Nov 10 09:39:47.821685 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+Nov 10 09:39:47.822475 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+Nov 10 09:39:47.826485 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+Nov 10 09:39:47.826823 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+Nov 10 09:39:47.827120 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+Nov 10 09:39:47.828485 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+Nov 10 09:39:47.838486 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+Nov 10 09:39:47.838805 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+Nov 10 09:39:47.839104 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+Nov 10 09:39:47.839400 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+Nov 10 09:39:47.839734 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+Nov 10 09:39:47.840042 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+Nov 10 09:39:47.840347 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Nov 10 09:39:47.840674 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+Nov 10 09:39:47.840967 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+Nov 10 09:39:47.841269 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+Nov 10 09:39:47.842485 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+Nov 10 09:39:47.842660 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+Nov 10 09:39:47.842799 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+Nov 10 09:39:47.842930 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+Nov 10 09:39:47.854506 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+Nov 10 09:39:47.857481 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+Nov 10 09:39:47.860478 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+Nov 10 09:39:47.863474 archlinux kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+Nov 10 09:39:47.863702 archlinux kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8370
+Nov 10 09:39:53.062011 archlinux kernel: raid6: using neon recovery algorithm
+Nov 10 09:39:53.062468 archlinux kernel: raid6: int64x1  gen()  3501 MB/s
+Nov 10 09:39:53.067462 archlinux kernel: raid6: int64x2  gen()  5699 MB/s
+Nov 10 09:39:53.070465 archlinux kernel: raid6: int64x4  gen()  7255 MB/s
+Nov 10 09:39:53.075463 archlinux kernel: raid6: int64x8  gen()  5921 MB/s
+Nov 10 09:39:53.077462 archlinux kernel: raid6: neonx1   gen() 11110 MB/s
+Nov 10 09:39:53.079462 archlinux kernel: raid6: neonx2   gen() 12837 MB/s
+Nov 10 09:39:53.081462 archlinux kernel: raid6: neonx4   gen() 13713 MB/s
+Nov 10 09:39:53.083482 archlinux kernel: raid6: neonx8   gen() 13415 MB/s
+Nov 10 09:39:53.083510 archlinux kernel: raid6: using algorithm neonx4 gen() 13713 MB/s
+Nov 10 09:39:53.084475 archlinux kernel: raid6: .... xor() 18119 MB/s, rmw enabled
+Nov 10 09:39:53.084504 archlinux kernel: xor: measuring software checksum speed
+Nov 10 09:39:53.085477 archlinux kernel:    eor3            : 62094 MB/sec
+Nov 10 09:39:53.085503 archlinux kernel:    32regs          : 51501 MB/sec
+Nov 10 09:39:53.085539 archlinux kernel:    8regs           : 44187 MB/sec
+Nov 10 09:39:53.085560 archlinux kernel: xor: using function: eor3 (62094 MB/sec)
+Nov 10 09:39:53.100481 archlinux kernel: Btrfs loaded, zoned=yes, fsverity=no
+Nov 10 09:39:53.159477 archlinux kernel: BTRFS: device label OMARCHY_ROOT devid 1 transid 39789 /dev/mapper/root (252:0) scanned by mount (635)
+Nov 10 09:39:53.160459 archlinux kernel: BTRFS info (device dm-0): first mount of filesystem 4f4d5801-524f-4f54-8000-000000000001
+Nov 10 09:39:53.160484 archlinux kernel: BTRFS info (device dm-0): using crc32c checksum algorithm
+Nov 10 09:39:53.165473 archlinux kernel: BTRFS info (device dm-0): enabling ssd optimizations
+Nov 10 09:39:53.165488 archlinux kernel: BTRFS info (device dm-0): enabling free space tree
+Dec 04 16:38:17.184200 omarchy systemd-journald[128]: Received SIGTERM from PID 1 (systemd).
+Dec 04 16:38:17.184237 omarchy systemd[1]: System time advanced to timestamp on /var/lib/systemd/timesync/clock: Fri 2026-12-04 16:38:16 EST
+Dec 04 16:38:17.184253 omarchy systemd[1]: systemd 262.2-1-arch running in system mode (+PAM +AUDIT -SELINUX +APPARMOR -IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +LIBARCHIVE)
+Dec 04 16:38:17.184263 omarchy systemd[1]: Detected architecture arm64.
+Dec 04 16:38:17.184272 omarchy systemd[1]: Hostname set to <omarchy>.
+Dec 04 16:38:17.184281 omarchy systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+Dec 04 16:38:17.184289 omarchy kernel: zram: Added device: zram0
+Dec 04 16:38:17.184300 omarchy systemd[1]: initrd-switch-root.service: Deactivated successfully.
+Dec 04 16:38:17.184308 omarchy systemd[1]: Stopped Switch Root.
+Dec 04 16:38:17.184317 omarchy systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+Dec 04 16:38:17.184326 omarchy systemd[1]: Created slice CUPS Slice.
+Dec 04 16:38:17.184334 omarchy systemd[1]: Created slice Slice /system/dirmngr.
+Dec 04 16:38:17.184343 omarchy systemd[1]: Created slice Slice /system/getty.
+Dec 04 16:38:17.184349 omarchy systemd[1]: Created slice Slice /system/gpg-agent.
+Dec 04 16:38:17.184356 omarchy systemd[1]: Created slice Slice /system/gpg-agent-browser.
+Dec 04 16:38:17.184363 omarchy systemd[1]: Created slice Slice /system/gpg-agent-extra.
+Dec 04 16:38:17.184370 omarchy systemd[1]: Created slice Slice /system/gpg-agent-ssh.
+Dec 04 16:38:17.184378 omarchy systemd[1]: Created slice Slice /system/keyboxd.
+Dec 04 16:38:17.184387 omarchy systemd[1]: Created slice Slice /system/modprobe.
+Dec 04 16:38:17.184395 omarchy systemd[1]: Created slice Slice /system/systemd-fsck.
+Dec 04 16:38:17.184405 omarchy systemd[1]: Created slice Slice /system/systemd-zram-setup.
+Dec 04 16:38:17.184414 omarchy systemd[1]: Created slice User and Session Slice.
+Dec 04 16:38:17.184423 omarchy systemd[1]: Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+Dec 04 16:38:17.184432 omarchy systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+Dec 04 16:38:17.184438 omarchy systemd[1]: Set up automount Arbitrary Executable File Formats File System Automount Point.
+Dec 04 16:38:17.184446 omarchy systemd[1]: Expecting device /dev/disk/by-uuid/4F4D-5801...
+Dec 04 16:38:17.184452 omarchy systemd[1]: Expecting device /dev/disk/by-uuid/4f4d5801-424f-4f54-8000-000000000001...
+Dec 04 16:38:17.184458 omarchy systemd[1]: Expecting device /dev/zram0...
+Dec 04 16:38:17.184465 omarchy systemd[1]: Reached target Block Device Preparation for /dev/mapper/root.
+Dec 04 16:38:17.184471 omarchy systemd[1]: Reached target Local dm-clone Devices.
+Dec 04 16:38:17.184478 omarchy systemd[1]: Reached target Login Prompts.
+Dec 04 16:38:17.184486 omarchy systemd[1]: Reached target Image Downloads.
+Dec 04 16:38:17.184494 omarchy systemd[1]: Stopped target Switch Root.
+Dec 04 16:38:17.184500 omarchy systemd[1]: Stopped target Initrd File Systems.
+Dec 04 16:38:17.184508 omarchy systemd[1]: Stopped target Initrd Root File System.
+Dec 04 16:38:17.184516 omarchy systemd[1]: Reached target Local Integrity Protected Volumes.
+Dec 04 16:38:17.184521 omarchy systemd[1]: Reached target Remote File Systems.
+Dec 04 16:38:17.184527 omarchy systemd[1]: Reached target Slice Units.
+Dec 04 16:38:17.184535 omarchy systemd[1]: Reached target Local Verity Protected Volumes.
+Dec 04 16:38:17.184544 omarchy systemd[1]: Listening on Device-mapper event daemon FIFOs.
+Dec 04 16:38:17.184550 omarchy systemd[1]: Listening on Query the User Interactively for a Password.
+Dec 04 16:38:17.184558 omarchy systemd[1]: Listening on Process Core Dump Socket.
+Dec 04 16:38:17.184565 omarchy systemd[1]: Listening on Credential Encryption/Decryption.
+Dec 04 16:38:17.184572 omarchy systemd[1]: Listening on Disk Encryption Enrollment Service Socket.
+Dec 04 16:38:17.184578 omarchy systemd[1]: Listening on Factory Reset Management.
+Dec 04 16:38:17.184583 omarchy systemd[1]: Listening on Hostname Service Socket.
+Dec 04 16:38:17.184590 omarchy systemd[1]: Listening on Console Output Muting Service Socket.
+Dec 04 16:38:17.184613 omarchy systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+Dec 04 16:38:17.184619 omarchy systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+Dec 04 16:38:17.184625 omarchy systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+Dec 04 16:38:17.184632 omarchy systemd[1]: Listening on Disk Repartitioning Service Socket.
+Dec 04 16:38:17.184639 omarchy systemd[1]: Listening on Resolve Monitor Varlink Socket.
+Dec 04 16:38:17.184643 omarchy systemd[1]: Listening on Resolve Service Varlink Socket.
+Dec 04 16:38:17.184649 omarchy systemd[1]: Listening on Simple Block Device Backed Storage Provider.
+Dec 04 16:38:17.184654 omarchy systemd[1]: Listening on Simple File System Backed Storage Provider.
+Dec 04 16:38:17.184660 omarchy systemd[1]: Listening on System Install Tool.
+Dec 04 16:38:17.184668 omarchy systemd[1]: Listening on System Updates.
+Dec 04 16:38:17.184675 omarchy systemd[1]: Listening on udev Varlink Socket.
+Dec 04 16:38:17.184682 omarchy systemd[1]: Listening on User Database Manager Socket.
+Dec 04 16:38:17.184688 omarchy systemd[1]: Mounting Huge Pages File System...
+Dec 04 16:38:17.184694 omarchy systemd[1]: Mounting POSIX Message Queue File System...
+Dec 04 16:38:17.184700 omarchy systemd[1]: Mounting Arbitrary Executable File Formats File System...
+Dec 04 16:38:17.184705 omarchy systemd[1]: Mounting Kernel Debug File System...
+Dec 04 16:38:17.184710 omarchy systemd[1]: Mounting Kernel Trace File System...
+Dec 04 16:38:17.184716 omarchy systemd[1]: aurora-peripheral-firmware.service: Deactivated successfully.
+Dec 04 16:38:17.184721 omarchy systemd[1]: Stopped Load Apple peripherals after per-machine firmware is available.
+Dec 04 16:38:17.184727 omarchy systemd[1]: Starting Create List of Static Device Nodes...
+Dec 04 16:38:17.184733 omarchy systemd[1]: Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+Dec 04 16:38:17.184739 omarchy systemd[1]: Mounting Kernel Configuration File System...
+Dec 04 16:38:17.184744 omarchy systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+Dec 04 16:38:17.184750 omarchy systemd[1]: Starting Load Kernel Module fuse...
+Dec 04 16:38:17.184755 omarchy systemd[1]: omarchy-mac-snapshot-overlay.service: Deactivated successfully.
+Dec 04 16:38:17.184760 omarchy systemd[1]: Stopped omarchy-mac-snapshot-overlay.service.
+Dec 04 16:38:17.184766 omarchy systemd[1]: omarchy-vendorfw-initrd.service: Deactivated successfully.
+Dec 04 16:38:17.184772 omarchy systemd[1]: Stopped omarchy-vendorfw-initrd.service.
+Dec 04 16:38:17.184779 omarchy systemd[1]: omarchy-vendorfw-initrd.service: Consumed 136ms CPU time over 7.644s wall clock time, 68.3M memory peak.
+Dec 04 16:38:17.184784 omarchy systemd[1]: plymouth-switch-root.service: Deactivated successfully.
+Dec 04 16:38:17.184790 omarchy systemd[1]: Stopped Plymouth switch root service.
+Dec 04 16:38:17.184795 omarchy systemd[1]: systemd-fsck-root.service: Deactivated successfully.
+Dec 04 16:38:17.184800 omarchy systemd[1]: Stopped File System Check on Root Device.
+Dec 04 16:38:17.184806 omarchy systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+Dec 04 16:38:17.184811 omarchy systemd[1]: Starting Journal Service...
+Dec 04 16:38:17.184816 omarchy systemd[1]: Starting Load Kernel Modules...
+Dec 04 16:38:17.184821 omarchy systemd[1]: TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-os
+Dec 04 16:38:17.184827 omarchy systemd[1]: TPM PCR OS Separator skipped, unmet condition check ConditionSecurity=measured-os
+Dec 04 16:38:17.184832 omarchy systemd[1]: Starting Remount Root and Kernel File Systems...
+Dec 04 16:38:17.184838 omarchy systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+Dec 04 16:38:17.184844 omarchy systemd[1]: TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+Dec 04 16:38:17.184850 omarchy systemd[1]: Reached target Local Encrypted Volumes.
+Dec 04 16:38:17.184855 omarchy systemd[1]: TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-os
+Dec 04 16:38:17.184860 omarchy systemd[1]: Starting Load udev Rules from Credentials...
+Dec 04 16:38:17.184865 omarchy systemd[1]: Starting Coldplug All udev Devices...
+Dec 04 16:38:17.184871 omarchy systemd[1]: Finished Create List of Static Device Nodes.
+Dec 04 16:38:17.184876 omarchy systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+Dec 04 16:38:17.184883 omarchy systemd[1]: Mounted Huge Pages File System.
+Dec 04 16:38:17.184890 omarchy systemd[1]: Mounted Arbitrary Executable File Formats File System.
+Dec 04 16:38:17.184896 omarchy systemd[1]: Mounted POSIX Message Queue File System.
+Dec 04 16:38:17.184901 omarchy systemd[1]: Mounted Kernel Debug File System.
+Dec 04 16:38:17.184906 omarchy systemd[1]: Mounted Kernel Trace File System.
+Dec 04 16:38:17.184912 omarchy systemd[1]: Mounted Kernel Configuration File System.
+Dec 04 16:38:17.184918 omarchy systemd[1]: Finished Load udev Rules from Credentials.
+Dec 04 16:38:17.184923 omarchy kernel: fuse: init (API version 7.46)
+Dec 04 16:38:17.184928 omarchy kernel: i2c_dev: i2c /dev entries driver
+Dec 04 16:38:17.184942 omarchy systemd-journald[729]: Collecting audit messages is disabled.
+Dec 04 16:38:17.184956 omarchy systemd[1]: modprobe@fuse.service: Deactivated successfully.
+Dec 04 16:38:17.184963 omarchy systemd[1]: Finished Load Kernel Module fuse.
+Dec 04 16:38:17.184968 omarchy systemd[1]: Finished Load Kernel Modules.
+Dec 04 16:38:17.184974 omarchy systemd[1]: Mounting FUSE Control File System...
+Dec 04 16:38:17.184978 omarchy systemd[1]: Starting Apply Kernel Variables...
+Dec 04 16:38:17.185599 omarchy systemd[1]: Started Journal Service.
+Dec 04 16:38:17.277643 omarchy kernel: BTRFS info (device dm-0 state M): use zstd compression, level 3
+Dec 04 16:38:44.500137 omarchy systemd-journald[729]: Received client request to flush runtime journal.
+Dec 04 16:38:44.500198 omarchy systemd-journald[729]: /var/log/journal/9fae2cb9911749be894c0ca6bbc96074/system.journal: Realtime clock jumped backwards relative to last journal entry, rotating.
+Dec 04 16:38:44.500291 omarchy systemd-journald[729]: Rotating system journal.
+Dec 04 16:38:44.500355 omarchy kernel: zram0: detected capacity change from 0 to 16777216
+Dec 04 16:38:44.500409 omarchy kernel: Adding 8388592k swap on /dev/zram0.  Priority:100 extents:1 across:8388592k SSDc
+Dec 04 16:38:44.500469 omarchy kernel: mc: Linux media interface: v0.10
+Dec 04 16:38:44.500527 omarchy kernel: videodev: Linux video capture interface: v2.00
+Dec 04 16:38:44.500643 omarchy kernel: EXT4-fs (nvme0n1p5): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+Dec 04 16:38:44.500737 omarchy kernel: input: Apple SMC power/lid events as /devices/platform/soc/2a2400000.smc/macsmc-input/input/input5
+Dec 04 16:38:44.500795 omarchy kernel: EXT4-fs (nvme0n1p5): mounted filesystem 4f4d5801-424f-4f54-8000-000000000001 r/w with ordered data mode. Quota mode: none.
+Dec 04 16:38:44.500842 omarchy kernel: avd 287080000.avd: booting hw version: 30010
+Dec 04 16:38:44.503484 omarchy kernel: avd 287080000.avd: no queue info block at sram +0x7fc0, using legacy transport
+Dec 04 16:38:44.507700 omarchy kernel: ane_t6021 284000000.ane: firmware apple/ane/t602x_ane0_fw_selene_rc4x.macho is not installed, so the ANE stays off; install it with omarchy-ane-firmware-fetch
+Dec 04 16:38:44.512593 omarchy kernel: macsmc-reboot macsmc-reboot: Handling reboot and poweroff requests via SMC
+Dec 04 16:38:44.512831 omarchy kernel: macsmc-rtc macsmc-rtc: registered as rtc0
+Dec 04 16:38:44.517822 omarchy kernel: macsmc-rtc macsmc-rtc: setting system clock to 2026-12-04T21:38:44 UTC (1796420324)
+Dec 04 16:38:44.525024 omarchy kernel: apple-admac 2a6980000.dma-controller: Audio DMA Controller
+Dec 04 16:38:44.528724 omarchy kernel: cs42l84 9-004b: Cirrus Logic CS42L84, Revision: 36
+Dec 04 16:38:44.533588 omarchy kernel: 2 fixed-partitions partitions found on MTD device spi0.0
+Dec 04 16:38:44.533603 omarchy kernel: Creating 2 MTD partitions on "spi0.0":
+Dec 04 16:38:44.533609 omarchy kernel: 0x000000700000-0x000000800000 : "nvram"
+Dec 04 16:38:44.538601 omarchy kernel: 0x000000000000-0x000000700000 : "firmware"
+Dec 04 16:38:44.560589 omarchy kernel: apple-admac 39b400000.dma-controller: Audio DMA Controller
+Dec 04 16:38:44.593590 omarchy kernel: cfg80211: Loading compiled-in X.509 certificates for regulatory database
+Dec 04 16:38:44.596591 omarchy kernel: Bluetooth: Core ver 2.22
+Dec 04 16:38:44.596621 omarchy kernel: NET: Registered PF_BLUETOOTH protocol family
+Dec 04 16:38:44.596627 omarchy kernel: Bluetooth: HCI device and connection manager initialized
+Dec 04 16:38:44.596632 omarchy kernel: Bluetooth: HCI socket layer initialized
+Dec 04 16:38:44.596637 omarchy kernel: Bluetooth: L2CAP socket layer initialized
+Dec 04 16:38:44.596643 omarchy kernel: Bluetooth: SCO socket layer initialized
+Dec 04 16:38:44.597589 omarchy kernel: Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+Dec 04 16:38:44.597607 omarchy kernel: Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+Dec 04 16:38:44.640603 omarchy kernel: usbcore: registered new interface driver brcmfmac
+Dec 04 16:38:44.643594 omarchy kernel: brcmfmac 0000:01:00.0: enabling device (0000 -> 0002)
+Dec 04 16:38:44.659128 omarchy kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+Dec 04 16:38:44.697624 omarchy kernel: apple-pmu-rtc 29e114000.spmi:pmic@b:rtc: registered as rtc1
+Dec 04 16:38:44.739605 omarchy kernel: zswap: loaded using pool lzo
+Dec 04 16:38:44.745586 omarchy kernel: input: MacBook Pro J414 Headphone Jack as /devices/platform/sound/sound/card1/input6
+Dec 04 16:38:44.923873 omarchy kernel: hci_bcm4377 0000:01:00.1: enabling device (0000 -> 0002)
+Dec 04 16:38:44.950584 omarchy kernel: apple_sep: unknown parameter 'xart_writes' ignored
+Dec 04 16:38:44.950613 omarchy kernel: apple_sep: unknown parameter 'provision_keybag' ignored
+Dec 04 16:38:44.950620 omarchy kernel: apple_sep: M2 Pro/Max on system firmware 27.2 (mBoot-20457.41.3), OS firmware 13.5: using the variant-5 key store
+Dec 04 16:38:44.950626 omarchy kernel: apple_sep: apple_sep: SEP DART state: enabled=false, apple,dma-offset present=false, apple,dma-range present=false
+Dec 04 16:38:44.951585 omarchy kernel: apple_sep: apple_sep: SEP DART changeset applied (offset BIT(40), range 0..4 GiB, status okay)
+Dec 04 16:38:44.951614 omarchy kernel: platform 396400000.sep: Adding to iommu group 21
+Dec 04 16:38:44.951787 omarchy kernel: apple_sep: apple_sep: SEP node enabled; platform device should now exist
+Dec 04 16:38:44.951793 omarchy kernel: apple_sep 396400000.sep: SEP platform profile: T6020/J414s
+Dec 04 16:38:44.965584 omarchy kernel: apple_sep: xART guard: ignored 1 unreadable list entries
+Dec 04 16:38:44.965608 omarchy kernel: apple_sep: xART guard level 1: 13 session records exist, 0 created by Linux; the other 13 are protected
+Dec 04 16:38:44.965614 omarchy kernel: apple_sep 396400000.sep: xART: APFS-resolved .gl extent (base 0x4d4000); 170 slots, 15 live records, max revision 18979, 0 malformed, 0 duplicate, 0 repaired; writes ENABLED
+Dec 04 16:38:44.966637 omarchy kernel: apple_sep 396400000.sep: trusted-keys: registering "trusted" key type backed by the SEP ref-key seal
+Dec 04 16:38:44.966722 omarchy kernel: Key type trusted registered
+Dec 04 16:38:44.966729 omarchy kernel: trusted_key: trusted_key: source 'applesep' registered
+Dec 04 16:38:45.021601 omarchy kernel: snd-soc-macaudio sound: Speaker Volume Unlock refused: not selected on Speaker Protection Interface
+Dec 04 16:38:45.174589 omarchy kernel: xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+Dec 04 16:38:45.174763 omarchy kernel: xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+Dec 04 16:38:45.174860 omarchy kernel: xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+Dec 04 16:38:45.174924 omarchy kernel: xhci-hcd xhci-hcd.8.auto: irq 150, io mem 0xb02280000
+Dec 04 16:38:45.175023 omarchy kernel: xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+Dec 04 16:38:45.175112 omarchy kernel: xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+Dec 04 16:38:45.175616 omarchy kernel: xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+Dec 04 16:38:45.175787 omarchy kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Dec 04 16:38:45.175993 omarchy kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 04 16:38:45.176103 omarchy kernel: usb usb1: Product: xHCI Host Controller
+Dec 04 16:38:45.176224 omarchy kernel: usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+Dec 04 16:38:45.176330 omarchy kernel: usb usb1: SerialNumber: xhci-hcd.8.auto
+Dec 04 16:38:45.176440 omarchy kernel: hub 1-0:1.0: USB hub found
+Dec 04 16:38:45.176564 omarchy kernel: hub 1-0:1.0: 1 port detected
+Dec 04 16:38:45.176686 omarchy kernel: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+Dec 04 16:38:45.176816 omarchy kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Dec 04 16:38:45.176927 omarchy kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 04 16:38:45.177034 omarchy kernel: usb usb2: Product: xHCI Host Controller
+Dec 04 16:38:45.177141 omarchy kernel: usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+Dec 04 16:38:45.177241 omarchy kernel: usb usb2: SerialNumber: xhci-hcd.8.auto
+Dec 04 16:38:45.177322 omarchy kernel: hub 2-0:1.0: USB hub found
+Dec 04 16:38:45.177425 omarchy kernel: hub 2-0:1.0: 1 port detected
+Dec 04 16:38:45.231607 omarchy kernel: tun: Universal TUN/TAP device driver, 1.6
+Dec 04 16:38:45.417608 omarchy kernel: usb 1-1: new full-speed USB device number 2 using xhci-hcd
+Dec 04 16:38:45.493608 omarchy kernel: apple-isp 384000000.isp: ch 0: sensor 0x558, 6 configs, platform 0x7, setfile apple/isp_1921_01XX.dat
+Dec 04 16:38:45.494111 omarchy kernel: apple-isp 384000000.isp: ch 0: per-module LSC 15x15 (8-bit)
+Dec 04 16:38:45.542677 omarchy kernel: usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+Dec 04 16:38:45.545598 omarchy kernel: usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Dec 04 16:38:45.545824 omarchy kernel: usb 1-1: Product: USB Receiver
+Dec 04 16:38:45.545956 omarchy kernel: usb 1-1: Manufacturer: Logitech
+Dec 04 16:38:45.553621 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.0006/input/input7
+Dec 04 16:38:45.593624 omarchy kernel: hid-generic 0003:046D:C548.0006: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+Dec 04 16:38:45.594861 omarchy kernel: input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input8
+Dec 04 16:38:45.594902 omarchy kernel: input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input9
+Dec 04 16:38:45.594930 omarchy kernel: input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input10
+Dec 04 16:38:45.594956 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.0007/input/input11
+Dec 04 16:38:45.595611 omarchy kernel: hid-generic 0003:046D:C548.0007: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+Dec 04 16:38:45.596639 omarchy kernel: hid-generic 0003:046D:C548.0008: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+Dec 04 16:38:45.600605 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0009/input/input12
+Dec 04 16:38:45.600683 omarchy kernel: hid-generic 0003:046D:C548.0009: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+Dec 04 16:38:45.684605 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.0009/input/input13
+Dec 04 16:38:45.684731 omarchy kernel: hid-multitouch 0003:046D:C548.0009: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+Dec 04 16:38:45.794679 omarchy kernel: apple_sep 396400000.sep: attach: 7 endpoints advertised in 18 messages
+Dec 04 16:38:45.795105 omarchy kernel: apple_sep 396400000.sep: xART: using /chosen/apfs-preboot-uuid
+Dec 04 16:38:45.897603 omarchy kernel: brcmfmac 0000:01:00.0: using bidirectional receive DMA
+Dec 04 16:38:46.001598 omarchy kernel: brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+Dec 04 16:38:46.004605 omarchy kernel: brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+Dec 04 16:38:46.017616 omarchy kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+Dec 04 16:38:46.298380 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+Dec 04 16:38:46.736601 omarchy kernel: Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+Dec 04 16:38:46.736641 omarchy kernel: Bluetooth: BNEP filters: protocol multicast
+Dec 04 16:38:46.736652 omarchy kernel: Bluetooth: BNEP socket layer initialized
+Dec 04 16:38:46.841600 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+Dec 04 16:38:46.841928 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+Dec 04 16:38:46.842116 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+Dec 04 16:38:46.842295 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+Dec 04 16:38:46.842466 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+Dec 04 16:38:46.842649 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+Dec 04 16:38:46.842826 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 04 16:38:46.842991 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+Dec 04 16:38:46.849597 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+Dec 04 16:38:46.849782 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Dec 04 16:38:46.849950 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+Dec 04 16:38:46.928755 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Dec 04 16:38:46.929616 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7700: set_mode: timingID: 2 colorID: 1
+Dec 04 16:38:46.930607 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11092: IOMFB updateFrequencies: minimum-frequency property not found, using getClockFrequency(0) instead.
+Dec 04 16:38:46.930986 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:11109: IOMFB updateFrequencies EDT ERROR: getClockFrequency(0) (257142848) < videoClock 402278400! Giving up on frequencies.
+Dec 04 16:38:46.931593 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7356: IOMFBStatus UnifiedPipeline::mode_set_gated(uint32_t, uint32_t): 3024x1964@120 Hz link: 1
+Dec 04 16:38:46.931939 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+Dec 04 16:38:46.932592 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+Dec 04 16:38:46.932921 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+Dec 04 16:38:46.934598 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+Dec 04 16:38:46.934936 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+Dec 04 16:38:46.935609 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+Dec 04 16:38:46.938596 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+Dec 04 16:38:46.939001 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+Dec 04 16:38:46.939611 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+Dec 04 16:38:46.941672 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+Dec 04 16:38:46.950602 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+Dec 04 16:38:46.951602 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipeDCP_H13P.cpp:1532: IOMFB: videoClock is zero, defaulting to 402280000
+Dec 04 16:38:46.951952 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+Dec 04 16:38:46.952613 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+Dec 04 16:38:46.952938 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+Dec 04 16:38:46.953318 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+Dec 04 16:38:46.953739 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 04 16:38:46.954058 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+Dec 04 16:38:46.954374 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+Dec 04 16:38:46.954699 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+Dec 04 16:38:46.955065 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+Dec 04 16:38:46.955432 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+Dec 04 16:38:46.955755 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+Dec 04 16:38:46.956070 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+Dec 04 16:38:46.967595 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+Dec 04 16:38:46.968601 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+Dec 04 16:38:46.973624 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+Dec 04 16:38:46.976604 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+Dec 04 16:38:46.976812 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8365
+Dec 04 16:38:47.125594 omarchy kernel: Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+Dec 04 16:38:47.183687 omarchy kernel: hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+Dec 04 16:38:47.184265 omarchy kernel: Bluetooth: MGMT ver 1.23
+Dec 04 16:38:47.187591 omarchy kernel: Bluetooth: RFCOMM TTY layer initialized
+Dec 04 16:38:47.187630 omarchy kernel: Bluetooth: RFCOMM socket layer initialized
+Dec 04 16:38:47.187638 omarchy kernel: Bluetooth: RFCOMM ver 1.11
+Dec 04 16:38:47.631830 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+Dec 04 16:38:47.631871 omarchy kernel: ieee80211 phy0: brcmf_p2p_send_action_frame: Unknown Frame: category 0x5, action 0x4
+Dec 04 16:38:48.082601 omarchy kernel: apple_sep 396400000.sep: ready in 3116 ms: 12 endpoints (cntl sbio scrd sse hdcp xars sks xarm hibe pnon skdl stac), key store open
+Dec 04 16:38:48.129608 omarchy kernel: apple-mesa spi1.0: sep sensor: CS timing 20 ns programmed in hardware
+Dec 04 16:38:48.130399 omarchy kernel: apple-mesa spi1.0: sep sensor: power line from the device node, driven low
+Dec 04 16:38:48.130616 omarchy kernel: apple-mesa spi1.0: sep sensor: bound, 8000000 Hz, mode 2 (CPOL=1 CPHA=0)
+Dec 04 16:38:48.130790 omarchy kernel: apple_sep: apple_sep: sensor node present in the device tree; enabling it and its SPI bus
+Dec 04 16:38:48.130802 omarchy kernel: apple_sep 396400000.sep: sensor: power via the sensor node's own gpios property
+Dec 04 16:38:48.228663 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 0 before the cold-match preparation
+Dec 04 16:38:48.228917 omarchy kernel: apple_sep 396400000.sep: sks: snapshot identity bound to recovered and designated bag; generated lookup false
+Dec 04 16:38:48.274594 omarchy kernel: apple_sep 396400000.sep: scrd: cold-match credential established true (1 live)
+Dec 04 16:38:48.274799 omarchy kernel: apple_sep 396400000.sep: sbio: pre-restore special unlock true, SCRD match context true
+Dec 04 16:38:48.276588 omarchy kernel: apple_sep 396400000.sep: sbio: master catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+Dec 04 16:38:48.276674 omarchy kernel: apple_sep 396400000.sep: sbio: restore master catacomb state Some(1) outcome Restored
+Dec 04 16:38:48.278583 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 501 is 0x0015 (lockout set: biometry-lockout before-first-unlock)
+Dec 04 16:38:48.278653 omarchy kernel: apple_sep 396400000.sep: sbio: user 501 now has 0 enrolled identities in the enclave
+Dec 04 16:38:48.278718 omarchy kernel: apple_sep 396400000.sep: sbio: owner catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+Dec 04 16:38:48.278781 omarchy kernel: apple_sep 396400000.sep: sbio: restore owner catacomb state Some(1) outcome Restored
+Dec 04 16:38:48.281589 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0004 (lockout set: biometry-lockout)
+Dec 04 16:38:48.283588 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0044 (lockout set: biometry-lockout identification-lockout)
+Dec 04 16:38:48.283658 omarchy kernel: apple_sep 396400000.sep: sbio: user 1000 now has 1 enrolled identity in the enclave
+Dec 04 16:38:48.283716 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x004c (lockout set: biometry-lockout unlock-token identification-lockout)
+Dec 04 16:38:48.283775 omarchy kernel: apple_sep 396400000.sep: sbio: user catacomb LOAD_CATACOMB answered status 0 with post-load state Some(3)
+Dec 04 16:38:48.283835 omarchy kernel: apple_sep 396400000.sep: sbio: restore user catacomb state Some(1) outcome Restored
+Dec 04 16:38:48.283894 omarchy kernel: apple_sep 396400000.sep: sbio: restore lockout outcome EmptyTolerated
+Dec 04 16:38:48.283952 omarchy kernel: apple_sep 396400000.sep: sbio: cold-match preparation true, component restore true
+Dec 04 16:38:48.284010 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after Catacomb restore with sensor registered
+Dec 04 16:38:48.284067 omarchy kernel: apple_sep 396400000.sep: sbio: cold restore candidate ready; waiting for device-view proof
+Dec 04 16:38:48.291592 omarchy kernel: warning: `ThreadPoolForeg' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+Dec 04 16:38:48.302727 omarchy kernel: apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 0
+Dec 04 16:38:48.303018 omarchy kernel: apple_sep 396400000.sep: sbio: the enclave's biometric device list changed
+Dec 04 16:38:48.310594 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+Dec 04 16:38:48.373599 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=4381 DF PROTO=TCP SPT=443 DPT=39140 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:38:48.460587 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.65.32.248 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=18290 DF PROTO=TCP SPT=443 DPT=60498 WINDOW=16 RES=0x00 ACK URGP=0 
+Dec 04 16:38:48.516664 omarchy kernel: apple_sep 396400000.sep: hwrng: registered after ready-phase survey (attempt 1)
+Dec 04 16:38:48.685603 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=34777 DF PROTO=TCP SPT=443 DPT=56412 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:38:48.717634 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=515 TOS=0x00 PREC=0x00 TTL=64 ID=52372 DF PROTO=UDP SPT=60666 DPT=42784 LEN=495 
+Dec 04 16:38:48.717671 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=766 TOS=0x00 PREC=0x00 TTL=64 ID=52376 DF PROTO=UDP SPT=57911 DPT=42784 LEN=746 
+Dec 04 16:38:48.717678 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=524 TOS=0x00 PREC=0x00 TTL=64 ID=52373 DF PROTO=UDP SPT=60666 DPT=42784 LEN=504 
+Dec 04 16:38:48.717683 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=561 TOS=0x00 PREC=0x00 TTL=64 ID=52374 DF PROTO=UDP SPT=60666 DPT=42784 LEN=541 
+Dec 04 16:38:48.717689 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=52375 DF PROTO=UDP SPT=41174 DPT=42784 LEN=543 
+Dec 04 16:38:48.717726 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=857 TOS=0x00 PREC=0x00 TTL=64 ID=52377 DF PROTO=UDP SPT=57911 DPT=42784 LEN=837 
+Dec 04 16:38:48.717731 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=814 TOS=0x00 PREC=0x00 TTL=64 ID=52378 DF PROTO=UDP SPT=57911 DPT=42784 LEN=794 
+Dec 04 16:38:48.906642 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after device-view synchronisation
+Dec 04 16:38:48.906921 omarchy kernel: apple_sep 396400000.sep: sbio: device-view identity count Some(1), restore-ready before proof false
+Dec 04 16:38:48.906998 omarchy kernel: apple_sep 396400000.sep: Touch ID: restored 1 enrolled identity/identities; enrolment survived reboot
+Dec 04 16:38:48.907067 omarchy kernel: apple_sep 396400000.sep: sbio: restore-ready after device-view proof true
+Dec 04 16:38:48.907128 omarchy kernel: apple_sep 396400000.sep: sbio: protected unlock for user 1000: set=enabled, effective=enabled, admits an unlock match true
+Dec 04 16:38:48.907594 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: policy device-owner-biometry, user 1000, request 0x55, parameters 1, status 0, satisfied false, requirement Some((3, 1, 1)), generation 1
+Dec 04 16:38:48.907671 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: requirement carries acm-mechanism-bit0
+Dec 04 16:38:48.907734 omarchy kernel: apple_sep 396400000.sep: Touch ID: unlock preflight gate passed for user 1000
+Dec 04 16:38:48.931593 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0228 (lockout clear: unlock-token password-validated)
+Dec 04 16:38:48.931725 omarchy kernel: apple_sep 396400000.sep: sbio: lock state of user 1000 is 0x0208 (lockout clear: unlock-token)
+Dec 04 16:38:48.931790 omarchy kernel: apple_sep 396400000.sep: scrd: cold-match credential established true (2 live)
+Dec 04 16:38:50.636616 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+Dec 04 16:38:50.637287 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+Dec 04 16:38:50.637520 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+Dec 04 16:38:50.644392 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+Dec 04 16:38:50.667110 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+Dec 04 16:38:50.667750 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+Dec 04 16:38:50.725623 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+Dec 04 16:38:50.726355 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+Dec 04 16:38:50.726657 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+Dec 04 16:38:50.727595 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+Dec 04 16:38:50.727830 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+Dec 04 16:39:03.153606 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=58563 PROTO=TCP SPT=443 DPT=56228 WINDOW=967 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:03.362603 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=64731 PROTO=TCP SPT=443 DPT=56266 WINDOW=1406 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:39:03.529746 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=64732 PROTO=TCP SPT=443 DPT=56266 WINDOW=1406 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:39:03.656642 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=64733 PROTO=TCP SPT=443 DPT=56266 WINDOW=1406 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:03.834771 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=52050 PROTO=TCP SPT=443 DPT=56220 WINDOW=1014 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:03.859620 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=64734 PROTO=TCP SPT=443 DPT=56266 WINDOW=1406 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:04.894970 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=64735 PROTO=TCP SPT=443 DPT=56266 WINDOW=1406 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:05.363762 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.163 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=23063 PROTO=TCP SPT=443 DPT=50442 WINDOW=1030 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:05.397609 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=47838 PROTO=TCP SPT=443 DPT=57998 WINDOW=1026 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:39:05.490651 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=58564 PROTO=TCP SPT=443 DPT=56228 WINDOW=967 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:09.093652 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=37331 PROTO=TCP SPT=443 DPT=49892 WINDOW=1120 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:39:23.215622 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=28763 PROTO=TCP SPT=443 DPT=56232 WINDOW=427 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:30.870646 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=91 TOS=0x00 PREC=0x00 TTL=60 ID=1326 DF PROTO=TCP SPT=443 DPT=54508 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:39:44.568810 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.149.66.165 DST=192.168.1.64 LEN=76 TOS=0x00 PREC=0x00 TTL=124 ID=29988 PROTO=TCP SPT=443 DPT=56236 WINDOW=1242 RES=0x00 ACK PSH FIN URGP=0 
+Dec 04 16:39:48.449619 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=816 TOS=0x00 PREC=0x00 TTL=60 ID=19132 DF PROTO=TCP SPT=443 DPT=56624 WINDOW=17 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:40:05.173676 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.65.32.248 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=60 ID=18295 DF PROTO=TCP SPT=443 DPT=60498 WINDOW=16 RES=0x00 ACK RST URGP=0 
+Dec 04 16:40:08.544642 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=1076 TOS=0x00 PREC=0x00 TTL=60 ID=41079 DF PROTO=TCP SPT=443 DPT=40170 WINDOW=17 RES=0x00 ACK URGP=0 
+Dec 04 16:40:31.403644 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.217.112.4 DST=192.168.1.64 LEN=458 TOS=0x00 PREC=0x00 TTL=124 ID=20481 PROTO=TCP SPT=443 DPT=43976 WINDOW=1039 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:40:49.373634 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=23538 DF PROTO=TCP SPT=443 DPT=39546 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:41:10.592616 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=160.79.104.10 DST=192.168.1.64 LEN=159 TOS=0x00 PREC=0x00 TTL=60 ID=54936 DF PROTO=TCP SPT=443 DPT=40662 WINDOW=16 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:41:22.918639 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.253.62.95 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=17217 PROTO=TCP SPT=443 DPT=55544 WINDOW=1043 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:41:23.024633 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.217.116.4 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=43257 PROTO=TCP SPT=443 DPT=60652 WINDOW=1044 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:41:23.075615 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.217.118.4 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=33824 PROTO=TCP SPT=443 DPT=58142 WINDOW=1042 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:41:23.326622 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=172.217.116.4 DST=192.168.1.64 LEN=52 TOS=0x00 PREC=0x00 TTL=124 ID=43258 PROTO=TCP SPT=443 DPT=60652 WINDOW=1044 RES=0x00 ACK FIN URGP=0 
+Dec 04 16:41:28.654639 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:6e:63:f8:59:a6:88:08:00 SRC=34.143.79.2 DST=192.168.1.64 LEN=125 TOS=0x00 PREC=0x00 TTL=124 ID=28603 PROTO=TCP SPT=443 DPT=44198 WINDOW=1044 RES=0x00 ACK PSH URGP=0 
+Dec 04 16:41:41.726615 omarchy C98: T1 idle
