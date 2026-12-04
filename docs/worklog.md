@@ -7181,3 +7181,11 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Stock boot (7.3.0-1-1-ARCH). ESP was full (499M/499M): the first armport wrote the loader, then failed on boot-test.bin.new (ENOSPC). Moved m1n1/boot.bin.old (Nov 16, 1791582e) to /var/lib/deepidle/esp-backup/ (hash checked); bak-129 loader is still needed on the ESP by aura-main-try.sh. 19M free after arming.
 - Armed: loader 193e7d7a, boot-stock 8166bf50, boot-test = boot-daily-b18.bin 0d6bd173, flag a5, default_entry 1 (/OmarchyPort, port UKI 709d69f9 = d87896540c36 on main efef6707019e).
 - Note for the default-boot step: the ESP has little room; the new UKI (omarchy_linux-aurora-main.efi) must fit or replace the port UKI.
+
+### C100 (2026-12-04 12:58-12:59): FAIL. Reset on the first deep sleep, Aura b18 image + kernel #87
+- Test boot came up as planned: stage 2 `1.0.0b18-gbddf4541`, U-Boot aurora12, port UKI `709d69f9` (`d87896540c36` on main `efef6707019e`), stock cmdline, `apple,sleep-tested`, `deep sleep is the default`, `[deep]`.
+- c98-legacy-gpu.sh started at 12:59:06, ~40 s after boot (SEP `scrd` still settling at 12:58:50). Headphones pw-play OK, then T1's first `rtcwake -d rtc1 -m mem -s 30` at 12:59:08. The journal ends at the `C98: T1 idle` mark; the next boot began 12:59:55 (stock stage 2 b13, flag 00, port entry still default).
+- No pstore record. PMU 0x8308 `a5 88 04 04 bb` and 0x6027 `88` are C99's last (completed) sleep: a sleep-tested SoC writes no notes, so nothing shows how far this one got.
+- Two things changed from C98/C99 (pass): the boot image (port6 + main95 DTB -> Aura b18 + main efef67 DTBs) and the kernel (main 828abb -> efef67, whose sleep.c/suspend.c change is only #4245's deep veto, nothing registers one here; and the review fix, which only drops the dry-run early return). Also new: the first sleep ran ~40 s after boot, earlier than in any passing run.
+- Next, C101: same image and kernel, the test waits for 180 s of uptime (c98-legacy-gpu.sh MINUP). Pass -> early-boot race, b18 fine, go on to the default boot. Fail -> C102 with boot-test.bin.main95 to split image from kernel.
+- Logs: docs/postwake/c100-run.log, c100-dmesg-prevboot.txt.
