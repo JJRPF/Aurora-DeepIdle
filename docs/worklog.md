@@ -7195,3 +7195,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 ### C101 (2026-12-04 16:41): FAIL. Same reset on the first deep sleep, after 180 s of uptime
 - Same b18 image and kernel #87 as C100; the test waited for 180 s uptime (started 16:41:40, ~3 min after boot). Reset on T1's first 30 s `rtcwake -m mem`; back on stock stage 2 b13 at ~16:42:30. No pstore.
 - Not an early-boot race. Left: the b18 boot image (its m1n1 or main efef67's DTBs) or kernel #87. C102: kernel #87 with boot-test.bin.main95 (7a734813, C98/C99's image).
+
+### Limine menu pause fixed; C102 armed (2026-12-04 ~17:00)
+- After C101 I set `default_entry: 3` by hand while /OmarchyPort was still first: 3 was then the /+Omarchy directory, so limine stopped at its menu (the owner picked an entry). Now harness/usbtest/limine-default.sh sets the default by entry name (stock = //linux-aurora, 4 today); aura-main-try.sh uses it and replaces any old /OmarchyPort block instead of adding a second; c98-legacy-gpu.sh sets the stock default before its first sleep, so a reset in a test lands on stock with no menu stop.
+- C102 armed: boot-test.bin.main95 (7a734813, C98/C99's image) + kernel #87 (`d87896540c36` on main `efef6707019e`). Charger connected by the owner (battery 14%).

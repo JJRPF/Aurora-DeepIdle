@@ -16,6 +16,8 @@ sleep_once() { # $1 mode, $2 seconds
     log "rtcwake -m $1 -s $2 rc=$rc wall=$(( $(date +%s) - t0 ))s uptime+$(awk -v a="$m0" '{printf "%.1f", $1-a}' /proc/uptime)s"
 }
 : > "$OUT"
+# A reset during the test must land on the stock kernel, not the port entry or a menu.
+sudo -n bash "$(dirname "$0")/limine-default.sh" stock | tee -a "$OUT"
 # C100 reset on its first sleep ~40 s after boot: start no earlier than MINUP s of uptime.
 MINUP=${MINUP:-180}; while [ "$(cut -d. -f1 /proc/uptime)" -lt "$MINUP" ]; do sleep 5; done
 log "kernel $(uname -rv)"; log "mem_sleep: $(cat /sys/power/mem_sleep)"; log "cmdline: $(cat /proc/cmdline)"

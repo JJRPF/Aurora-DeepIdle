@@ -23,16 +23,17 @@ arm|armport)
         python3 - "$CONF" "$(b2sum $PU | cut -d' ' -f1)" <<'PY'
 import sys
 p, h = sys.argv[1:]
-L = open(p).read().split('\n')
+import re
+t = re.sub(r'(?m)^/OmarchyPort\n(?:[ #].*\n)*?# --- OmarchyPort end\n\n?', '', open(p).read())  # one entry, never a duplicate
+L = t.split('\n')
 i = next(k for k, l in enumerate(L) if l.startswith('/'))
 L[i:i] = ['/OmarchyPort', '  comment: sleep.c port test kernel', '  protocol: efi', f'  path: boot():/EFI/Linux/omarchy_linux-aurora-port.efi#{h}', '# --- OmarchyPort end', '']
 open(p, 'w').write('\n'.join(L))
 PY
-        sed -i 's/^default_entry:.*/default_entry: 1/' $CONF
+        bash $H/limine-default.sh port
     else
-        sed -i 's/^default_entry:.*/default_entry: 3/' $CONF
+        bash $H/limine-default.sh stock
     fi
-    limine-enroll-config >/dev/null
     grep -n '^default_entry' $CONF
     bash $BB flag set
     bash $BB status ;;
