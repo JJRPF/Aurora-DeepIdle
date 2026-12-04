@@ -1,0 +1,28 @@
+[2026-12-04 08:03:09] kernel 7.3.0-port+ #85 SMP PREEMPT_DYNAMIC Thu Dec  3 21:37:32 EST 2026
+[2026-12-04 08:03:09] mem_sleep: s2idle [deep]
+[2026-12-04 08:03:09] battery before: 100% Discharging
+[2026-12-04 08:03:10] pw-play before ok (Headphones 126)
+[2026-12-04 09:02:52] sleep 1/4: rtcwake -m mem -s 3580 rc=0 wall=3582s battery 100% Discharging boot object resumes 8 -> 9
+[2026-12-04 10:02:49] sleep 2/4: rtcwake -m mem -s 3580 rc=0 wall=3582s battery 100% Discharging boot object resumes 9 -> 10
+[2026-12-04 11:02:46] sleep 3/4: rtcwake -m mem -s 3580 rc=0 wall=3582s battery 100% Discharging boot object resumes 10 -> 11
+[2026-12-04 12:02:43] sleep 4/4: rtcwake -m mem -s 3580 rc=0 wall=3582s battery 100% Discharging boot object resumes 11 -> 12
+[2026-12-04 12:03:08] battery after: 100% Discharging
+[2026-12-04 12:03:08] resumes: boot object resumes 11 -> 12
+[ 1654.688597] C99: long sleep 3/4, 3580 s
+[ 1654.754093] PM: suspend entry (deep)
+[ 1654.773760] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[ 1655.512625] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 10 -> 11
+[ 1656.272866] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[ 1656.291809] PM: suspend exit
+[ 1671.432395] C99: long sleep 4/4, 3580 s
+[ 1671.493309] PM: suspend entry (deep)
+[ 1671.512182] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[ 1672.269129] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 11 -> 12
+[ 1673.026486] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2670 us, kick Ok(()))
+[ 1673.044041] PM: suspend exit
+[2026-12-04 12:03:13] GPU client runs after
+[2026-12-04 12:03:14] pw-play after ok
+[2026-12-04 12:03:14] CPUs online: 0-9  wlan: up  hci0: hci0 
+[2026-12-04 12:03:14] GPU errors this boot: 0
+[2026-12-04 12:03:14] suspend_stats success=13 fail=0
+[2026-12-04 12:03:14] C99 END
