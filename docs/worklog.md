@@ -7150,3 +7150,12 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - T3 `pm_test=platform` (GPU already crashed, skipped): Wi-Fi firmware crashed in the resume (`brcmf_fw_crashed`), then ~45 s later a soft lockup (`rcu_exp_gp_kthr` CPU#7 stuck 406 s in smp_call_function_single); the Mac was reset 22:07. Platform-level pm_test has hung this machine before (11-xx); not rerun.
 - Fix (C98): the 27.2 backend's design. prepare drains and registers a commit-time stop (`apple_sleep_coproc_register_first`), the firmware keeps running until the commit; the stop idles it by polling (`apple_rtkit_sleep_idle_polled`) and clears ASC RUN; suspend_noirq refuses if work started after the prepare, holds the GPU power domain and seals the mailbox; complete warm-restarts a stopped firmware and leaves a refused-before-commit one alone. Commit `19e136dff81e`.
 - C98 built: port UKI `e822eb4502cb76bb` (kernel #85 unchanged, new aurora.ko with `stops at the sleep commit`). Test harness/usbtest/c98-legacy-gpu.sh. Arming from stock (two reboots).
+
+### C98 (2026-12-04 07:32-07:39): PASS. Legacy GPU stopped at the sleep commit, 8/8 deep sleeps + a refused sleep
+- Port UKI `e822eb4502cb76bb` (fix/asahi-g14x-legacy-s2r `19e136dff81e` on main `828abb4aa624`), desktop, stock cmdline, `deep sleep is the default`. harness/usbtest/c98-legacy-gpu.sh, log docs/postwake/c98-run.log, kernel log c98-run-dmesg.txt.
+- T1 idle after pw-play (Headphones): 4/4, walls 38/47/53/47 s. T2 under eglgears_wayland + es2gears_wayland: 3/3, walls 38/32/32 s, both alive after each. T4 after the refusal: 1/1, 32 s. `boot object resumes 0 -> 8`; each `s2r: GPU firmware stops at the sleep commit`, then `restarted warm (real true, idle ~2.7 ms, kick Ok(()))`.
+- T3 `pm_test=devices`: `s2r: sleep refused before the commit; GPU firmware kept running`, gears ran after, no GPU error (C97's failed wake is gone).
+- After: 10 CPUs, wlan0 up, hci0, audio plays; `suspend_stats success=9 fail=0`; 0 GPU errors in the boot.
+- Same noise as C94/C96: `PS prores: resync after sleep failed: -5` per wake; Bluetooth `0x0c24/0x0c01/0x0c1a -110` timeouts after alternate wakes and `0x0c24 -112` at the next suspend entry (Bluetooth, not GPU; the -112 also in C95 without this commit).
+- Not run: pm_test=platform (hung this Mac in C97, with the GPU already dead). A refusal after the commit is not reachable from user space.
+- Boot config restored (flag 00, default_entry 3).

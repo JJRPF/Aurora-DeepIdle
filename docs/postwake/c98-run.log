@@ -1,0 +1,115 @@
+[07:32:13] kernel 7.3.0-port+ #85 SMP PREEMPT_DYNAMIC Thu Dec  3 21:37:32 EST 2026
+[07:32:13] mem_sleep: s2idle [deep]
+[07:32:13] cmdline: root=UUID=4f4d5801-524f-4f54-8000-000000000001 rw rootflags=subvol=@,x-systemd.device-timeout=0 zswap.enabled=0 rootfstype=btrfs user4k=on reserve_mem=1M:2M:oops rd.luks.name=d8d0005a-d8aa-43c5-9138-4b86c7cf0edd=root quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0 plymouth.ignore-serial-consoles no_console_suspend ramoops.mem_name=oops ramoops.console_size=524288 ramoops.record_size=65536 ramoops.ecc=0 ramoops.dump_oops=1
+[    0.067846] apple-sleep 28e080000.sleep-controller: sleep data derived for this SoC, through full sleeps and wakes on this machine (apple,sleep-tested)
+[    0.067847] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+[    8.918841] apple_sep: M2 Pro/Max on system firmware 27.2 (mBoot-20457.41.3), OS firmware 13.5: using the variant-5 key store
+[07:32:13] audio: pw-play to Headphones sink 64
+[07:32:14] pw-play rc=0
+[07:32:14] T1: idle desktop, 30 + 3 x 45 s
+[07:32:52] rtcwake -m mem -s 30 rc=0 wall=38s uptime+38.0s
+[07:33:47] rtcwake -m mem -s 45 rc=0 wall=47s uptime+46.9s
+[07:34:48] rtcwake -m mem -s 45 rc=0 wall=53s uptime+53.0s
+[07:35:43] rtcwake -m mem -s 45 rc=0 wall=47s uptime+46.9s
+[    1.739255] aurora 406400000.gpu: Getting configuration from device tree...
+[    1.739375] aurora 406400000.gpu: Dynamic configuration fetched
+[    1.740110] aurora 406400000.gpu: !!! Hwdata A match
+[    1.740137] aurora 406400000.gpu: !!! Hwdata B match
+[    1.740460] aurora 406400000.gpu: !!! Globals match
+[    1.740919] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   53.001699] PM: suspend entry (deep)
+[   53.275235] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   54.154671] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+[   54.912512] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   54.912859] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2660 us, kick Ok(()))
+[   61.025280] PM: suspend exit
+[   69.103104] PM: suspend entry (deep)
+[   69.120087] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   69.807694] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+[   70.564164] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   70.564521] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2670 us, kick Ok(()))
+[   70.582084] PM: suspend exit
+[   78.691101] PM: suspend entry (deep)
+[   78.702975] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   79.356255] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+[   80.105277] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   80.105627] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[   86.240448] PM: suspend exit
+[   94.288267] PM: suspend entry (deep)
+[   94.303009] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   94.958002] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+[   95.714460] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   95.714760] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2670 us, kick Ok(()))
+[   95.733205] PM: suspend exit
+[07:35:51] T2: GPU load (eglgears_wayland + es2gears_wayland), 3 x 30 s
+[07:36:34] rtcwake -m mem -s 30 rc=0 wall=38s uptime+38.1s
+[07:36:40] gears 27862 alive
+[07:36:40] gears 27863 alive
+[07:37:12] rtcwake -m mem -s 30 rc=0 wall=32s uptime+31.8s
+[07:37:18] gears 27862 alive
+[07:37:18] gears 27863 alive
+[07:37:50] rtcwake -m mem -s 30 rc=0 wall=32s uptime+32.0s
+[07:37:56] gears 27862 alive
+[07:37:56] gears 27863 alive
+[   78.691101] PM: suspend entry (deep)
+[   78.702975] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   79.356255] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+[   80.105277] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   80.105627] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[   86.240448] PM: suspend exit
+[   94.288267] PM: suspend entry (deep)
+[   94.303009] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[   94.958002] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+[   95.714460] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[   95.714760] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2670 us, kick Ok(()))
+[   95.733205] PM: suspend exit
+[  108.867217] PM: suspend entry (deep)
+[  108.883146] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  109.529345] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 4 -> 5
+[  110.288061] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  110.288412] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2690 us, kick Ok(()))
+[  116.452560] PM: suspend exit
+[  122.517338] PM: suspend entry (deep)
+[  122.533002] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  123.180530] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 5 -> 6
+[  123.934095] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  123.934441] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[  123.953945] PM: suspend exit
+[  130.037572] PM: suspend entry (deep)
+[  130.048375] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  130.703184] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 6 -> 7
+[  131.453489] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  131.453852] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2710 us, kick Ok(()))
+[  131.468914] PM: suspend exit
+[07:37:56] T3: pm_test=devices (refused before the commit)
+[07:38:02] rtcwake -m mem -s 10 rc=0 wall=6s uptime+5.8s
+[07:38:06] gears after devices alive
+[  123.934441] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[  123.953945] PM: suspend exit
+[  130.037572] PM: suspend entry (deep)
+[  130.048375] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  130.703184] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 6 -> 7
+[  131.453489] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  131.453852] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2710 us, kick Ok(()))
+[  131.468914] PM: suspend exit
+[  137.594044] PM: suspend entry (deep)
+[  137.608244] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  143.339347] aurora 406400000.gpu: s2r: sleep refused before the commit; GPU firmware kept running
+[  143.351301] PM: suspend exit
+[07:38:06] T4: deep sleep after the refused ones, 30 s
+[07:38:38] rtcwake -m mem -s 30 rc=0 wall=32s uptime+32.1s
+[  137.594044] PM: suspend entry (deep)
+[  137.608244] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  143.339347] aurora 406400000.gpu: s2r: sleep refused before the commit; GPU firmware kept running
+[  143.351301] PM: suspend exit
+[  147.525416] PM: suspend entry (deep)
+[  147.536688] aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+[  148.204921] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 7 -> 8
+[  148.959114] aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+[  148.959483] aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2680 us, kick Ok(()))
+[  149.016765] PM: suspend exit
+[07:38:45] pw-play after rc=0
+[07:38:45] CPUs online: 0-9  wlan: up  hci0: hci0 
+[07:38:45] suspend_stats success=9 fail=0
+[07:38:45] GPU errors this boot: 0
+[07:38:45] C98 END
