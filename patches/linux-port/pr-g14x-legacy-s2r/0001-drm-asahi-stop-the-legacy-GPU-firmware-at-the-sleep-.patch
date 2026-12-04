@@ -1,0 +1,597 @@
+From 19e136dff81eb914df5987a264cb011a5a0befa4 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Thu, 3 Dec 2026 18:33:31 -0500
+Subject: [PATCH] drm/asahi: stop the legacy GPU firmware at the sleep commit
+
+On the legacy GPU backend (G13/G14 firmware older than 27.2, such as
+the M2 Pro/Max G14X on the 13.5 firmware) sleep_prepare() has no
+handler, so it returns -EBUSY for every deep sleep and the system
+suspend fails. With the J414s defaulting to deep sleep
+(apple,sleep-tested), and the installer giving a J414s the 13.5 stub,
+a J414s installed today cannot suspend at all.
+
+Give the legacy GpuManager the steps the 27.2 backend takes:
+
+- sleep_prepare() lets submitted work retire (up to one second) and
+  refuses the sleep with -EBUSY if any is still running. It then
+  registers a stop with the sleep driver instead of idling the
+  firmware, which keeps running until the commit, after every
+  refusal.
+- suspend_noirq refuses the sleep if work started after the prepare,
+  keeps the GPU power domain on for the commit, and from then on
+  nothing is sent to the firmware until sleep_complete().
+- At the commit the stop idles the firmware by polling and clears the
+  ASC run bit.
+- sleep_complete() restarts a firmware that was stopped: a warm RTKit
+  restart, the coprocessor started again through ASC CPU_CONTROL, a
+  boot, then a kick. A sleep refused before the commit leaves it
+  running, so nothing has to be woken.
+- When the sleep driver will only dry run, the legacy GPU is left
+  running. No other backend's behaviour changes.
+
+The ASC control register is kept mapped for the stop and the restart,
+so probe starts the coprocessor through the same mapping, and
+Resources::start_cpu() goes.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ drivers/gpu/drm/asahi/driver.rs |  45 +++++-
+ drivers/gpu/drm/asahi/gpu.rs    | 277 +++++++++++++++++++++++++++++++-
+ drivers/gpu/drm/asahi/regs.rs   |  38 +++--
+ 3 files changed, 342 insertions(+), 18 deletions(-)
+
+diff --git a/drivers/gpu/drm/asahi/driver.rs b/drivers/gpu/drm/asahi/driver.rs
+index 31227d28e035..d47ef025e1fd 100644
+--- a/drivers/gpu/drm/asahi/driver.rs
++++ b/drivers/gpu/drm/asahi/driver.rs
+@@ -50,6 +50,8 @@ pub(crate) struct AsahiPlatformDriverData<'bound> {
+     _reg: drm::Registration<'bound, AsahiDrmDriver>,
+     /// The G17 GPU, whose coprocessors must be stopped when the driver is unbound.
+     g17: Option<Arc<g17::Gpu>>,
++    legacy: Option<Arc<dyn gpu::Gpu>>,
++    asc: Option<regs::AscControl<'bound>>,
+     #[cfg(CONFIG_DRM_ASAHI_G16)]
+     pub(crate) g16: Option<Arc<crate::g16::Gpu>>,
+     m3: Option<M3Backend>,
+@@ -286,9 +288,17 @@ unsafe fn sleep_data<'a>(dev: *mut bindings::device) -> &'a AsahiPlatformDriverD
+     if !deep {
+         return 0;
+     }
+-    match data.g17.as_ref() {
+-        Some(gpu) => kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0)),
+-        None => EBUSY.to_errno(),
++    if let Some(gpu) = data.g17.as_ref() {
++        kernel::error::from_result(|| gpu.sleep_prepare().map(|_| 0))
++    } else if let (Some(gpu), Some(asc)) = (data.legacy.as_ref(), data.asc.as_ref()) {
++        // A dry run stops before the commit: the firmware keeps running.
++        // SAFETY: Reads a flag the sleep driver sets before any device's prepare.
++        if unsafe { apple_sleep_dry_run() } {
++            return 0;
++        }
++        kernel::error::from_result(|| gpu.sleep_prepare(asc.cpu_control()).map(|_| 0))
++    } else {
++        EBUSY.to_errno()
+     }
+ }
+ 
+@@ -300,6 +310,7 @@ fn asahi_sleep_pd_suspend_noirq_hold(
+         hold_firmware: bool,
+     ) -> core::ffi::c_int;
+     fn asahi_sleep_pd_resume_noirq(dev: *mut core::ffi::c_void) -> core::ffi::c_int;
++    fn apple_sleep_dry_run() -> bool;
+ }
+ 
+ /// Allocates per-device sleep power-domain hold state tied to `dev`'s binding.
+@@ -314,10 +325,14 @@ fn sleep_pd_init(dev: &kernel::device::Device<Core<'_>>) -> Result {
+ unsafe extern "C" fn sleep_suspend_noirq_driver(
+     dev: *mut bindings::device,
+ ) -> core::ffi::c_int {
+-    #[cfg(any(CONFIG_DRM_ASAHI_G14_V27_2, CONFIG_DRM_ASAHI_M3_T8122))]
+     // SAFETY: Called by the PM core with a bound GPU device.
+     let data = unsafe { sleep_data(dev) };
+-    let hold_firmware = false;
++    if let Some(gpu) = data.legacy.as_ref() {
++        if let Err(e) = gpu.sleep_seal() {
++            return e.to_errno();
++        }
++    }
++    let hold_firmware = data.legacy.as_ref().is_some_and(|gpu| gpu.sleep_holds_pd());
+     #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+     let hold_firmware = hold_firmware
+         || data.g14_v27_2
+@@ -362,6 +377,8 @@ fn sleep_pd_init(dev: &kernel::device::Device<Core<'_>>) -> Result {
+     }
+     if let Some(gpu) = data.g17.as_ref() {
+         gpu.sleep_complete();
++    } else if let (Some(gpu), Some(asc)) = (data.legacy.as_ref(), data.asc.as_ref()) {
++        gpu.sleep_complete(&|| asc.start_cpu());
+     }
+ }
+ 
+@@ -492,7 +509,8 @@ fn probe<'bound>(
+         resources.init_mmio()?;
+ 
+         // Start the coprocessor CPU, so UAT can initialize the handoff
+-        regs::Resources::start_cpu(pdev)?;
++        let asc = regs::AscControl::new(pdev)?;
++        asc.start_cpu();
+ 
+         let drm = drm::UnregisteredDevice::<AsahiDrmDriver>::new(pdev, Ok(()))?;
+         // SAFETY: Every adapter calls close_binding in unbind before devres;
+@@ -530,6 +548,7 @@ fn probe<'bound>(
+ 
+         let stats = gpu.stats_snapshot();
+         let debug_stats = gpu.raw_stats_snapshot();
++        let legacy = Some(gpu.clone());
+         let data = try_pin_init!(AsahiDrmRegistrationData { gpu, resources });
+ 
+         // SAFETY: `reg` is stored in `AsahiPlatformDriverData` and dropped when the driver is
+@@ -558,6 +577,8 @@ fn probe<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy,
++            asc: Some(asc),
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -603,6 +624,8 @@ fn probe_g14_v27_2<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             #[cfg(CONFIG_DRM_ASAHI_G16)]
+             g16: None,
+             m3: None,
+@@ -648,6 +671,8 @@ pub(crate) fn probe_g15<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -706,6 +731,8 @@ fn probe_t8122<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: Some(backend),
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -789,6 +816,8 @@ fn probe_g17<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: Some(gpu),
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -838,6 +867,8 @@ fn probe_m5<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+@@ -880,6 +911,8 @@ pub(crate) fn probe_g16<'bound>(
+             _device: reg.device().into(),
+             _reg: reg,
+             g17: None,
++            legacy: None,
++            asc: None,
+             m3: None,
+             #[cfg(CONFIG_DRM_ASAHI_G14_V27_2)]
+             g14_v27_2: None,
+diff --git a/drivers/gpu/drm/asahi/gpu.rs b/drivers/gpu/drm/asahi/gpu.rs
+index 8da8a428ad72..1b738a1c1970 100644
+--- a/drivers/gpu/drm/asahi/gpu.rs
++++ b/drivers/gpu/drm/asahi/gpu.rs
+@@ -51,6 +51,7 @@
+         UniqueArc, //
+     },
+     time::{
++        delay::fsleep,
+         Delta,
+         Instant,
+         Monotonic, //
+@@ -124,6 +125,63 @@ pub(crate) const fn init_message(address: u64) -> u64 {
+ const MSG_TX_DOORBELL: u64 = 0x83 << 48;
+ /// Firmware control channel doorbell.
+ const MSG_FWCTL: u64 = 0x84 << 48;
++
++/// How long a system sleep waits for submitted GPU work to retire before refusing.
++const SLEEP_DRAIN_MS: u32 = 1000;
++/// ASC_CPU_CONTROL's run bit.
++const ASC_RUN: u32 = 0x10;
++
++#[cfg(CONFIG_APPLE_SOC_SLEEP)]
++#[allow(improper_ctypes)]
++unsafe extern "C" {
++    fn apple_sleep_commit_stops_coprocs() -> bool;
++    fn apple_sleep_coproc_register_first(
++        dev: *mut kernel::bindings::device,
++        last_stop: Option<unsafe extern "C" fn(*mut core::ffi::c_void) -> core::ffi::c_int>,
++        data: *mut core::ffi::c_void,
++    ) -> core::ffi::c_int;
++    fn apple_sleep_coproc_set_ready(dev: *mut kernel::bindings::device, ready: bool);
++    fn apple_sleep_coproc_stopped(dev: *mut kernel::bindings::device) -> bool;
++    fn apple_sleep_coproc_wake_error(dev: *mut kernel::bindings::device) -> core::ffi::c_int;
++    fn apple_sleep_coproc_unregister(dev: *mut kernel::bindings::device);
++}
++
++/// The legacy firmware's stop, run by the sleep driver's commit once every refusal is behind it.
++pub(crate) struct SleepStop {
++    rtk: *mut kernel::bindings::apple_rtkit,
++    asc_ctl: *mut u8,
++    ran: bool,
++    idle_ret: core::ffi::c_int,
++    idle_us: u32,
++}
++
++// SAFETY: Owned by `GpuManager::sleep_stop`; the commit callback touches it with interrupts off
++// on the single boot CPU, and nothing else does until `sleep_complete()` unregisters it.
++unsafe impl Send for SleepStop {}
++
++#[cfg(CONFIG_APPLE_SOC_SLEEP)]
++unsafe extern "C" fn legacy_commit_stop(data: *mut core::ffi::c_void) -> core::ffi::c_int {
++    // SAFETY: `data` is the `SleepStop` boxed in `GpuManager::sleep_stop` until
++    // `sleep_complete()` unregisters this callback.
++    let c = unsafe { &mut *data.cast::<SleepStop>() };
++    c.ran = true;
++    // SAFETY: `rtk` and `asc_ctl` stay mapped while the device is bound; this runs at the
++    // commit with interrupts off.
++    unsafe {
++        c.idle_ret = kernel::bindings::apple_rtkit_sleep_idle_polled(
++            c.rtk,
++            c.asc_ctl.cast(),
++            &mut c.idle_us,
++        );
++        if c.idle_ret != 0 {
++            return c.idle_ret;
++        }
++        kernel::bindings::apple_rtkit_mailbox_recv_off(c.rtk);
++        let ctl = kernel::bindings::readl(c.asc_ctl.cast());
++        kernel::bindings::writel(ctl & !ASC_RUN, c.asc_ctl.cast());
++    }
++    0
++}
+ // /// Halt the firmware (?).
+ // const MSG_HALT: u64 = 0x85 << 48;
+ 
+@@ -353,6 +411,12 @@ pub(crate) struct GpuManager {
+     next_mmio_iova: u64,
+     #[pin]
+     rtkit: Mutex<Option<rtkit::RtKit<GpuManager::ver>>>,
++    /// The firmware's stop, registered with the sleep driver for the commit of a deep sleep.
++    #[pin]
++    sleep_stop: Mutex<Option<KBox<SleepStop>>>,
++    /// The sleep passed this device's suspend_noirq: nothing may reach the firmware until
++    /// `sleep_complete()`.
++    sleep_sealed: AtomicBool,
+     #[pin]
+     rx_channels: Mutex<RxChannels::ver>,
+     rx_work_state: AtomicU32,
+@@ -564,6 +628,21 @@ fn map_timestamp_buffer(
+     fn timestamp_window_size(&self) -> u64 {
+         0
+     }
++    /// Prepare the GPU firmware for a firmware-driven system sleep (S2R). `asc_ctl` is the
++    /// mapped ASC_CPU_CONTROL register.
++    fn sleep_prepare(&self, _asc_ctl: *mut u8) -> Result {
++        Err(EBUSY)
++    }
++    /// Called at suspend_noirq: refuses a sleep that work reached after the prepare.
++    fn sleep_seal(&self) -> Result {
++        Ok(())
++    }
++    /// Whether the firmware runs until the sleep's commit, so its power domain must stay on.
++    fn sleep_holds_pd(&self) -> bool {
++        false
++    }
++    /// Restart or wake the GPU firmware after a system sleep.
++    fn sleep_complete(&self, _start_cpu: &dyn Fn()) {}
+ }
+ 
+ /// Trait used to abstract the firmware/GPU-dependent variants of the GpuManager.
+@@ -1155,6 +1234,8 @@ fn make_mgr(
+                 io_mappings: KVec::new(),
+                 next_mmio_iova: IOVA_KERN_MMIO_RANGE.start,
+                 rtkit <- new_mutex!(None, "rtkit"),
++                sleep_stop <- new_mutex!(None, "sleep_stop"),
++                sleep_sealed: AtomicBool::new(false),
+                 crashed: AtomicBool::new(false),
+                 garbage_held: AtomicBool::new(false),
+                 event_manager,
+@@ -1657,10 +1738,36 @@ fn has_device_control(&self) -> bool {
+         self.rtkit.lock().is_some()
+     }
+ 
++    /// Called with the RTKit lock held before any message to the firmware: once a deep sleep
++    /// is past suspend_noirq nothing is sent until `sleep_complete()`.
++    fn sleep_gate(&self, _rtk: Pin<&mut rtkit::RtKit<GpuManager::ver>>) -> Result {
++        if self.sleep_sealed.load(Ordering::Acquire) {
++            dev_warn!(self.dev.as_ref(), "s2r: GPU message during sleep refused\n");
++            return Err(EBUSY);
++        }
++        Ok(())
++    }
++
++    /// The GPU's `struct device`, for the sleep driver's coprocessor registration.
++    #[cfg(CONFIG_APPLE_SOC_SLEEP)]
++    fn raw_device(&self) -> *mut kernel::bindings::device {
++        let pdev: &kernel::platform::Device = self.dev.as_ref();
++        let dev: &kernel::device::Device = pdev.as_ref();
++        dev.as_raw()
++    }
++
++    /// GPU operations started and not yet finished (the firmware's pending-submission count).
++    fn pending_ops(&self) -> u32 {
++        self.initdata
++            .globals
++            .with(|raw, _inner| raw.pending_submissions.load(Ordering::Acquire))
++    }
++
+     /// Ring a doorbell on this manager's RTKit transport, or fail with ENODEV without one.
+     fn ring_doorbell(&self, message: u64) -> Result {
+         let mut guard = self.rtkit.lock();
+-        let rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        let mut rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        self.sleep_gate(rtk.as_mut())?;
+         rtk.send_message(EP_DOORBELL, message)
+     }
+ 
+@@ -1672,7 +1779,8 @@ fn send_device_control(
+         msg: &fw::channels::DeviceControlMsg::ver,
+     ) -> Result<u32> {
+         let mut guard = self.rtkit.lock();
+-        let rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        let mut rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        self.sleep_gate(rtk.as_mut())?;
+         let token = txch.device_control.send(msg);
+         rtk.send_message(EP_DOORBELL, MSG_TX_DOORBELL | DOORBELL_DEVCTRL)?;
+         Ok(token)
+@@ -1854,6 +1962,168 @@ fn map_timestamp_buffer(
+             window.into_share(),
+         )
+     }
++
++    fn sleep_prepare(&self, asc_ctl: *mut u8) -> Result {
++        if self.is_crashed() {
++            dev_warn!(
++                self.dev.as_ref(),
++                "s2r: GPU firmware already crashed before sleep; skipping its stop\n"
++            );
++            return Ok(());
++        }
++        #[cfg(not(CONFIG_APPLE_SOC_SLEEP))]
++        {
++            let _ = asc_ctl;
++            Err(EBUSY)
++        }
++        #[cfg(CONFIG_APPLE_SOC_SLEEP)]
++        {
++            // SAFETY: Reads the sleep driver's state: true where its commit stops coprocessors.
++            if !unsafe { apple_sleep_commit_stops_coprocs() } {
++                return Err(EBUSY);
++            }
++            // User space is frozen by now: let the work already submitted retire.
++            for _ in 0..SLEEP_DRAIN_MS / 5 {
++                if self.pending_ops() == 0 {
++                    break;
++                }
++                fsleep(Delta::from_millis(5));
++            }
++            let left = self.pending_ops();
++            if left != 0 {
++                dev_warn!(
++                    self.dev.as_ref(),
++                    "s2r: sleep refused, {} GPU submissions still running\n",
++                    left
++                );
++                return Err(EBUSY);
++            }
++            let rtk = self.rtkit.lock().as_ref().ok_or(ENODEV)?.as_raw();
++            let mut slot = self.sleep_stop.lock();
++            *slot = Some(KBox::new(
++                SleepStop {
++                    rtk,
++                    asc_ctl,
++                    ran: false,
++                    idle_ret: 0,
++                    idle_us: 0,
++                },
++                GFP_KERNEL,
++            )?);
++            let data = slot.as_deref_mut().map_or(core::ptr::null_mut(), |c| {
++                core::ptr::from_mut(c).cast::<core::ffi::c_void>()
++            });
++            let dev = self.raw_device();
++            // SAFETY: `dev` is the bound GPU device; `data` stays at the same address until
++            // `sleep_complete()` unregisters it.
++            let ret =
++                unsafe { apple_sleep_coproc_register_first(dev, Some(legacy_commit_stop), data) };
++            if ret != 0 {
++                *slot = None;
++                return Err(Error::from_errno(ret));
++            }
++            // SAFETY: `dev` was just registered.
++            unsafe { apple_sleep_coproc_set_ready(dev, true) };
++            dev_info!(
++                self.dev.as_ref(),
++                "s2r: GPU firmware stops at the sleep commit\n"
++            );
++            Ok(())
++        }
++    }
++
++    fn sleep_seal(&self) -> Result {
++        if self.sleep_stop.lock().is_none() {
++            return Ok(());
++        }
++        let _guard = self.rtkit.lock();
++        let left = self.pending_ops();
++        if left != 0 {
++            dev_warn!(
++                self.dev.as_ref(),
++                "s2r: sleep refused, {} GPU submissions started after the prepare\n",
++                left
++            );
++            return Err(EBUSY);
++        }
++        self.sleep_sealed.store(true, Ordering::Release);
++        Ok(())
++    }
++
++    fn sleep_holds_pd(&self) -> bool {
++        self.sleep_stop.lock().is_some()
++    }
++
++    fn sleep_complete(&self, start_cpu: &dyn Fn()) {
++        self.sleep_sealed.store(false, Ordering::Release);
++        #[cfg(not(CONFIG_APPLE_SOC_SLEEP))]
++        let _ = start_cpu;
++        #[cfg(CONFIG_APPLE_SOC_SLEEP)]
++        {
++            let Some(stop) = self.sleep_stop.lock().take() else {
++                return;
++            };
++            let dev = self.raw_device();
++            // SAFETY: `dev` is registered until the unregister below; `stop` outlives it.
++            let (stopped, wake_err) = unsafe {
++                let stopped = stop.ran || apple_sleep_coproc_stopped(dev);
++                let wake_err = apple_sleep_coproc_wake_error(dev);
++                apple_sleep_coproc_unregister(dev);
++                (stopped, wake_err)
++            };
++            // SAFETY: Reads a global PM flag word.
++            let real = unsafe { kernel::bindings::pm_resume_via_firmware() };
++            if !stopped {
++                dev_info!(
++                    self.dev.as_ref(),
++                    "s2r: sleep refused before the commit; GPU firmware kept running\n"
++                );
++                return;
++            }
++            if stop.idle_ret != 0 || wake_err != 0 {
++                self.crashed.store(true, Ordering::Relaxed);
++                dev_err!(
++                    self.dev.as_ref(),
++                    "s2r: GPU firmware stop failed at the commit (idle {} wake {})\n",
++                    stop.idle_ret,
++                    wake_err
++                );
++                return;
++            }
++            // The firmware was stopped at the commit: restart it, whether the sleep reached the
++            // hardware or was refused after the commit.
++            let res = {
++                let mut guard = self.rtkit.lock();
++                match guard.as_mut().as_pin_mut() {
++                    None => Err(ENODEV),
++                    Some(mut rtk) => rtk.as_mut().warm_restart().and_then(|()| {
++                        start_cpu();
++                        rtk.as_mut().boot()
++                    }),
++                }
++            };
++            match res {
++                Ok(()) => {
++                    let kick = self.kick_firmware();
++                    dev_info!(
++                        self.dev.as_ref(),
++                        "s2r: GPU firmware restarted warm (real {}, idle {} us, kick {:?})\n",
++                        real,
++                        stop.idle_us,
++                        kick
++                    );
++                }
++                Err(e) => {
++                    self.crashed.store(true, Ordering::Relaxed);
++                    dev_err!(
++                        self.dev.as_ref(),
++                        "s2r: GPU firmware warm restart failed: {:?}\n",
++                        e
++                    );
++                }
++            }
++        }
++    }
+ }
+ 
+ #[versions(AGX)]
+@@ -2188,7 +2458,8 @@ fn fwctl(&self, msg: fw::channels::FwCtlMsg) -> Result {
+         let mut fwctl = self.fwctl_channel.lock();
+         let token = {
+             let mut guard = self.rtkit.lock();
+-            let rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++            let mut rtk = guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++            self.sleep_gate(rtk.as_mut())?;
+             let token = fwctl.send(&msg);
+             rtk.send_message(EP_DOORBELL, MSG_FWCTL)?;
+             token
+diff --git a/drivers/gpu/drm/asahi/regs.rs b/drivers/gpu/drm/asahi/regs.rs
+index 0ce8eea67912..9cdfdafe894c 100644
+--- a/drivers/gpu/drm/asahi/regs.rs
++++ b/drivers/gpu/drm/asahi/regs.rs
+@@ -315,6 +315,35 @@ pub(crate) fn state(&self) -> Result<(u32, u32)> {
+     }
+ }
+ 
++/// Mapped ASC CPU control register for starting/restarting the legacy GPU coprocessor.
++pub(crate) struct AscControl<'drm> {
++    mmio: IoMem<'drm, ASC_CTL_SIZE>,
++}
++
++impl AscControl<'_> {
++    pub(crate) fn new<'bound>(
++        pdev: &'bound platform::Device<Core<'_>>,
++    ) -> Result<AscControl<'bound>> {
++        let asc_req = pdev.io_request_by_name(c_str!("asc")).ok_or(EINVAL)?;
++        let mmio = asc_req.iomap_sized::<ASC_CTL_SIZE>()?;
++        Ok(AscControl { mmio })
++    }
++
++    /// The mapped ASC_CPU_CONTROL register, for the sleep driver's commit-time stop.
++    pub(crate) fn cpu_control(&self) -> *mut u8 {
++        let base = <kernel::io::MmioBackend as kernel::io::IoBackend>::as_ptr(self.mmio.as_view());
++        // SAFETY: ASC_CPU_CONTROL (0x44) lies within the ASC_CTL_SIZE mapping.
++        unsafe { base.cast::<u8>().add(0x44) }
++    }
++
++    pub(crate) fn start_cpu(&self) {
++        self.mmio
++            .as_view()
++            .relaxed()
++            .update(ASC_CPU_CONTROL, |r| r.with_const_cpu_run::<1>());
++    }
++}
++
+ /// Device resources for this GPU instance.
+ pub(crate) struct Resources<'drm> {
+     dev: ARef<platform::Device>,
+@@ -363,15 +392,6 @@ pub(crate) fn init_mmio(&self) -> Result {
+         Ok(())
+     }
+ 
+-    /// Start the ASC coprocessor CPU.
+-    pub(crate) fn start_cpu(pdev: &platform::Device<Core<'_>>) -> Result {
+-        let asc_req = pdev.io_request_by_name(c_str!("asc")).ok_or(EINVAL)?;
+-        let asc_mmio = asc_req.iomap_sized::<ASC_CTL_SIZE>()?;
+-        let asc_mmio = asc_mmio.as_view().relaxed();
+-        asc_mmio.update(ASC_CPU_CONTROL, |r| r.with_const_cpu_run::<1>());
+-        Ok(())
+-    }
+-
+     /// Get the GPU identification info from registers.
+     ///
+     /// See [`hw::GpuIdConfig`] for the result.
+-- 
+2.56.1
+
