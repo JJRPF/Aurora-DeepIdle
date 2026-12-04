@@ -7207,3 +7207,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Next, C103: that image + kernel #87. Pass -> push the review fix to #4313, then make it the default boot.
 
 - #4313: force-pushed `d87896540c36` over `19e136dff81e` (C102 covers it), body Tested line now `d87896540c36` on `efef6707019e`, "sleeps longer than 53 s" dropped from Not yet (C99), dry-run sentence corrected; reply to lucasvllima and the review bot (comment 7425779376).
+
+- C103 armed 17:19: boot-daily-b18b.bin (40c85e49) + kernel #87, one /OmarchyPort entry, flag a5.
