@@ -7159,3 +7159,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Same noise as C94/C96: `PS prores: resync after sleep failed: -5` per wake; Bluetooth `0x0c24/0x0c01/0x0c1a -110` timeouts after alternate wakes and `0x0c24 -112` at the next suspend entry (Bluetooth, not GPU; the -112 also in C95 without this commit).
 - Not run: pm_test=platform (hung this Mac in C97, with the GPU already dead). A refusal after the commit is not reachable from user space.
 - Boot config restored (flag 00, default_entry 3).
+
+### 2026-12-04: PR #4313 opened; C99 long sleep next
+- https://github.com/aurora-silicon/linux/pull/4313 from JJRPF/aurora-silicon-linux `fix/asahi-g14x-legacy-s2r` (`19e136dff81e`). JJRPF/linux is a fork of omacom/linux-aurora (other network), so the branch pushed there earlier can't carry the PR.
+- Owner's plan: a 4 h deep sleep (C99, harness/usbtest/c99-long-sleep.sh, on battery, Pi unplugged), its result added to #4313; then the default boot's sleep made the same as aurora/main (+#4313); then answer #4313's comments/reviews every 15-30 min.
