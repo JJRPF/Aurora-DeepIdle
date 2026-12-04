@@ -7189,3 +7189,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Two things changed from C98/C99 (pass): the boot image (port6 + main95 DTB -> Aura b18 + main efef67 DTBs) and the kernel (main 828abb -> efef67, whose sleep.c/suspend.c change is only #4245's deep veto, nothing registers one here; and the review fix, which only drops the dry-run early return). Also new: the first sleep ran ~40 s after boot, earlier than in any passing run.
 - Next, C101: same image and kernel, the test waits for 180 s of uptime (c98-legacy-gpu.sh MINUP). Pass -> early-boot race, b18 fine, go on to the default boot. Fail -> C102 with boot-test.bin.main95 to split image from kernel.
 - Logs: docs/postwake/c100-run.log, c100-dmesg-prevboot.txt.
+
+- C101 armed 16:38 from stock (old /OmarchyPort entry removed first; one entry, default 1, flag a5). PR #4313 got a bot review (6194681856) on the dry-run extern at 19e136: fixed by the unpushed d87896.
