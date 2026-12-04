@@ -7209,3 +7209,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - #4313: force-pushed `d87896540c36` over `19e136dff81e` (C102 covers it), body Tested line now `d87896540c36` on `efef6707019e`, "sleeps longer than 53 s" dropped from Not yet (C99), dry-run sentence corrected; reply to lucasvllima and the review bot (comment 7425779376).
 
 - C103 armed 17:19: boot-daily-b18b.bin (40c85e49) + kernel #87, one /OmarchyPort entry, flag a5.
+
+### C103 (2026-12-04 17:23): FAIL. Official Omarchy b18 m1n1 resets on the first deep sleep
+- boot-daily-b18b.bin (b18 `1.0.0b18-gbddf4541` + main's DTBs, no PSCI DT) + kernel #87, 180 s uptime wait: reset on T1's first 30 s sleep, back on stock at 17:24.
+- C102 (pass) differed only in the stage 2: port6 = aurora-silicon/aura#639 head `ae08762a` (T6020 S2R wake path: apcie power-off order, ANS power-enable, secondary RVBARs, HCR_EL2). #639 merged into aura main as `fd171828` on 12-02; Omarchy's b18 is built from `bddf454`, which isn't in aurora-silicon/aura, and evidently lacks it. So the shipped Omarchy Aura package can't wake a T6020 from deep sleep, though aurora-silicon's aura main can.
+- Built aurora-silicon/aura main `193dcca3` (`1.0.0b19-42-g193dcca3`; host clang, `RUSTC_BOOTSTRAP=1 make BUILDSTD=1 RELEASE=1 LD=ld.lld`, local `__popcountdi2` stub only) -> ~/Work/psci-test/boot-daily-auramain.bin `742fbd5ff732efd6`. C104 armed with it.
