@@ -1,0 +1,29 @@
+# Read by update-m1n1 (asahi-scripts) before it builds m1n1/boot.bin.
+#
+# update-m1n1 appends the device trees in the order its unquoted $DTBS glob
+# expands, and that order follows the locale of whoever runs it: pacman's
+# hook inherits the caller's. The C locale gives the same boot.bin however it
+# is rebuilt, which the boot check can then reproduce byte for byte.
+export LC_ALL=C
+
+# Package-owned device tree overlays under /usr/lib/omarchy-mac-boot/dtb-overlays
+# (dtb-overlays.sh). With none installed, DTBS keeps update-m1n1's default.
+if [ -r /usr/lib/omarchy-mac/boot/dtb-overlays.sh ]; then
+  . /usr/lib/omarchy-mac/boot/dtb-overlays.sh
+  dtb_overlays_update_m1n1 || :
+fi
+
+# --- GH-5 deep sleep default (Aurora-DeepIdle), 2026-12-04 ---
+# Keep boot.bin = aurora-silicon/aura main (has aura#639, the T6020 deep-sleep wake fix that Omarchy's
+# Aura b18 lacks) + U-Boot aurora12 + the device trees of the default kernel (7.3.0-port+ = linux main + #4313),
+# so a package update rebuilds the same image instead of one that resets on deep sleep.
+# After the overlay hook above (which adds nothing: no overlays are installed); this wins over it.
+# Undo: delete this block (backup in /var/lib/deepidle/update-m1n1.default.bak-*).
+if [ -s /usr/local/lib/deepidle/boot/m1n1.bin ] && [ -s /usr/local/lib/deepidle/boot/u-boot-nodtb.bin ] &&
+   [ -n "$(ls /usr/lib/modules/7.3.0-port+/dtbs/t6*.dtb 2>/dev/null)" ]; then
+  M1N1=/usr/local/lib/deepidle/boot/m1n1.bin
+  U_BOOT=/usr/local/lib/deepidle/boot/u-boot-nodtb.bin
+  # t6*/t81* as update-m1n1 does for a directory; never a stray *psci* build artifact (C100/C101)
+  DTBS=$(LC_ALL=C /bin/ls /usr/lib/modules/7.3.0-port+/dtbs/t6*.dtb /usr/lib/modules/7.3.0-port+/dtbs/t81*.dtb | grep -v psci | tr '\n' ' ')
+fi
+# --- GH-5 end ---
