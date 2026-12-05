@@ -25,7 +25,7 @@ put() { # put <src> <dst>: copy, flush, compare, then rename over the target
     cp "$1" "$2.new"; sync -f "$2.new"; [ "$(sha "$1")" = "$(sha "$2.new")" ] || { rm -f "$2.new"; die "copy of $1 does not match"; }
     mv -f "$2.new" "$2"; sync -f "$2"; [ "$(sha "$1")" = "$(sha "$2")" ] || die "$2 does not match after the rename"; }
 flag_get() { dd if=$NV bs=1 skip=$REG count=1 2>/dev/null | xxd -p; }
-flag_put() { printf "\\x$1" | dd of=$NV bs=1 seek=$REG count=1 conv=notrunc 2>/dev/null; [ "$(flag_get)" = "$1" ] || die "PMU flag did not take"; }
+flag_put() { printf "\\x$1" | dd of=$NV bs=1 seek=$REG count=1 conv=notrunc 2>/dev/null || true; [ "$(flag_get)" = "$1" ] || die "PMU flag did not take"; }
 is_loader() { [ -s $S/loader.sha256 ] && [ "$(sha $E/boot.bin)" = "$(cat $S/loader.sha256)" ]; }
 case "${1:-status}" in
 status)
