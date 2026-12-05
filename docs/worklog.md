@@ -7286,3 +7286,6 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - UKI 033d86dc (appledrm 4137bd710b9d). Owner watching: real deep sleep -> desktop back; refused sleep (pm_test=devices, deep) -> "warm-restarted after a refused sleep" on all three 13.5 DCPs, desktop back.
 - Opened aurora-silicon/linux#4411 (JJRPF:fix/dcp-13.5-s2r-warm-restart, `138350b25f41` on main `d0684a0604a0`, compiles clean there). Commented on #4313 (7431972998) linking it and asking to merge together or after; #4313 out of draft.
 - Deep is the default again: the s2idle tmpfiles entry moved to /var/lib/deepidle/deepidle-s2idle-default.conf.off; /sys/power/mem_sleep set to deep now.
+
+### Bluetooth PR #4414 (2026-12-05 00:05)
+- With the owner's OK: JJRPF:fix/bcm4377-no-rebind-during-post-sleep-boot, `278d6a87894e` on main `d0684a0604a0` (which now has #4269's s2idle power-loss path; the guard covers it too). Builds clean; tools/asahi bcm4377 completion/resume (63 controls)/sleep-config/suspend-notifier/id tests pass. Body says plainly that the new branch has not run on hardware (timeout not re-hit in 50+ wakes). Asked DJ on #4313 (7432054101) about the 27.2 stub upgrade and whether the 13.5 path is still wanted. PR polling stopped overnight at the owner's request.
