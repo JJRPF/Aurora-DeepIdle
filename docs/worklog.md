@@ -7368,3 +7368,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - HDMI audio BEFORE any sleep: fails. SIO runtime-suspends after boot and does not come back ("RTKit: endpoint discovery failed: -62", "firmware did not come back from runtime suspend"), dmaengine_slave_config -62, pw-play stuck; mic: not heard (x2). Last boot: first stream worked then SIO crashed. => SIO runtime-PM bug on kernel #87, independent of the DCP sleep work.
 - Deep sleep (panel-wake.sh): both screens back (owner confirmed); release/DEACTIVATE, restart, PS190, HBR3 775 ms; no DART/refusal warnings. connected:0 -> 1 blip still there (quiesce did not remove it).
 - Refused sleep (pm_test=devices) x2: aborted by the SIO: "AP idle not acknowledged: -62", sio_system_suspend returns -62 (last_failed_dev 39bc00000.sio). dcpext0/1 took the real refused path correctly (warm-restarted after a refused sleep, HDMI relinked 771/777 ms), both screens on. => once the SIO is wedged it blocks every system sleep. Reboot, refused test before any HDMI audio.
+
+## 2026-12-05 17:42 #4411 e29164bb pushed
+- Fresh boot (SIO untouched): refused sleep (pm_test=devices, deep): all three DCPs warm-restarted after a refused sleep, HDMI 4K mode set; both screens back (owner confirmed). Deep sleep passed at 16:59 on the same build.
+- Pushed e29164bb41d0 (fast-forward from 5710034a; tested diff identical). Reply to 6206191501: issuecomment 7447012229 (DARTs dark in suspend because dark_enter reads TCRs; park/unpark; -EBUSY + unwind; cold_stopped; quiesce kept but blip remains; host-test regex note; SIO issue flagged as separate). PR title/description updated to the T6020-only layout version.
+- Next: SIO runtime-PM / HDMI audio investigation (separate issue); connected:0->1 blip.
