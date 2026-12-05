@@ -1,0 +1,71 @@
+From 0fb6eec49332521d38bfc40ecd55047c3aa493ba Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 18:45:41 -0500
+Subject: [PATCH] dmaengine: apple-sio: don't let a crashed SIO hold up system
+ sleep
+
+A crashed SIO firmware runs nothing and moves no data, yet runtime and
+system suspend still ask it to idle. The message can't be sent ("Device
+is crashed"), so sio_suspend() returns -22 and every system sleep is
+refused until the next boot:
+
+  apple-sio 39bc00000.sio: RTKit: Device is crashed, cannot send message
+  apple-sio 39bc00000.sio: firmware did not stop for runtime suspend: -22
+  apple-sio 39bc00000.sio: PM: dpm_run_callback(): sio_system_suspend [apple_sio] returns -22
+
+Close admission when the firmware crashes, skip the stop in
+sio_suspend() and sio_suspend_late(), and don't try to restart it in
+sio_resume(). Nothing restarts a crashed SIO, so it stays down until
+the next boot, as it does now, without holding the system up.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ drivers/dma/apple-sio.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/drivers/dma/apple-sio.c b/drivers/dma/apple-sio.c
+index 81a7ee1da122..fdc0180ba7b2 100644
+--- a/drivers/dma/apple-sio.c
++++ b/drivers/dma/apple-sio.c
+@@ -2198,6 +2198,8 @@ static void sio_rtk_crashed(void *cookie, const void *crashlog, size_t crashlog_
+ 	struct sio_data *sio = cookie;
+ 
+ 	dev_err(sio->dev, "SIO down (crashed)");
++	/* Nothing restarts it: admit no more work, and let sleep skip it. */
++	WRITE_ONCE(sio->rtk_unavailable, true);
+ }
+ 
+ /* The old accounting: a report is the current transfer's. */
+@@ -3195,6 +3197,9 @@ static __maybe_unused int sio_suspend(struct device *dev)
+ 		return 0;
+ 	if (READ_ONCE(sio->removing))
+ 		return -EBUSY;
++	/* A crashed firmware runs nothing and moves no data: nothing to stop. */
++	if (apple_rtkit_is_crashed(sio->rtk))
++		return 0;
+ 
+ 	for (i = 0; i < sio->nchannels; i++) {
+ 		if (sio_chan_busy(&sio->channels[i]))
+@@ -3228,6 +3233,9 @@ static __maybe_unused int sio_resume(struct device *dev)
+ 
+ 	if (!READ_ONCE(sio->rpm_stopped) && !READ_ONCE(sio->rtk_unavailable))
+ 		return 0;
++	/* Not restarted after a crash: it stays down, as sio_suspend() left it. */
++	if (apple_rtkit_is_crashed(sio->rtk))
++		return 0;
+ 
+ 	/*
+ 	 * A sibling domain (for example SPI or audio) can keep SIO's shared
+@@ -3277,6 +3285,9 @@ static __maybe_unused int sio_suspend_late(struct device *dev)
+ 
+ 	if (!pm_suspend_via_firmware() || sio->asleep || sio->rpm_stopped)
+ 		return 0;
++	/* A crashed firmware must not hold the system up: it stays down. */
++	if (apple_rtkit_is_crashed(sio->rtk))
++		return 0;
+ 
+ 	for (i = 0; i < sio->nchannels; i++) {
+ 		if (sio_chan_busy(&sio->channels[i])) {
+-- 
+2.56.1
+

@@ -1,0 +1,87 @@
+From 440308760f294c7e3bbc515496571150f4194ec0 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 18:46:12 -0500
+Subject: [PATCH] sio: an M1 or M2 takes the M1/M2 tables wherever iBoot remaps
+ its firmware
+
+9fd0d63e chose the SIO table layout from where iBoot remapped the
+firmware: low (0x200000) on M1 and M2, 1 TiB from the M4 generation on.
+An M2 under a newer iBoot remaps high too: the J414s (T6020) on system
+firmware 27.2 with a 13.5 OS has its SIO segments at 0x10000000000. It
+then got the T6041 tables, but its firmware is still the M2 one, which
+reports protocol 9 and takes the earlier layout. Given 36-byte shim
+records and nine device types, it crashes at its first DMA channel
+configuration, a write fault in the shim registers:
+
+  apple-sio 39bc00000.sio: RTKit: co-processor has crashed
+  ESR    = 0x96000044
+  FAR    = 0xffffffff00029014
+
+The last message before it is CONFIGURE for the HDMI audio channel
+(0x66), so HDMI audio never plays.
+
+Keep the table address from the remap (past the segments when high),
+but take the layout from the chip: an M1 or M2 gets the earlier tables
+and the T6030 list for protocol 10, as on a low window, and the
+high-window layout stays for the chips it was measured on.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ src/sio.c | 27 ++++++++++++++++++++++++++-
+ 1 file changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/src/sio.c b/src/sio.c
+index 13a75ace..db74b1c8 100644
+--- a/src/sio.c
++++ b/src/sio.c
+@@ -239,6 +239,9 @@ static struct copy_rule copy_rules_t6041[] = {
+  * - from the M4 generation on (T6040/T6041, T8140, T6050; the T8132 and T8152 ADTs too) they sit
+  *   at 1 TiB (remap 0x10000000000), where 0x30000 is outside the space, so the tables go on the
+  *   first 16K page past the segments, in the T6041 layout.
++ * An M1 or M2 under a newer iBoot (the J414s, T6020, on system firmware 27.2 with a 13.5 OS) has
++ * its segments at 1 TiB too, so the tables go past them, but its firmware is still the M1/M2 one:
++ * it takes the earlier layout, or T6030's for protocol 10 (sio_m1_m2()).
+  * Returns 1 for segments above 4 GiB, 0 for low or no segments and -1 for a malformed property,
+  * with the end of the highest segment in *end.
+  */
+@@ -274,6 +277,28 @@ static int sio_segments_high(int node, u64 *end)
+  * the first 16K page past them when iBoot remapped them into the high window. T6030's firmware
+  * takes them at 0x30000 (7e7981d2, measured on that SoC), so it keeps that address.
+  */
++/*
++ * The table layout follows the firmware, which follows the chip: an M1 or M2 runs the M1/M2 SIO
++ * firmware wherever iBoot remaps it. Given the T6041 tables, its protocol-9 firmware crashes at
++ * its first DMA channel configuration (a write fault in the shim registers).
++ */
++static bool sio_m1_m2(void)
++{
++    switch (chip_id) {
++        case T8103:
++        case T8112:
++        case T6000:
++        case T6001:
++        case T6002:
++        case T6020:
++        case T6021:
++        case T6022:
++            return true;
++        default:
++            return false;
++    }
++}
++
+ static int sio_iova_base(int high, u64 end, u64 *base)
+ {
+     if (!high || chip_id == T6030) {
+@@ -443,7 +468,7 @@ struct sio_data *sio_setup_fwdata(const char *adt_path)
+         rules = copy_rules_v10;
+         nrules = ARRAY_SIZE(copy_rules_v10);
+         layout = "T6030";
+-    } else if (high) {
++    } else if (high && !sio_m1_m2()) {
+         rules = copy_rules_t6041;
+         nrules = ARRAY_SIZE(copy_rules_t6041);
+         layout = "high-window";
+-- 
+2.56.1
+
