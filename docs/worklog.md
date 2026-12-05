@@ -7333,3 +7333,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Cause: dcp_hdmi_suspend() keeps the DPTX link of an attached display (the firmware normally runs through sleep), so dptxport[0].connected was still true after the 13.5 restart and dcp_dptx_connect() returned early: no DPTX connect for the new firmware instance.
 - Fix: clear dptxport[0/1].connected under hpd_mutex before the reconnect. Also Ryan's remaining review 6205794748 items: iomfb_wait_channels_idle() before A500 and before idle; device_set_wakeup_path() on 13.5 suspend success; on restart failure apple_rtkit_mailbox_off() + clear RUN.
 - #4411 branch 48144043d388 (unpushed), linux-port 1f2ad2eff502, appledrm ab720b70, UKI 04e050ea (default 1). Host tests dcp 144/144, s2r 22/22, sleep 66/66; W=1 clean. Patch: patches/linux-port/dcp-13.5-s2r/0004.
+
+## 2026-12-05 16:08 #4411 HDMI test 3 (UKI 04e050ea)
+- HDMI desktop at boot (owner confirmed). Deep sleep: internal back; HDMI still connected:0 (prepareLink 0xe00002d7, setmode failed).
+- Dynamic debug (dptxep.c, afk.c, dcp_dptx_connect_raw) on a second deep sleep: the stale-connected fix works (connect ran, connected=0), the AFK services survive the warm restart (DPTXRemotePort calls 12/11/6 ok, DPTX connect target 0x8030), but "no link configuration on port 0, HPD is the converter's": the link never trains. Boot shows "HDMI: forwarding converter service requests (HBR3 link)" at this point.
+- Cause: this dcpext has fixed_phy (dp-phy ATC PHY); the 27.x restart (dcp_s2r_restart_done) calls dcp_fabric_hdmi_reinit() (pwren GPIOs, PHY safe -> DP state C, crossbar reselect) before the reconnect; the 13.5 resume did not.
+- Fix: same block as dcp_s2r_restart_done before the reconnect. #4411 branch bc947a41d778 (unpushed), linux-port ef3645f85f1e, appledrm 5dc334df, UKI a55df8bb (default 1). Host tests dcp 144, s2r 22, sleep 66 pass; W=1 clean. Patch 0005.
