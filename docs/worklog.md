@@ -7373,3 +7373,10 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Fresh boot (SIO untouched): refused sleep (pm_test=devices, deep): all three DCPs warm-restarted after a refused sleep, HDMI 4K mode set; both screens back (owner confirmed). Deep sleep passed at 16:59 on the same build.
 - Pushed e29164bb41d0 (fast-forward from 5710034a; tested diff identical). Reply to 6206191501: issuecomment 7447012229 (DARTs dark in suspend because dark_enter reads TCRs; park/unpark; -EBUSY + unwind; cold_stopped; quiesce kept but blip remains; host-test regex note; SIO issue flagged as separate). PR title/description updated to the T6020-only layout version.
 - Next: SIO runtime-PM / HDMI audio investigation (separate issue); connected:0->1 blip.
+
+## 2026-12-05 evening: #4411 approved; #4313 review answered; SIO root cause
+
+- #4411: Ryan APPROVED at e29164bb41d0 (6206640237), pending CI and a non-T6020 row. Replied 7447114413 (T6020 row link; asked lucasvllima for a J493 run).
+- #4313: replied to Ryan's review 6204885852 (7447059832): all three gpu.rs points accepted, fix plan given. Code fix still to do in ~/Work/src/pr4313-merge.
+- SIO (HDMI audio broken, wedged SIO blocks sleep): T6020 SIO uses the generic descriptor, so runtime PM is on. Its domain sio_cpu sits in PMGR ps-east (0x290280000), not in the sleep node's "ps" (0x28e080000). apple_sleep_engine_reset() only takes domains under "ps" when apple_sleep is bound, so it returns -ENODEV, sio_resume() ignores that and runtime resume times out (-62). Reproduced on demand: power/control=on -> "endpoint discovery failed: -62".
+- Same bug as T6040's #4514, fixed by merged #4521 (3586f8c5436c, PMGR fallback). Not in linux-port; applies cleanly. Next: carry it, rebuild, reboot, retest HDMI audio and sleep.
