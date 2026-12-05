@@ -7416,3 +7416,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - SIO crashed on purpose (hdmi-audio-check.sh, same FAR); pw-play now exits 0 instead of hanging (admission closed at the crash). The sleep driver logged "39bc00000.sio crashed: later sleeps take the deep path".
 - Refused sleep (pm_test=devices): passed; DCPs warm-restarted after a refused sleep, GPU kept running, SCREENS OK. Deep sleep: boot object 0 -> 1, GPU restarted warm, SCREENS OK. suspend_stats 2/0. Before the fix both were refused with sio_system_suspend -22.
 - Remaining: the stream crash itself, fixed by the loader change (boot-sio-m2.bin 2b7dbbf1), waiting for the owner's OK to install without a one-shot fallback.
+
+- PR watch 19:00: #4313 Ryan APPROVED the code at 8e5c15c9 (6206810405; rows + ordering with #4411 remain gates). lucasvllima J493 (T8112) rows at 8e5c15c9 + e29164bb on both PRs (internal only, then + USB-C display): refused/dry-run paths clean, zero 13.5 S2R lines. Replies: #4313 7447946783 (both rows linked), #4411 7447946943.
