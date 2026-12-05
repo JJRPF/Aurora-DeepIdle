@@ -7249,3 +7249,6 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - bt-race.sh N=10 (one class write per wake): 10/10 wakes kept hci0; 10 firmware reboots, 0 tx timeouts, 0 rebinds.
 - harness/usbtest/bt-race2.sh N=10 (ten class writes over the first 3 s): 10/10 kept hci0; 0 tx timeouts.
 - Result: no regression (20/20), but the timeout path the fix changes was not hit. The race reproduced only in the first session after the C104 boot (2 of 4 wakes, uptime ~820-850 s) and not in the 46 wakes since, on either module. mgmt commands probably wait on hci_req_sync_lock during the reboot, so whatever sent the timed-out 0x0c24 then was likely already queued when the wake began. The patched module stays installed (it changes nothing unless a command times out during the post-sleep boot); watch the journal for "not rebinding".
+
+### #4313 forward-merge (2026-12-04 20:10)
+- RyanTheTide asked for a normal merge of main (driver.rs conflict). Merged aurora/main f02bd68a08cb as ca44ae553d23 (resolution: keep the legacy backend prepare; the remaining refusal gets main's dev_warn). #4207's GPU firmware-compat gate only covers T8103/T8112 (gpu_np), not T6020. Full LLVM build clean (13 min). Pushed fast-forward; PR MERGEABLE. Daily boot unchanged (still #87 + bcm4377 fix).
