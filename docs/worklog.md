@@ -7393,3 +7393,10 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - hdmi-audio-check.sh: SIO crashed on the first stream, same signature as on #87: ESR 0x96000044 (write, translation fault), FAR 0xffffffff00029014, PC 0x556c, x08 0xffffffff00004000. Tone not heard, pw-play stuck. Separate bug from #4521.
 - Refused sleep (pm_test=devices, deep) with the crashed SIO: GPU "sleep refused before the commit; GPU firmware kept running" (new #4313 path OK), all three 13.5 DCPs warm-restarted after a refused sleep, owner confirmed both screens. Sleep aborted by the SIO: "Device is crashed, cannot send message", sio_system_suspend -22 (last_failed_dev 39bc00000.sio). A crashed SIO still blocks every sleep: a likely small apple-sio fix (skip the stop when RTKit is crashed).
 - Next: reboot (fresh SIO), deep + refused sleep before any audio for the #4313 row; then the SIO stream crash.
+
+## 2026-12-05 18:31 boot #90 (fresh SIO): #4313 + #4411 row posted
+
+- New harness/usbtest/screens-check.sh: DRM enabled/DPMS, Hyprland, eDP backlight, no DCP timeouts since a dmesg line, and the HDMI monitor's own DDC/CI power mode (VCP D6 = 0x01). The owner asked not to be asked each time.
+- Deep sleep (panel-wake.sh, 20 s): GPU restarted warm (real true, idle 2520 us), all three 13.5 DCPs idled/stopped/power-cycled/warm-restarted, boot object resumes 0 -> 1, SCREENS OK. Refused (pm_test=devices): GPU kept running (refused before the commit), DCPs warm-restarted after a refused sleep, SCREENS OK. suspend_stats 2/0, wlan0 up, BT powered.
+- Row posted on #4313: 7447650013.
+- Next: SIO stream crash (FAR 0xffffffff00029014) and crashed SIO blocking sleep.
