@@ -1,4 +1,4 @@
-From da89bc8d37e2cbc0fb8c9d87e4f0c5333e85a081 Mon Sep 17 00:00:00 2001
+From 4137bd710b9d123f3bd287ac6f51f7b321d8fa74 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Fri, 4 Dec 2026 21:09:11 -0500
 Subject: [PATCH] drm: apple: warm-restart the internal 13.5 DCP after a deep
@@ -19,13 +19,14 @@ Do what macOS does on this firmware: put the AP link to sleep (A500),
 idle the firmware and stop its CPU with its buffers kept, and at resume,
 before the display subsystem powers the panel on, power-cycle the
 coprocessor's block and warm-restart the firmware. A sleep refused
-before the commit wakes the firmware where it is.
+before the commit gets the same restart: an idled firmware doesn't wake
+where it is, even with its power kept.
 
 Signed-off-by: Justin Pfister <git@jjrpf.com>
 ---
  drivers/gpu/drm/apple/dcp-internal.h |   2 +
- drivers/gpu/drm/apple/dcp.c          | 214 +++++++++++++++++++++++++++
- 2 files changed, 216 insertions(+)
+ drivers/gpu/drm/apple/dcp.c          | 208 +++++++++++++++++++++++++++
+ 2 files changed, 210 insertions(+)
 
 diff --git a/drivers/gpu/drm/apple/dcp-internal.h b/drivers/gpu/drm/apple/dcp-internal.h
 index 81cf7a5545e3..f7092b1db64d 100644
@@ -41,10 +42,10 @@ index 81cf7a5545e3..f7092b1db64d 100644
  	bool commit_stop_armed;
  	/*
 diff --git a/drivers/gpu/drm/apple/dcp.c b/drivers/gpu/drm/apple/dcp.c
-index 567e80e6d26f..b54ce04b96b2 100644
+index 567e80e6d26f..d7dd8d3d5b05 100644
 --- a/drivers/gpu/drm/apple/dcp.c
 +++ b/drivers/gpu/drm/apple/dcp.c
-@@ -13321,6 +13321,214 @@ bool dcp_sleep_keeps_firmware(struct device *dev)
+@@ -13321,6 +13321,208 @@ bool dcp_sleep_keeps_firmware(struct device *dev)
  }
  EXPORT_SYMBOL_GPL(dcp_sleep_keeps_firmware);
  
@@ -227,17 +228,10 @@ index 567e80e6d26f..b54ce04b96b2 100644
 +	int ret;
 +
 +	dcp->s2r_13_5_stopped = false;
-+	if (!pm_resume_via_firmware()) {
-+		/* Refused before the commit: the firmware kept its power. */
-+		ret = apple_rtkit_sleep_return(dcp->rtk, ctl);
-+		if (ret == -EAGAIN)
-+			ret = apple_rtkit_wake(dcp->rtk);
-+		dev_info(dcp->dev, "13.5 S2R: woken after a refused sleep (%d)\n", ret);
-+		if (ret)
-+			WRITE_ONCE(dcp->crashed, true);
-+		return 0;
-+	}
-+
++	/*
++	 * An idled firmware doesn't wake where it is, even when a refused sleep kept its
++	 * power: both ways it is power-cycled and warm-restarted.
++	 */
 +	dcp_s2r_13_5_cycle(dcp);
 +	WRITE_ONCE(dcp->crashed, false);
 +	apple_rtkit_set_oslog_echo(dcp->rtk, true);
@@ -252,14 +246,15 @@ index 567e80e6d26f..b54ce04b96b2 100644
 +		WRITE_ONCE(dcp->crashed, true);
 +		return 0;
 +	}
-+	dev_info(dcp->dev, "13.5 S2R: firmware warm-restarted\n");
++	dev_info(dcp->dev, "13.5 S2R: firmware warm-restarted%s\n",
++		 pm_resume_via_firmware() ? "" : " after a refused sleep");
 +	return 0;
 +}
 +
  static int dcp_platform_suspend(struct device *dev)
  {
  	struct apple_dcp *dcp = dev_get_drvdata(dev);
-@@ -13557,6 +13765,9 @@ static int dcp_platform_suspend(struct device *dev)
+@@ -13557,6 +13759,9 @@ static int dcp_platform_suspend(struct device *dev)
  		 */
  		dcp_hdmi_suspend(dcp);
  	}
@@ -269,7 +264,7 @@ index 567e80e6d26f..b54ce04b96b2 100644
  	/*
  	 * Set the device as a wakeup device, which forces its power
  	 * domains to stay on. We need this as we do not support full
-@@ -13601,6 +13812,9 @@ static int dcp_platform_resume(struct device *dev)
+@@ -13601,6 +13806,9 @@ static int dcp_platform_resume(struct device *dev)
  	if (dcp_v27_early_held(dcp))
  		return dcp_v27_early_resume(dcp);
  
