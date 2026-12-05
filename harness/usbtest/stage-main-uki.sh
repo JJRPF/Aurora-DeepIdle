@@ -1,7 +1,9 @@
 #!/bin/bash
 # GH-5: rebuild the default UKI (/EFI/Linux/omarchy_linux-aurora-main.efi, limine /OmarchyAurora) around
 # the SAME kernel and cmdline it has now, with a fresh initramfs from the installed modules
-# (to pick up a new appledrm.ko). Never takes the kernel from the build tree (that Image is a later build).
+# (to pick up a new appledrm.ko). Never takes the kernel from the build tree (that Image is a later build),
+# unless KIMAGE=<Image> names a new kernel on purpose (then install its modules first: the initramfs and
+# the appledrm check use /lib/modules).
 #   sudo bash stage-main-uki.sh build     build + verify in /var/lib/deepidle/uki-build/<stamp>, ESP untouched
 #   sudo bash stage-main-uki.sh install   install the last verified build (backup of the live UKI kept first)
 #   sudo bash stage-main-uki.sh rollback  put the backed-up UKI and its hash back
@@ -19,7 +21,7 @@ case "${1:-}" in
 build)
 	D=$B/$(date +%Y%m%d-%H%M%S); mkdir -p $D
 	[ "$(b2sum $OUT | cut -d' ' -f1)" = "$(hash_in_conf)" ] || die "live UKI does not match limine's hash"
-	objcopy -O binary --only-section=.linux "$OUT" $D/Image
+	if [ -n "${KIMAGE:-}" ]; then cp "$KIMAGE" $D/Image; else objcopy -O binary --only-section=.linux "$OUT" $D/Image; fi
 	objcopy -O binary --only-section=.cmdline "$OUT" $D/cmdline.raw
 	tr -d '\0' < $D/cmdline.raw | sed 's/[[:space:]]*$//' > $D/cmdline
 	[ -s $D/Image ] || die "no kernel in the live UKI"
