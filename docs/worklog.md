@@ -7302,3 +7302,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - #4411: aurora-silicon-review bot CHANGES_REQUESTED: A500 completion is on the stack; a late ACK after the 2 s timeout can complete a dead stack object. Valid. Also needs a hardware row naming head 138350b2.
 - #4313: Ryan: the 3 CI failures come from the old base; forward-merge onto current main should clear them. DJ hasn't answered the 27.2 question.
 - No overnight sleep: an "Omarchy Headless Mode" inhibitor (sleep:idle:handle-lid-switch) started 00:34:57 and is still active. The boot hook is off, so it was turned on by hand.
+
+### #4313 forward-merge; #4411 review fix (2026-12-05 10:00)
+- #4313: merged aurora/main `fcb9709c1019` into the branch (clean), `--only sleep` 70/70, pushed as `d88645f94466` (no force). CI reruns.
+- #4411: A500 completion moved from the stack into struct apple_dcp (`s2r_13_5_a500_done`, init at probe, reinit per call). `0ef60a8027d5` (linux-port `2dd0b0168937`). W=1 clean; host tests dcp 144/144, s2r 22/22, sleep 66/66. Replied 7439982028; hardware row for the new head still owed.
+- Not installed on this Mac yet: appledrm is in the UKI initramfs, so it needs a module build + UKI rebuild (careful ESP procedure).
