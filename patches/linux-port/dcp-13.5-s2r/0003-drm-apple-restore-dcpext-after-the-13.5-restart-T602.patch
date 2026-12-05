@@ -1,4 +1,4 @@
-From 380aca87848d8801702f82da731e7b138f469e12 Mon Sep 17 00:00:00 2001
+From 36cd0433a5ead464a8bdfcf2140c07797f6b3407 Mon Sep 17 00:00:00 2001
 From: Justin Pfister <git@jjrpf.com>
 Date: Sat, 5 Dec 2026 15:45:29 -0500
 Subject: [PATCH] drm: apple: restore dcpext after the 13.5 restart, T6020 only
@@ -24,11 +24,11 @@ Review follow-ups for the 13.5 deep-sleep restart:
 
 Signed-off-by: Justin Pfister <git@jjrpf.com>
 ---
- drivers/gpu/drm/apple/dcp.c | 197 ++++++++++++++++--------------------
- 1 file changed, 90 insertions(+), 107 deletions(-)
+ drivers/gpu/drm/apple/dcp.c | 205 +++++++++++++++++-------------------
+ 1 file changed, 98 insertions(+), 107 deletions(-)
 
 diff --git a/drivers/gpu/drm/apple/dcp.c b/drivers/gpu/drm/apple/dcp.c
-index b4ff70f096c9..30416bbf5103 100644
+index b4ff70f096c9..c53f2eb23671 100644
 --- a/drivers/gpu/drm/apple/dcp.c
 +++ b/drivers/gpu/drm/apple/dcp.c
 @@ -13323,7 +13323,21 @@ bool dcp_sleep_keeps_firmware(struct device *dev)
@@ -289,7 +289,7 @@ index b4ff70f096c9..30416bbf5103 100644
  }
  
  static int dcp_platform_suspend(struct device *dev)
-@@ -13813,8 +13787,16 @@ static int dcp_platform_resume(struct device *dev)
+@@ -13813,8 +13787,24 @@ static int dcp_platform_resume(struct device *dev)
  	if (dcp_v27_early_held(dcp))
  		return dcp_v27_early_resume(dcp);
  
@@ -298,6 +298,14 @@ index b4ff70f096c9..30416bbf5103 100644
 +	if (dcp->s2r_13_5_stopped) {
 +		if (!dcp_s2r_13_5_resume(dcp))
 +			return 0;
++		/*
++		 * A restarted firmware has no DPTX link: connect a fixed HDMI output
++		 * again before the display subsystem powers it on, as after the 27.x
++		 * restart (dcp_s2r_restart()). Without it the plug's prepareLink()
++		 * fails and the monitor reports unplugged.
++		 */
++		if (dcp->hw.external_processor)
++			dcp_fixed_hdmi_reconnect(dcp, false);
 +		/*
 +		 * The suspend took the same steps before its stop as for a sleep the
 +		 * firmware runs through (Type-C work, the HDMI HPD IRQ, AV): undo them
@@ -308,7 +316,7 @@ index b4ff70f096c9..30416bbf5103 100644
  
  	if (dcp_commit_stop_disarm(dcp)) {
  		dev_warn(dev, "display coprocessor stopped by the sleep's commit; panel stays off until reboot\n");
-@@ -13855,6 +13837,7 @@ static int dcp_platform_resume(struct device *dev)
+@@ -13855,6 +13845,7 @@ static int dcp_platform_resume(struct device *dev)
  		dev_dbg(dev, "native26 resumed retained firmware; discovery waits for PM complete\n");
  		return 0;
  	}
