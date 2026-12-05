@@ -7281,3 +7281,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Fix (amended into 4137bd710b9d): the refused path gets the same power cycle + warm restart as a real sleep; the log says "after a refused sleep".
 - **Mistake while installing:** the scratchpad (with the extracted kernel/cmdline) had been cleared by the reboot; the UKI build failed but my chained command went on, deleted the ESP UKI and wrote an empty hash into limine.conf. Caught right after: restored /var/lib/deepidle/esp-backup/omarchy_linux-aurora-main.efi.9cf03467 and its hash, then rebuilt step by step with checks (each step must succeed before the ESP is touched). New UKI b2 033d86dc (previous kept as .9cf03467). Rule from now on: extract into a fresh dir, verify kernel/cmdline/initramfs/hash before any rm on the ESP.
 - Next: reboot (screen black from the refused test), then one real deep sleep and one refused (pm_test=devices) with the owner watching.
+
+### Display fix v2 passes; PR #4411; #4313 ready; deep default back (2026-12-04 23:00-23:45)
+- UKI 033d86dc (appledrm 4137bd710b9d). Owner watching: real deep sleep -> desktop back; refused sleep (pm_test=devices, deep) -> "warm-restarted after a refused sleep" on all three 13.5 DCPs, desktop back.
+- Opened aurora-silicon/linux#4411 (JJRPF:fix/dcp-13.5-s2r-warm-restart, `138350b25f41` on main `d0684a0604a0`, compiles clean there). Commented on #4313 (7431972998) linking it and asking to merge together or after; #4313 out of draft.
+- Deep is the default again: the s2idle tmpfiles entry moved to /var/lib/deepidle/deepidle-s2idle-default.conf.off; /sys/power/mem_sleep set to deep now.
