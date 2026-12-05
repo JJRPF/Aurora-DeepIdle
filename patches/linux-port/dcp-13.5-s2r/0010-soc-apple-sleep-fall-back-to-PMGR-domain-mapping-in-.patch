@@ -1,0 +1,280 @@
+From add4ae520b83fad9b6cffce3f1051b25783d5f6e Mon Sep 17 00:00:00 2001
+From: Ryan Murray <ryan@aurorasilicon.org>
+Date: Sat, 5 Dec 2026 23:41:33 +1100
+Subject: [PATCH 10/11] soc: apple: sleep: fall back to PMGR domain mapping in
+ apple_sleep_engine_reset
+
+When apple_sleep is bound, apple_sleep_engine_reset() only looked up power
+domains through sleep_ps_domain() (which matches the sleep node's "ps"
+reg-name) and skipped the sleep_map_pmgr_domain() fallback. On T6040
+(M4 Pro, J616s), apple_sleep is bound via apple,t6040-sleep, whose SOC-East
+PMGR window is named "soc-east" rather than "ps". sleep_ps_domain()
+therefore returned false for ps_sio_cpu, apple_sleep_engine_reset()
+returned -ENODEV without resetting ps_sio_cpu, and sio_resume() hit RTKit
+endpoint discovery timeouts (-62) whenever the SIO power domain stayed on
+across runtime suspend.
+
+Extract sleep_engine_reset_domain() so apple_sleep_engine_reset() reuses
+apple_sleep's "ps" mapping only when s->ps is mapped and matches the
+domain's PMGR parent, and otherwise falls back to sleep_map_pmgr_domain().
+This also guards against a NULL s->ps on profiles that do not populate it.
+
+Extend tools/asahi/sio-engine-reset-tests.py to compile and exercise
+sleep_engine_reset_domain() across all five resolution paths plus two
+negative-control mutations.
+
+Refs #4514
+Signed-off-by: Ryan Murray <ryan@aurorasilicon.org>
+(cherry picked from commit 3586f8c5436c74a5773193a2b0f72a55e7934a7a)
+---
+ drivers/soc/apple/sleep.c             |  33 ++++--
+ tools/asahi/sio-engine-reset-tests.py | 149 ++++++++++++++++++++++++--
+ 2 files changed, 163 insertions(+), 19 deletions(-)
+
+diff --git a/drivers/soc/apple/sleep.c b/drivers/soc/apple/sleep.c
+index 09d7fbb9f9e4..74e4678c5d58 100644
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -3509,7 +3509,7 @@ static bool sleep_ps_domain(struct apple_sleep *s, struct device_node *pd, u32 *
+ 	return ours;
+ }
+ 
+-/* Map a PMGR power-state word directly when apple_sleep is not bound on this board. */
++/* Map a PMGR power-state word directly when apple_sleep does not already map it as "ps". */
+ static void __iomem *sleep_map_pmgr_domain(struct device_node *pd, void __iomem **map)
+ {
+ 	struct device_node *parent;
+@@ -3543,6 +3543,24 @@ static void __iomem *sleep_map_pmgr_domain(struct device_node *pd, void __iomem
+ 	return base + offset;
+ }
+ 
++/*
++ * Resolve one power domain's PMGR register for standalone engine reset: reuse
++ * apple_sleep's "ps" mapping when it owns that PMGR block, and otherwise map
++ * the domain's parent PMGR directly (for example when apple_sleep is unbound,
++ * maps no "ps" region, or the domain sits on a separate PMGR block).
++ */
++static void __iomem *sleep_engine_reset_domain(struct apple_sleep *s,
++					       struct device_node *pd,
++					       void __iomem **map)
++{
++	u32 val;
++
++	if (s && s->ps && sleep_ps_domain(s, pd, &val))
++		return sleep_power_reg(s, val);
++
++	return sleep_map_pmgr_domain(pd, map);
++}
++
+ /* The @index-th DART in @np's iommus, a reference held, or NULL past the last. */
+ static struct device *sleep_iommus_dart(struct device_node *np, int index)
+ {
+@@ -3572,17 +3590,10 @@ int apple_sleep_engine_reset(struct device *dev)
+ 		return -EOPNOTSUPP; /* T6050 has no standalone engine reset here. */
+ 	of_for_each_phandle(&it, err, dev->of_node, "power-domains", NULL, 0) {
+ 		void __iomem *map = NULL;
+-		void __iomem *reg;
++		void __iomem *reg = sleep_engine_reset_domain(s, it.node, &map);
+ 
+-		if (s) {
+-			if (!sleep_ps_domain(s, it.node, &val))
+-				continue;
+-			reg = sleep_power_reg(s, val);
+-		} else {
+-			reg = sleep_map_pmgr_domain(it.node, &map);
+-			if (!reg)
+-				continue;
+-		}
++		if (!reg)
++			continue;
+ 		if (n == ENGINE_RESET_PS) {
+ 			if (map)
+ 				iounmap(map);
+diff --git a/tools/asahi/sio-engine-reset-tests.py b/tools/asahi/sio-engine-reset-tests.py
+index db36d8840787..967741e333be 100644
+--- a/tools/asahi/sio-engine-reset-tests.py
++++ b/tools/asahi/sio-engine-reset-tests.py
+@@ -14,6 +14,7 @@ SOURCE = Path(__file__).resolve().parents[2] / "drivers/soc/apple/sleep.c"
+ HARNESS = r"""
+ #include <assert.h>
+ #include <errno.h>
++#include <stdbool.h>
+ #include <stdint.h>
+ #include <stdio.h>
+ 
+@@ -56,6 +57,101 @@ static void writel(u32 value, u32 *reg)
+ 
+ /* FUNCTIONS */
+ 
++struct apple_sleep { void *ps; };
++struct device_node { unsigned int id; };
++
++static unsigned int ps_domain_calls, map_pmgr_calls;
++static bool ps_domain_match;
++static u32 ps_domain_offset;
++static u32 ps_backing[4];
++static u32 mapped_backing[4];
++
++static bool sleep_ps_domain(struct apple_sleep *s, struct device_node *pd, u32 *offset)
++{
++	(void)s;
++	(void)pd;
++	ps_domain_calls++;
++	if (!ps_domain_match)
++		return false;
++	*offset = ps_domain_offset;
++	return true;
++}
++
++static void *sleep_power_reg(struct apple_sleep *s, u32 word)
++{
++	assert(s->ps != NULL);
++	return (uint8_t *)s->ps + word;
++}
++
++static void *sleep_map_pmgr_domain(struct device_node *pd, void **map)
++{
++	map_pmgr_calls++;
++	if (!pd || !pd->id)
++		return NULL;
++	*map = mapped_backing;
++	return &mapped_backing[1];
++}
++
++/* DOMAIN_RESOLVER */
++
++static void test_domain_resolution(void)
++{
++	struct apple_sleep s = { .ps = ps_backing };
++	struct device_node pd = { .id = 1 };
++	struct device_node invalid_pd = { .id = 0 };
++	void *map;
++	void *reg;
++
++	/* 1. Bound apple_sleep with matching "ps" reuses s->ps without ioremap. */
++	ps_domain_calls = map_pmgr_calls = 0;
++	ps_domain_match = true;
++	ps_domain_offset = sizeof(u32);
++	map = NULL;
++	reg = sleep_engine_reset_domain(&s, &pd, &map);
++	assert(reg == &ps_backing[1]);
++	assert(map == NULL);
++	assert(ps_domain_calls == 1 && map_pmgr_calls == 0);
++
++	/*
++	 * 2. Bound apple_sleep without a matching "ps" reg-name (e.g. T6040
++	 *    soc-east PMGR) falls back to direct PMGR domain mapping.
++	 */
++	ps_domain_calls = map_pmgr_calls = 0;
++	ps_domain_match = false;
++	map = NULL;
++	reg = sleep_engine_reset_domain(&s, &pd, &map);
++	assert(reg == &mapped_backing[1]);
++	assert(map == mapped_backing);
++	assert(ps_domain_calls == 1 && map_pmgr_calls == 1);
++
++	/* 3. Bound apple_sleep with NULL s->ps never dereferences NULL+offset. */
++	s.ps = NULL;
++	ps_domain_calls = map_pmgr_calls = 0;
++	ps_domain_match = true;
++	map = NULL;
++	reg = sleep_engine_reset_domain(&s, &pd, &map);
++	assert(reg == &mapped_backing[1]);
++	assert(map == mapped_backing);
++	assert(ps_domain_calls == 0 && map_pmgr_calls == 1);
++
++	/* 4. Unbound apple_sleep (e.g. T6041) maps the PMGR domain directly. */
++	ps_domain_calls = map_pmgr_calls = 0;
++	map = NULL;
++	reg = sleep_engine_reset_domain(NULL, &pd, &map);
++	assert(reg == &mapped_backing[1]);
++	assert(map == mapped_backing);
++	assert(ps_domain_calls == 0 && map_pmgr_calls == 1);
++
++	/* 5. Rejected domain returns NULL without mapping. */
++	s.ps = ps_backing;
++	ps_domain_calls = map_pmgr_calls = 0;
++	ps_domain_match = false;
++	map = NULL;
++	reg = sleep_engine_reset_domain(&s, &invalid_pd, &map);
++	assert(reg == NULL && map == NULL);
++	assert(ps_domain_calls == 1 && map_pmgr_calls == 1);
++}
++
+ int main(void)
+ {
+ 	const u32 initial[] = { PS_TARGET | PS_ACTUAL, PS_TARGET | PS_ACTUAL,
+@@ -84,7 +180,8 @@ int main(void)
+ 				assert(regs[i] == (initial[i] | PS_FLAGS));
+ 		}
+ 	}
+-	puts("SIO engine reset: success and all 9 timeout points passed");
++	test_domain_resolution();
++	puts("SIO engine reset: success, 9 timeout points, and 5 domain-resolution cases passed");
+ 	return 0;
+ }
+ """
+@@ -97,17 +194,53 @@ def main():
+     defines = re.findall(rf"^#define (?:{names})\s+[^\n]+", source, re.M)
+     start = source.index("static int sleep_engine_reset_wait(")
+     end = source.index("/* A domain of the PMGR block", start)
++    resolver_start = source.index("static void __iomem *sleep_engine_reset_domain(")
++    resolver_end = source.index("\n}\n", resolver_start) + 3
++    reset_start = source.index("int apple_sleep_engine_reset(")
++    reset_end = source.index("\n}\n", reset_start) + 3
++    reset_body = source[reset_start:reset_end]
++    assert "sleep_engine_reset_domain(s, it.node, &map)" in reset_body, (
++        "apple_sleep_engine_reset must resolve power domains via sleep_engine_reset_domain"
++    )
++    resolver = source[resolver_start:resolver_end]
+     code = HARNESS.replace("/* DEFINES */", "\n".join(defines))
+     code = code.replace("/* FUNCTIONS */", source[start:end])
++    code = code.replace("/* DOMAIN_RESOLVER */", resolver)
++
++    def run_variant(src, label, expect_pass=True):
++        with tempfile.TemporaryDirectory(prefix="sio-engine-reset-") as output:
++            program = Path(output) / "engine-reset.c"
++            binary = program.with_suffix("")
++            program.write_text(src)
++            subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-Wall", "-Wextra",
++                            "-Werror", str(program), "-o", str(binary)], check=True)
++            res = subprocess.run([str(binary)], capture_output=not expect_pass)
++            if expect_pass and res.returncode != 0:
++                raise SystemExit(f"{label} unexpectedly failed (rc={res.returncode})")
++            if not expect_pass and res.returncode == 0:
++                raise SystemExit(f"negative control {label} unexpectedly passed")
+ 
+     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+-    with tempfile.TemporaryDirectory(prefix="sio-engine-reset-") as output:
+-        program = Path(output) / "engine-reset.c"
+-        binary = program.with_suffix("")
+-        program.write_text(code)
+-        subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-Wall", "-Wextra",
+-                        "-Werror", str(program), "-o", str(binary)], check=True)
+-        subprocess.run([str(binary)], check=True)
++    run_variant(code, "production", expect_pass=True)
++
++    # Negative controls: old bound-sleep no-fallback bug and missing s->ps guard must fail.
++    no_fallback = (
++        "static void __iomem *sleep_engine_reset_domain(struct apple_sleep *s,\n"
++        "                                               struct device_node *pd,\n"
++        "                                               void __iomem **map)\n"
++        "{\n"
++        "        u32 val;\n"
++        "        if (s)\n"
++        "                return sleep_ps_domain(s, pd, &val) ? sleep_power_reg(s, val) : NULL;\n"
++        "        return sleep_map_pmgr_domain(pd, map);\n"
++        "}\n"
++    )
++    run_variant(code.replace(resolver, no_fallback), "bound-sleep-no-fallback", expect_pass=False)
++
++    no_ps_check = resolver.replace("s && s->ps && sleep_ps_domain", "s && sleep_ps_domain")
++    assert no_ps_check != resolver, "failed to construct missing-s->ps negative control"
++    run_variant(code.replace(resolver, no_ps_check), "missing-s-ps-guard", expect_pass=False)
++    print("SIO engine reset negative controls: 2/2 killed")
+ 
+ 
+ if __name__ == "__main__":
+-- 
+2.56.1
+
