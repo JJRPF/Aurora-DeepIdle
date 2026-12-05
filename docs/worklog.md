@@ -7350,3 +7350,7 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Pushed #4411 head 10734907c3bd (reworded commit; same diff as linux-port 9f58d3132826, verified) to JJRPF/aurora-silicon-linux, fast-forward from 0ef60a80. (A stray branch pushed by mistake to JJRPF/linux was deleted at once.)
 - Replied to reviews 6204885721 + 6205794748 with the exact-head row: issuecomment 7445693870. Raw PS values kept (macOS trace, T6020 only), offer RMW if Ryan prefers. CI skipped on fork (needs approval).
 - Next: #4313 gpu.rs points (review 6204885852); HDMI audio check (headphones-sink rule: HDMI is not the internal speaker, but ask the owner first); the connected:0/1 blip.
+
+## 2026-12-05 16:35 #4411 Ryan review 6206123218 (at 10734907)
+- A failed dcp_s2r_13_5_cycle() (e.g. FE power-on timeout) left DISP_CPU possibly off, and the shared failure cleanup did readl(CPU_CONTROL). Fixed: a failed cycle only marks crashed (suspend already cleared RUN + mailbox off); mailbox_off + clear RUN only on warm_restart/boot failure.
+- #4411 head 5710034a920e (new commit, fast-forward). Host tests 144/22/66, W=1 clean. Reply issuecomment 7445791816. linux-port 807a5cfafd99, appledrm afd644c2, UKI 28824560 installed for the next boot (failure-path only; not rebooted). Patch 0007.

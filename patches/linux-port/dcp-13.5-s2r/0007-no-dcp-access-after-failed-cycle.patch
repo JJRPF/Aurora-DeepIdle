@@ -1,0 +1,57 @@
+From 807a5cfafd99fe570d6c13f7e41b02ca3749db0e Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 16:34:38 -0500
+Subject: [PATCH] drm: apple: no DCP access after a failed 13.5 power cycle
+
+If the power cycle fails partway (for example FE does not come back on),
+DISP_CPU may still be off, and the failed-restart cleanup read
+CPU_CONTROL behind it. The suspend already cleared RUN and took the
+mailbox off, so a failed cycle now only marks the DCP crashed; the
+mailbox and RUN cleanup stays on the warm restart and boot failures,
+where the domains are known to be on.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ drivers/gpu/drm/apple/dcp.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/gpu/drm/apple/dcp.c b/drivers/gpu/drm/apple/dcp.c
+index 311fb8453f64..90e7fffaba4d 100644
+--- a/drivers/gpu/drm/apple/dcp.c
++++ b/drivers/gpu/drm/apple/dcp.c
+@@ -13507,11 +13507,19 @@ static bool dcp_s2r_13_5_resume(struct apple_dcp *dcp)
+ 	 * power: both ways it is power-cycled and warm-restarted.
+ 	 */
+ 	ret = dcp_s2r_13_5_cycle(dcp);
+-	if (!ret) {
+-		WRITE_ONCE(dcp->crashed, false);
+-		apple_rtkit_set_oslog_echo(dcp->rtk, true);
+-		ret = apple_rtkit_warm_restart(dcp->rtk);
++	if (ret) {
++		/*
++		 * DISP_CPU may be off: no coprocessor access. The suspend already
++		 * cleared RUN and took the mailbox off.
++		 */
++		dev_err(dcp->dev, "13.5 S2R: restart failed (%d); the panel stays off until reboot\n",
++			ret);
++		WRITE_ONCE(dcp->crashed, true);
++		return false;
+ 	}
++	WRITE_ONCE(dcp->crashed, false);
++	apple_rtkit_set_oslog_echo(dcp->rtk, true);
++	ret = apple_rtkit_warm_restart(dcp->rtk);
+ 	if (!ret) {
+ 		writel(APPLE_DCP_COPROC_CPU_CONTROL_RUN, ctl);
+ 		ret = apple_rtkit_boot(dcp->rtk);
+@@ -13519,7 +13527,7 @@ static bool dcp_s2r_13_5_resume(struct apple_dcp *dcp)
+ 	if (ret) {
+ 		dev_err(dcp->dev, "13.5 S2R: restart failed (%d); the panel stays off until reboot\n",
+ 			ret);
+-		/* Nothing half-started is left running or answered. */
++		/* Its domains are on: nothing half-started is left running or answered. */
+ 		apple_rtkit_mailbox_off(dcp->rtk);
+ 		writel(readl(ctl) & ~APPLE_DCP_COPROC_CPU_CONTROL_RUN, ctl);
+ 		WRITE_ONCE(dcp->crashed, true);
+-- 
+2.56.1
+
