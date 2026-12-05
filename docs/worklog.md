@@ -7410,3 +7410,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Test image: same fix on 193dcca3 (~/Work/src/aura-sio-m2-193; the only difference from the running loader), composed like update-m1n1 (old parts reproduce 742fbd5f byte for byte) -> ~/Work/psci-test/boot-sio-m2.bin 2b7dbbf1 (staged as m1n1/boot-test.bin). NOT installed: the one-shot path needs the PMU flag, and the PMU nvmem is sysfs read-only since a1f36ffe (Nov 26) on the #90 kernel. boot.bin back to 742fbd5f (persist); boot-stock.bin is now 742fbd5f too (true stock still boot-stock.bin.bak-r62y; aura-main-try.sh expects true stock).
 - Kernel: linux-port 0fb6eec49332 "dmaengine: apple-sio: don't let a crashed SIO hold up system sleep" (crash callback closes admission; sio_suspend/sio_suspend_late skip the stop and sio_resume skips the restart when RTKit is crashed). sio host tests 72/72 (clean worktree). Installed stripped (previous module /var/lib/deepidle/apple-sio.ko.90-before-crashfix), UKI d272cb52 (previous adf22fff). Patch 0012.
 - Next boot test: crash the SIO with hdmi-audio-check.sh, then refused + deep sleep must pass.
+
+## 2026-12-05 18:50 boot (UKI d272cb52): crashed SIO no longer blocks sleep
+
+- SIO crashed on purpose (hdmi-audio-check.sh, same FAR); pw-play now exits 0 instead of hanging (admission closed at the crash). The sleep driver logged "39bc00000.sio crashed: later sleeps take the deep path".
+- Refused sleep (pm_test=devices): passed; DCPs warm-restarted after a refused sleep, GPU kept running, SCREENS OK. Deep sleep: boot object 0 -> 1, GPU restarted warm, SCREENS OK. suspend_stats 2/0. Before the fix both were refused with sio_system_suspend -22.
+- Remaining: the stream crash itself, fixed by the loader change (boot-sio-m2.bin 2b7dbbf1), waiting for the owner's OK to install without a one-shot fallback.
