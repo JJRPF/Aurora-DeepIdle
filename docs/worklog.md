@@ -7296,3 +7296,9 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Replay (harness/usbtest/bcm4377-timeout-replay.c + -extract.py, real functions from each head, GCC + Clang): base rebinds in the boot race; 278d6a87 drops the review case; 2a109b4b passes all 8 cases.
 - Pushed as a second commit (no force-push); replied 7432313602 (fixed one table cell I had filled in before running it: base failed-boot = 1, not 2).
 - Installed the revised module on this Mac (v1 at /var/lib/deepidle/hci_bcm4377.ko.v1-278d6a87; not in the UKI initramfs); reloaded, Bluetooth powered.
+
+### Morning status (2026-12-05 09:30)
+- #4414 MERGED 06:03 (head 313badbcd977: DJ added the missing fixture update in tools/testing/selftests/drivers/apple/bcm4377-state-wait.py, which I hadn't run; run `tools/asahi/run-host-tests.py --only bcm4377` next time). Hardware rows: satchlj J413 5/5 deep, RyanTheTide J316s 2/2 s2idle. Ryan approved, noting the pre-flag window as a follow-up.
+- #4411: aurora-silicon-review bot CHANGES_REQUESTED: A500 completion is on the stack; a late ACK after the 2 s timeout can complete a dead stack object. Valid. Also needs a hardware row naming head 138350b2.
+- #4313: Ryan: the 3 CI failures come from the old base; forward-merge onto current main should clear them. DJ hasn't answered the 27.2 question.
+- No overnight sleep: an "Omarchy Headless Mode" inhibitor (sleep:idle:handle-lid-switch) started 00:34:57 and is still active. The boot hook is off, so it was turned on by hand.
