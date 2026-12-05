@@ -7289,3 +7289,10 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 
 ### Bluetooth PR #4414 (2026-12-05 00:05)
 - With the owner's OK: JJRPF:fix/bcm4377-no-rebind-during-post-sleep-boot, `278d6a87894e` on main `d0684a0604a0` (which now has #4269's s2idle power-loss path; the guard covers it too). Builds clean; tools/asahi bcm4377 completion/resume (63 controls)/sleep-config/suspend-notifier/id tests pass. Body says plainly that the new branch has not run on hardware (timeout not re-hit in 50+ wakes). Asked DJ on #4313 (7432054101) about the 27.2 stub upgrade and whether the 13.5 path is still wanted. PR polling stopped overnight at the owner's request.
+
+### #4414 review: changes requested (RyanTheTide), fixed (2026-12-05 00:50)
+- Review: `work_busy()` also covered `hci_resume_dev()` inside power_lost_work; hci_resume_sync() ignores the event-mask status, so a timeout there after a good boot got no rebind.
+- Fix `2a109b4b61cf` (linux-port `5b508914a264`): skip only while the work is queued (`work_pending`) or in `hci_reset_dev_sync()` (`power_lost_booting` flag). Upstream fixture needed the field; resume tests 63/63 and the other bcm4377 host tests pass.
+- Replay (harness/usbtest/bcm4377-timeout-replay.c + -extract.py, real functions from each head, GCC + Clang): base rebinds in the boot race; 278d6a87 drops the review case; 2a109b4b passes all 8 cases.
+- Pushed as a second commit (no force-push); replied 7432313602 (fixed one table cell I had filled in before running it: base failed-boot = 1, not 2).
+- Installed the revised module on this Mac (v1 at /var/lib/deepidle/hci_bcm4377.ko.v1-278d6a87; not in the UKI initramfs); reloaded, Bluetooth powered.
