@@ -7420,3 +7420,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - PR watch 19:00: #4313 Ryan APPROVED the code at 8e5c15c9 (6206810405; rows + ordering with #4411 remain gates). lucasvllima J493 (T8112) rows at 8e5c15c9 + e29164bb on both PRs (internal only, then + USB-C display): refused/dry-run paths clean, zero 13.5 S2R lines. Replies: #4313 7447946783 (both rows linked), #4411 7447946943.
 
 - #4411 ci-failing label (bot, head check failed): main fixed the camera-indicator mock in 2c395031. Merged main 219839f948ec into the branch as 6513530ed388 (normal merge, fast-forward push); approval kept. Local: apple-dcp only panel-adaptive-watchdog fails (clang 23 -Wunused-but-set-global, CI clang does not flag it; fails on main too), s2r 22/22, sleep fails only t8112-j473-sleep-dt-tests (no fdtget). Note posted.
+
+- 20:13 exact-head test kernel built: ~/Work/src/row-4411-6513 c2053434 (#4411 6513530e + #4313 8e5c15c9), exit 0. Not installed yet (owner busy in another session).
