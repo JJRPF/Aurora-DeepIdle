@@ -1,0 +1,266 @@
+From 7b3d7d1d5bb51504fedb7153a0816392999bd118 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 18:45:41 -0500
+Subject: [PATCH] dmaengine: apple-sio: don't let a crashed SIO hold up system
+ sleep
+
+A crashed SIO firmware runs nothing and moves no data, yet runtime and
+system suspend still ask it to idle. The message can't be sent, so
+every system sleep is refused until the next boot (J414s, T6020):
+
+  apple-sio 39bc00000.sio: RTKit: Device is crashed, cannot send message
+  apple-sio 39bc00000.sio: firmware did not stop for runtime suspend: -22
+  apple-sio 39bc00000.sio: PM: dpm_run_callback(): sio_system_suspend [apple_sio] returns -22
+
+For a SIO that only its driver stops (neither stop_at_commit nor
+commit_stop): close admission when the firmware crashes; in
+sio_suspend() and sio_suspend_late() skip the stop, recording a
+runtime-suspended one as stopped so that remove doesn't reach for its
+mailbox with the domain down; and in sio_resume() don't try to restart
+it. Nothing restarts a crashed SIO, so it stays down until the next
+boot, as it does now, but no longer holds the system up.
+
+A SIO the sleep's commit stops is left as it is: its crash is the
+commit's to handle, and nothing here has been tried on one.
+
+sio-rpm-issue-tests gains both cases (a crash with a channel busy:
+suspend without a stop, no restart on resume, new work refused with
+-EIO, remove without the mailbox; a commit-stopped SIO unchanged) and
+one mutation per guard.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ drivers/dma/apple-sio.c            | 30 +++++++++++++++
+ tools/asahi/run-host-tests.py      |  3 ++
+ tools/asahi/sio-rpm-issue-tests.c  | 59 +++++++++++++++++++++++++++++-
+ tools/asahi/sio-rpm-issue-tests.py | 32 ++++++++++++++++
+ 4 files changed, 122 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/dma/apple-sio.c b/drivers/dma/apple-sio.c
+index 424a8abb3c4d..7d530b49d2e3 100644
+--- a/drivers/dma/apple-sio.c
++++ b/drivers/dma/apple-sio.c
+@@ -2200,11 +2200,27 @@ static struct dma_chan *sio_dma_of_xlate(struct of_phandle_args *dma_spec,
+ 	return dma_get_slave_channel(&sio->channels[index].vc.chan);
+ }
+ 
++/*
++ * Only the driver stops this SIO's firmware: the sleep's commit doesn't
++ * (neither stop_at_commit nor commit_stop). Once that firmware has crashed,
++ * it runs nothing, moves no data and nothing restarts it, so suspend has
++ * nothing to stop and resume nothing to restart. A SIO the commit stops keeps
++ * the commit's own handling.
++ */
++static bool sio_crashed_driver_stopped(const struct sio_data *sio)
++{
++	return !sio->hw->stop_at_commit && !sio->hw->commit_stop &&
++	       apple_rtkit_is_crashed(sio->rtk);
++}
++
+ static void sio_rtk_crashed(void *cookie, const void *crashlog, size_t crashlog_size)
+ {
+ 	struct sio_data *sio = cookie;
+ 
+ 	dev_err(sio->dev, "SIO down (crashed)");
++	/* Nothing restarts it: admit no more work. */
++	if (!sio->hw->stop_at_commit && !sio->hw->commit_stop)
++		WRITE_ONCE(sio->rtk_unavailable, true);
+ }
+ 
+ /* The old accounting: a report is the current transfer's. */
+@@ -3207,6 +3223,11 @@ static __maybe_unused int sio_suspend(struct device *dev)
+ 		return 0;
+ 	if (READ_ONCE(sio->removing))
+ 		return -EBUSY;
++	/* Nothing to stop; record it as stopped, so nothing touches its mailbox. */
++	if (sio_crashed_driver_stopped(sio)) {
++		WRITE_ONCE(sio->rpm_stopped, true);
++		return 0;
++	}
+ 
+ 	for (i = 0; i < sio->nchannels; i++) {
+ 		if (sio_chan_busy(&sio->channels[i]))
+@@ -3242,6 +3263,11 @@ static __maybe_unused int sio_resume(struct device *dev)
+ 
+ 	if (!READ_ONCE(sio->rpm_stopped) && !READ_ONCE(sio->rtk_unavailable))
+ 		return 0;
++	/* Nothing restarts a crashed firmware: it stays down, powered again. */
++	if (sio_crashed_driver_stopped(sio)) {
++		WRITE_ONCE(sio->rpm_stopped, false);
++		return 0;
++	}
+ 
+ 	/*
+ 	 * A sibling domain (for example SPI or audio) can keep SIO's shared
+@@ -3307,6 +3333,10 @@ static __maybe_unused int sio_suspend_late(struct device *dev)
+ 		return 0;
+ 	}
+ 
++	/* Nothing to stop: a crashed firmware must not hold the system up. */
++	if (sio_crashed_driver_stopped(sio))
++		return 0;
++
+ 	for (i = 0; i < sio->nchannels; i++) {
+ 		if (sio_chan_busy(&sio->channels[i])) {
+ 			dev_err(dev, "channel %d is busy, refusing the sleep\n", i);
+diff --git a/tools/asahi/run-host-tests.py b/tools/asahi/run-host-tests.py
+index f91c3be71346..d0933c0752ce 100644
+--- a/tools/asahi/run-host-tests.py
++++ b/tools/asahi/run-host-tests.py
+@@ -360,6 +360,9 @@ ASAHI_TESTS = {
+                                      'drop-tx-pm-early', 'skip-issue-flush',
+                                      'skip-remove-cancel', 'strand-on-resume-fail',
+                                      'late-issue-rearms-tasklet',
++                                     'stop-crashed-firmware', 'crashed-not-stopped',
++                                     'restart-crashed-firmware', 'admit-after-crash',
++                                     'crash-skips-commit-stop',
+                                      'clear-errors-on-start',
+                                      'skip-remove-mailbox-off',
+                                      'skip-remove-shutdown',
+diff --git a/tools/asahi/sio-rpm-issue-tests.c b/tools/asahi/sio-rpm-issue-tests.c
+index cd564b0bd494..8a98a30134c5 100644
+--- a/tools/asahi/sio-rpm-issue-tests.c
++++ b/tools/asahi/sio-rpm-issue-tests.c
+@@ -868,10 +868,11 @@ static int sio_stop_quiet(struct sio_chan *siochan)
+ }
+ #endif
+ 
++static bool g_crashed;
+ static bool apple_rtkit_is_crashed(void *rtk)
+ {
+ 	(void)rtk;
+-	return false;
++	return g_crashed;
+ }
+ 
+ /* The model keeps no stale tags: every allocated tag waits for its reply. */
+@@ -948,6 +949,7 @@ static void reset_env(struct sio_data *sio, struct device *dev, struct sio_hw_da
+ 	g_fail_sleep_stop = false;
+ 	g_fail_sleep_return = false;
+ 	g_fail_resume = false;
++	g_crashed = false;
+ 	g_unregistered = false;
+ 	g_rpm_barrier = false;
+ 	g_mailbox_off_calls = 0;
+@@ -1444,7 +1446,60 @@ int main(void)
+ 	hw.commit_no_cpu_down = true;
+ 	assert(!sio_can_runtime_suspend(&sio));
+ 
+-	printf("all 10 SIO runtime PM issue lifecycle scenarios passed\n");
++	/*
++	 * 11. The firmware of a SIO only its driver stops crashes while active:
++	 *     runtime suspend completes without asking it to stop, even with a
++	 *     channel busy, and records it stopped; resume doesn't restart it;
++	 *     no new work is admitted; remove leaves the dark mailbox alone.
++	 */
++	reset_env(&sio, &dev, &hw);
++	assert(sio_device_config(&ch->vc.chan, &cfg) == 0);
++	assert(g_config_calls == 1);
++	g_crashed = true;
++	sio_rtk_crashed(&sio, NULL, 0);
++	assert(sio.rtk_unavailable);
++	ch->pending = 1;
++	assert(sio_suspend(&dev) == 0);
++	assert(sio.rpm_stopped);
++	assert(g_stop_calls == 0);
++	ch->pending = 0;
++	assert(sio_resume(&dev) == 0);
++	assert(!sio.rpm_stopped);
++	run_autosuspend(&dev);
++	assert(dev.rpm_status == RPM_SUSPENDED);
++	assert(sio.rpm_stopped);
++	assert(g_stop_calls == 0);
++	ch->configured = false;
++	assert(sio_device_config(&ch->vc.chan, &cfg) == -EIO);
++	assert(g_reset_calls == 0);
++	assert(g_resume_calls == 0);
++	assert(g_config_calls == 1);
++	run_autosuspend(&dev);
++	assert(sio.rpm_stopped);
++	{
++		struct platform_device pdev = { .dev = dev };
++
++		pdev.dev.drvdata = &sio;
++		sio.dev = &pdev.dev;
++		sio_remove(&pdev);
++		assert(g_mailbox_off_calls == 0);
++	}
++
++	/*
++	 * 12. A SIO the sleep's commit stops keeps today's handling after a
++	 *     crash: admission stays as it was and runtime suspend still asks
++	 *     the firmware to stop.
++	 */
++	reset_env(&sio, &dev, &hw);
++	hw.stop_at_commit = true;
++	assert(sio_device_config(&ch->vc.chan, &cfg) == 0);
++	g_crashed = true;
++	sio_rtk_crashed(&sio, NULL, 0);
++	assert(!sio.rtk_unavailable);
++	run_autosuspend(&dev);
++	assert(g_stop_calls == 1);
++
++	printf("all 12 SIO runtime PM issue lifecycle scenarios passed\n");
+ #else
+ 	printf("all 6 SIO runtime PM issue lifecycle scenarios passed\n");
+ #endif
+diff --git a/tools/asahi/sio-rpm-issue-tests.py b/tools/asahi/sio-rpm-issue-tests.py
+index 09088609378c..5b1f7d451523 100644
+--- a/tools/asahi/sio-rpm-issue-tests.py
++++ b/tools/asahi/sio-rpm-issue-tests.py
+@@ -73,6 +73,8 @@ FUNCTIONS = [
+     "sio_remove",
+     "sio_chan_busy",
+     "sio_halt_cpu",
++    "sio_crashed_driver_stopped",
++    "sio_rtk_crashed",
+     "sio_suspend",
+     "sio_resume",
+ ]
+@@ -144,6 +146,35 @@ MUTATIONS = {
+         "\t\tapple_rtkit_mailbox_off(sio->rtk);\n",
+         "",
+     ),
++    "stop-crashed-firmware": (
++        "\tif (sio_crashed_driver_stopped(sio)) {\n"
++        "\t\tWRITE_ONCE(sio->rpm_stopped, true);\n"
++        "\t\treturn 0;\n"
++        "\t}\n",
++        "",
++    ),
++    "crashed-not-stopped": (
++        "\tif (sio_crashed_driver_stopped(sio)) {\n"
++        "\t\tWRITE_ONCE(sio->rpm_stopped, true);\n",
++        "\tif (sio_crashed_driver_stopped(sio)) {\n",
++    ),
++    "restart-crashed-firmware": (
++        "\tif (sio_crashed_driver_stopped(sio)) {\n"
++        "\t\tWRITE_ONCE(sio->rpm_stopped, false);\n"
++        "\t\treturn 0;\n"
++        "\t}\n",
++        "",
++    ),
++    "admit-after-crash": (
++        "\tif (!sio->hw->stop_at_commit && !sio->hw->commit_stop)\n"
++        "\t\tWRITE_ONCE(sio->rtk_unavailable, true);\n}",
++        "}",
++    ),
++    "crash-skips-commit-stop": (
++        "\treturn !sio->hw->stop_at_commit && !sio->hw->commit_stop &&\n"
++        "\t       apple_rtkit_is_crashed(sio->rtk);",
++        "\treturn apple_rtkit_is_crashed(sio->rtk);",
++    ),
+     "skip-remove-shutdown": (
+         "\t\tif (sio->arrays) {\n"
+         "\t\t\tint err = apple_rtkit_shutdown(sio->rtk);",
+@@ -238,6 +269,7 @@ def main():
+                 "-Wextra",
+                 "-Werror",
+                 "-Wno-unused-function",
++                "-Wno-unused-parameter",
+                 "-fsanitize=address,undefined",
+                 "-fno-sanitize-recover=all",
+                 "-D__packed=__attribute__((packed))",
+-- 
+2.56.1
+
