@@ -7422,3 +7422,8 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - #4411 ci-failing label (bot, head check failed): main fixed the camera-indicator mock in 2c395031. Merged main 219839f948ec into the branch as 6513530ed388 (normal merge, fast-forward push); approval kept. Local: apple-dcp only panel-adaptive-watchdog fails (clang 23 -Wunused-but-set-global, CI clang does not flag it; fails on main too), s2r 22/22, sleep fails only t8112-j473-sleep-dt-tests (no fdtget). Note posted.
 
 - 20:13 exact-head test kernel built: ~/Work/src/row-4411-6513 c2053434 (#4411 6513530e + #4313 8e5c15c9), exit 0. Not installed yet (owner busy in another session).
+
+## 2026-12-06 02:43Z: #4411 and #4313 MERGED
+
+- #4411 merged by RyanTheTide as 4d5f68e4243f (head 6513530e; the e29164bb J414s row carried forward, J493 + J316s rows), #4313 right after as cd0792b35b44. Thanked (7450311782). Optional: a J414s deep + refused row on main (kernel built at ~/Work/src/row-4411-6513 = both heads; could rebuild from main instead).
+- Open follow-ups: Omarchy carry of both; upstream PRs for the apple-sio crashed-sleep fix (linux-port 0fb6eec4) and the aura SIO table fix (44030876, install on this Mac pending the owner); connected:0->1 blip.
