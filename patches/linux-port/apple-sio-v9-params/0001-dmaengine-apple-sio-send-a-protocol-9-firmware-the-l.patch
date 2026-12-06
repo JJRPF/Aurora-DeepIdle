@@ -1,0 +1,453 @@
+From 84a311a16550ab7bba22902c1c1f18e11bb05369 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 23:23:22 -0500
+Subject: [PATCH] dmaengine: apple-sio: send a protocol-9 firmware the loader's
+ -v9 tables
+
+On the J414s (T6020) with system firmware 27.2 and a 13.5 OS, iBoot
+remaps the SIO firmware at 1 TiB, so the boot loader builds it the
+high-window tables: six 36-byte DMA shim records and nine device types.
+But the firmware is the M2's, reports protocol 9 and takes the earlier
+layout (five 32-byte records, eight types). The driver sends it the
+high-window tables and it crashes at its first DMA channel
+configuration, the HDMI audio channel.
+
+Only the driver sees the protocol, so the loader now also builds the
+earlier tables for a high-window SIO, as apple,sio-firmware-params-v9
+(aurora-silicon/aura, the same way a low-window SIO gets a -v10 list).
+For a firmware that reports protocol 9, send that list when it holds
+the map ranges, shim records and device types once each, at the earlier
+sizes, inside a window the loader mapped, as the -v10 list is checked;
+warn when it is there but not valid.
+
+Without a valid -v9 list (an older loader), a protocol-9 firmware is
+no longer sent a first list in the protocol-10 layout, which it crashes
+on: its DMA stays down, as for a protocol-10 firmware whose tables don't
+fit. Any other first list goes out as before, so a low-window M1 or M2
+is unchanged, and so is every other protocol.
+
+sio_t6030_check_params() and sio_t6030_check_node() take the table
+sizes to check against. sio-params-tests runs the choice over fake
+lists (protocol 9 with a valid, missing, wrong-size or unmapped -v9
+list and either first list; other protocols; protocol 10 unchanged),
+with a mutation for each condition.
+---
+ drivers/dma/apple-sio.c         |  69 ++++++---
+ tools/asahi/run-host-tests.py   |   3 +
+ tools/asahi/sio-params-tests.py | 248 ++++++++++++++++++++++++++++++++
+ 3 files changed, 304 insertions(+), 16 deletions(-)
+ create mode 100755 tools/asahi/sio-params-tests.py
+
+diff --git a/drivers/dma/apple-sio.c b/drivers/dma/apple-sio.c
+index 424a8abb3c4d..37df092ee968 100644
+--- a/drivers/dma/apple-sio.c
++++ b/drivers/dma/apple-sio.c
+@@ -349,21 +349,35 @@ struct sio_t6030_window {
+ 	u64 size;
+ };
+ 
+-static const struct {
++struct sio_table_size {
+ 	u32 key;
+ 	u32 size;
+-} sio_t6030_tables[] = {
++};
++
++static const struct sio_table_size sio_t6030_tables[] = {
+ 	{ 0x1a, 4 * 16 },	/* map ranges */
+ 	{ 0x1c, 9 * 8 },	/* device types */
+ 	{ 0x22, 6 * 36 },	/* DMA shims */
+ };
+ 
+ /*
+- * 0 when the parameters hold each protocol-10 table once, at its exact size, entirely inside one
+- * of the windows the boot loader mapped for the SIO; -EINVAL otherwise.
++ * The same tables for a firmware that reports protocol 9: five 32-byte DMA shim records and
++ * eight device types. A loader that remaps the SIO high builds them as a second list,
++ * apple,sio-firmware-params-v9, beside the high-window tables of the first.
++ */
++static const struct sio_table_size sio_v9_tables[] = {
++	{ 0x1a, 4 * 16 },	/* map ranges */
++	{ 0x1c, 8 * 8 },	/* device types */
++	{ 0x22, 5 * 32 },	/* DMA shims */
++};
++
++/*
++ * 0 when the parameters hold each of tables once, at its exact size, entirely inside one of the
++ * windows the boot loader mapped for the SIO; -EINVAL otherwise.
+  */
+ static int sio_t6030_check_params(const u32 *params, unsigned int nparams,
+-				  const struct sio_t6030_window *windows, unsigned int nwindows)
++				  const struct sio_t6030_window *windows, unsigned int nwindows,
++				  const struct sio_table_size *tables, unsigned int ntables)
+ {
+ 	unsigned int i, j, t;
+ 
+@@ -377,20 +391,20 @@ static int sio_t6030_check_params(const u32 *params, unsigned int nparams,
+ 			if (params[i] == params[j])
+ 				return -EINVAL;
+ 
+-	for (t = 0; t < ARRAY_SIZE(sio_t6030_tables); t++) {
++	for (t = 0; t < ntables; t++) {
+ 		bool have_page = false, have_size = false, inside = false;
+ 		u64 start = 0, size = 0, end;
+ 
+ 		for (i = 0; i < nparams; i += 2) {
+-			if (params[i] == sio_t6030_tables[t].key) {
++			if (params[i] == tables[t].key) {
+ 				start = (u64)params[i + 1] << 12;
+ 				have_page = true;
+-			} else if (params[i] == sio_t6030_tables[t].key + 1) {
++			} else if (params[i] == tables[t].key + 1) {
+ 				size = params[i + 1];
+ 				have_size = true;
+ 			}
+ 		}
+-		if (!have_page || !have_size || size != sio_t6030_tables[t].size)
++		if (!have_page || !have_size || size != tables[t].size)
+ 			return -EINVAL;
+ 		if (check_add_overflow(start, size, &end) || end > SIO_T6030_IOVA_LIMIT)
+ 			return -EINVAL;
+@@ -458,8 +472,9 @@ static int sio_t6030_windows(struct device_node *np, struct sio_t6030_window *wi
+ 	return err == -ENOENT ? n : err;
+ }
+ 
+-/* 0 when the node's boot tables in propname are protocol-10 tables inside its mapped windows */
+-static int sio_t6030_check_node(struct device_node *np, const char *propname)
++/* 0 when the node's boot tables in propname are tables, inside its mapped windows */
++static int sio_t6030_check_node(struct device_node *np, const char *propname,
++				const struct sio_table_size *tables, unsigned int ntables)
+ {
+ 	struct sio_t6030_window windows[SIO_T6030_WINDOWS_MAX];
+ 	u32 params[2 * SIO_T6030_PARAMS_MAX];
+@@ -472,12 +487,13 @@ static int sio_t6030_check_node(struct device_node *np, const char *propname)
+ 	nwindows = sio_t6030_windows(np, windows, ARRAY_SIZE(windows));
+ 	if (nwindows < 0)
+ 		return nwindows;
+-	return sio_t6030_check_params(params, nparams, windows, nwindows);
++	return sio_t6030_check_params(params, nparams, windows, nwindows, tables, ntables);
+ }
+ 
+ static int sio_t6030_check_boot_tables(struct device *dev)
+ {
+-	if (sio_t6030_check_node(dev->of_node, "apple,sio-firmware-params")) {
++	if (sio_t6030_check_node(dev->of_node, "apple,sio-firmware-params", sio_t6030_tables,
++				 ARRAY_SIZE(sio_t6030_tables))) {
+ 		dev_err(dev, "boot tables are not for SIO protocol 10; leaving the SIO stopped\n");
+ 		return -ENODEV;
+ 	}
+@@ -2788,11 +2804,32 @@ static const char *sio_dt_params_name(struct sio_data *sio)
+ {
+ 	struct device_node *np = sio->dev->of_node;
+ 
++	/*
++	 * A high-window SIO's first list has the protocol-10 layout, which a protocol-9 firmware
++	 * crashes on at its first channel configuration; the loader adds the earlier tables as -v9.
++	 * Without them (an older loader), a first list in the protocol-10 layout is not sent, and
++	 * any other first list is, as before.
++	 */
++	if (sio->protocol == 9) {
++		if (!sio_t6030_check_node(np, "apple,sio-firmware-params-v9", sio_v9_tables,
++					  ARRAY_SIZE(sio_v9_tables)))
++			return "apple,sio-firmware-params-v9";
++		if (of_property_present(np, "apple,sio-firmware-params-v9"))
++			dev_warn(sio->dev, "apple,sio-firmware-params-v9 is not valid; not using it\n");
++		if (!sio_t6030_check_node(np, "apple,sio-firmware-params", sio_t6030_tables,
++					  ARRAY_SIZE(sio_t6030_tables))) {
++			sio->tables_mismatch = true;
++			return NULL;
++		}
++		return "apple,sio-firmware-params";
++	}
+ 	if (sio->protocol != 10)
+ 		return "apple,sio-firmware-params";
+-	if (!sio_t6030_check_node(np, "apple,sio-firmware-params-v10"))
++	if (!sio_t6030_check_node(np, "apple,sio-firmware-params-v10", sio_t6030_tables,
++				  ARRAY_SIZE(sio_t6030_tables)))
+ 		return "apple,sio-firmware-params-v10";
+-	if (!sio_t6030_check_node(np, "apple,sio-firmware-params"))
++	if (!sio_t6030_check_node(np, "apple,sio-firmware-params", sio_t6030_tables,
++				  ARRAY_SIZE(sio_t6030_tables)))
+ 		return "apple,sio-firmware-params";
+ 
+ 	sio->tables_mismatch = true;
+@@ -2810,7 +2847,7 @@ static int sio_send_dt_params(struct sio_data *sio)
+ 
+ 	propname = sio_dt_params_name(sio);
+ 	if (!propname) {
+-		dev_err(sio->dev, "boot tables are not for SIO protocol 10; no DMA\n");
++		dev_err(sio->dev, "boot tables are not for SIO protocol %u; no DMA\n", sio->protocol);
+ 		return 0;
+ 	}
+ 
+diff --git a/tools/asahi/run-host-tests.py b/tools/asahi/run-host-tests.py
+index f91c3be71346..17dca2d5eb94 100644
+--- a/tools/asahi/run-host-tests.py
++++ b/tools/asahi/run-host-tests.py
+@@ -355,6 +355,9 @@ ASAHI_TESTS = {
+                                      'leak-device', 'leak-node', 'ignore-dcp'), out())
+         + [(out() + ['--ref', 'a7638d51880ce077cfb3edfa7ff638de2be74c85'], KILL)],
+     'sio-engine-reset-tests.py': [([], PASS)],
++    'sio-params-tests.py': [(out(), PASS)]
++        + mutations('--mutation', ('v9-unchecked', 'v9-with-v10-sizes', 'v9-any-protocol',
++                                     'v10-layout-to-v9'), out()),
+     'sio-rpm-issue-tests.py': [(out(), PASS)]
+         + mutations('--mutation', ('publish-while-suspended', 'skip-rpm-get',
+                                      'drop-tx-pm-early', 'skip-issue-flush',
+diff --git a/tools/asahi/sio-params-tests.py b/tools/asahi/sio-params-tests.py
+new file mode 100755
+index 000000000000..a074b9661c34
+--- /dev/null
++++ b/tools/asahi/sio-params-tests.py
+@@ -0,0 +1,248 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-2.0-only
++"""Which boot-table list the SIO driver sends for the protocol its firmware reports.
++
++Runs the driver's own sio_dt_params_name() and sio_t6030_check_params() over
++fake device-tree lists: a protocol-9 firmware takes a valid -v9 list (the
++earlier tables a loader builds beside a high-window SIO's first list), and the
++first list when there is none or it is not valid, unless that list is in the
++protocol-10 layout, which crashes it; a protocol-10 firmware is unchanged.
++"""
++
++import argparse
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++
++SOURCE = Path(__file__).resolve().parents[2] / "drivers/dma/apple-sio.c"
++
++MUTATIONS = {
++    # Send the -v9 list without checking it.
++    "v9-unchecked": (
++        "\t\tif (!sio_t6030_check_node(np, \"apple,sio-firmware-params-v9\", sio_v9_tables,\n"
++        "\t\t\t\t\t  ARRAY_SIZE(sio_v9_tables)))\n",
++        "\t\tif (1)\n",
++    ),
++    # Check the -v9 list against the protocol-10 sizes.
++    "v9-with-v10-sizes": (
++        "\"apple,sio-firmware-params-v9\", sio_v9_tables,\n"
++        "\t\t\t\t\t  ARRAY_SIZE(sio_v9_tables)))",
++        "\"apple,sio-firmware-params-v9\", sio_t6030_tables,\n"
++        "\t\t\t\t\t  ARRAY_SIZE(sio_t6030_tables)))",
++    ),
++    # Send a protocol-9 firmware a first list in the protocol-10 layout.
++    "v10-layout-to-v9": (
++        "\t\t\tsio->tables_mismatch = true;\n\t\t\treturn NULL;\n\t\t}\n\t\treturn \"apple,sio-firmware-params\";\n\t}",
++        "\t\t}\n\t\treturn \"apple,sio-firmware-params\";\n\t}",
++    ),
++    # Take the -v9 list for any protocol but 10.
++    "v9-any-protocol": (
++        "\tif (sio->protocol == 9) {\n\t\tif (!sio_t6030_check_node(np, \"apple,sio-firmware-params-v9\"",
++        "\tif (sio->protocol != 10) {\n\t\tif (!sio_t6030_check_node(np, \"apple,sio-firmware-params-v9\"",
++    ),
++}
++
++HARNESS = r"""
++#include <assert.h>
++#include <errno.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++
++typedef uint32_t u32;
++typedef uint64_t u64;
++#define BIT_ULL(n) (1ULL << (n))
++#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
++#define check_add_overflow(a, b, d) __builtin_add_overflow(a, b, d)
++
++struct device_node { int unused; };
++struct device { struct device_node *of_node; };
++struct sio_data { struct device *dev; u32 protocol; bool tables_mismatch; };
++static int warnings;
++#define dev_warn(dev, ...) ((void)(dev), warnings++)
++
++/* DEFINITIONS */
++
++/* The fake device tree: named lists, and the one window the loader mapped. */
++struct prop { const char *name; const u32 *params; unsigned int n; };
++static struct prop props[4];
++static const struct sio_t6030_window window = { 0x10000010000ull, 0x40000 };
++
++static bool of_property_present(const struct device_node *np, const char *propname)
++{
++	(void)np;
++	for (unsigned int i = 0; i < ARRAY_SIZE(props); i++)
++		if (props[i].name && !strcmp(props[i].name, propname))
++			return true;
++	return false;
++}
++
++static int sio_t6030_check_node(struct device_node *np, const char *propname,
++				const struct sio_table_size *tables, unsigned int ntables)
++{
++	(void)np;
++	for (unsigned int i = 0; i < ARRAY_SIZE(props); i++)
++		if (props[i].name && !strcmp(props[i].name, propname))
++			return sio_t6030_check_params(props[i].params, props[i].n, &window, 1,
++						      tables, ntables);
++	return -EINVAL;
++}
++
++/* SELECTION */
++
++#define W 0x10000010ul	/* the window's first page */
++/* The high-window list a loader gives the J414s's SIO: six 36-byte shims, nine types, no 0x0b. */
++static const u32 high[] = {
++	0x1e, W, 0x1f, 0x30, 0x0f, W + 1, 0x10, 0x1e000, 0x30d, W + 0x20, 0x30e, 0x4000,
++	0x1a, W + 0x24, 0x1b, 4 * 16, 0x22, W + 0x24, 0x23, 6 * 36, 0x1c, W + 0x24, 0x1d, 9 * 8,
++};
++/* Its -v9 list: the earlier tables, the others shared. */
++static const u32 v9[] = {
++	0x1e, W, 0x1f, 0x30, 0x0b, W + 0x24, 0x0c, 0x1b80, 0x0f, W + 1, 0x10, 0x1e000,
++	0x30d, W + 0x20, 0x30e, 0x4000, 0x1a, W + 0x24, 0x1b, 4 * 16,
++	0x22, W + 0x26, 0x23, 5 * 32, 0x1c, W + 0x26, 0x1d, 8 * 8,
++};
++/* The same, with its shims outside every window the loader mapped. */
++static const u32 v9_outside[] = {
++	0x1e, W, 0x1f, 0x30, 0x0f, W + 1, 0x10, 0x1e000, 0x30d, W + 0x20, 0x30e, 0x4000,
++	0x1a, W + 0x24, 0x1b, 4 * 16, 0x22, W + 0x100, 0x23, 5 * 32, 0x1c, W + 0x26, 0x1d, 8 * 8,
++};
++
++static void set(int i, const char *name, const u32 *p, unsigned int n)
++{
++	props[i] = (struct prop){ name, p, n };
++}
++
++static const char *pick(int protocol)
++{
++	struct device_node np;
++	struct device dev = { &np };
++	struct sio_data sio = { &dev, protocol, false };
++	const char *name = sio_dt_params_name(&sio);
++
++	assert(!name == sio.tables_mismatch);
++	return name;
++}
++
++static bool is(const char *a, const char *b)
++{
++	return a && b ? !strcmp(a, b) : a == b;
++}
++
++#define FIRST "apple,sio-firmware-params"
++#define V9 "apple,sio-firmware-params-v9"
++#define V10 "apple,sio-firmware-params-v10"
++
++int main(void)
++{
++	/* 1. A protocol-9 firmware remapped high takes the -v9 list. */
++	set(0, FIRST, high, ARRAY_SIZE(high));
++	set(1, V9, v9, ARRAY_SIZE(v9));
++	assert(is(pick(9), V9));
++
++	/* 2. Any other protocol keeps the first list: the -v9 one is not for it. */
++	assert(is(pick(8), FIRST));
++	assert(is(pick(10), FIRST));
++
++	/* 3. An older loader (no -v9 list): no first list in the protocol-10 layout, which */
++	/*    crashes the firmware; the earlier layout (a low-window SIO) as before. */
++	set(1, NULL, NULL, 0);
++	assert(pick(9) == NULL);
++	set(0, FIRST, v9, ARRAY_SIZE(v9));
++	assert(is(pick(9), FIRST));
++	assert(warnings == 0);
++
++	/* 4. A -v9 list with the high-window sizes, or outside the mapped window: not used, */
++	/*    with a warning, and the first list as in 3. */
++	set(0, FIRST, high, ARRAY_SIZE(high));
++	set(1, V9, high, ARRAY_SIZE(high));
++	assert(pick(9) == NULL);
++	assert(warnings == 1);
++	set(1, V9, v9_outside, ARRAY_SIZE(v9_outside));
++	assert(pick(9) == NULL);
++	assert(warnings == 2);
++	set(0, FIRST, v9, ARRAY_SIZE(v9));
++	assert(is(pick(9), FIRST));
++	assert(warnings == 3);
++
++	/* 5. A -v10 list is never sent to a protocol-9 firmware. */
++	set(0, FIRST, high, ARRAY_SIZE(high));
++	set(1, V10, high, ARRAY_SIZE(high));
++	assert(pick(9) == NULL);
++	assert(warnings == 3);
++
++	/* 6. Protocol 10 as before: -v10 first, then a first list in its layout, else nothing. */
++	set(0, FIRST, v9, ARRAY_SIZE(v9));
++	set(1, V10, high, ARRAY_SIZE(high));
++	assert(is(pick(10), V10));
++	set(1, NULL, NULL, 0);
++	set(0, FIRST, high, ARRAY_SIZE(high));
++	assert(is(pick(10), FIRST));
++	set(0, FIRST, v9, ARRAY_SIZE(v9));
++	set(2, V9, v9, ARRAY_SIZE(v9));
++	assert(pick(10) == NULL);
++
++	printf("all 6 SIO boot-table list scenarios passed\n");
++	return 0;
++}
++"""
++
++
++def block(text, name):
++    """The definition of name, from its first line to its closing brace or semicolon."""
++    start = text.index(name)
++    start = text.rindex("\n", 0, start) + 1
++    end = text.index("\n}", start) + 2
++    if text[end] == ";":
++        end += 1
++    return text[start:end] + "\n"
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--mutation", choices=sorted(MUTATIONS))
++    parser.add_argument("--out")
++    args = parser.parse_args()
++
++    source = SOURCE.read_text()
++    if args.mutation:
++        old, new = MUTATIONS[args.mutation]
++        if source.count(old) != 1:
++            print(f"mutation {args.mutation} did not match once")
++            return 2
++        source = source.replace(old, new)
++
++    consts = [line for line in source.splitlines()
++              if line.startswith(("#define SIO_T6030_PARAMS_MAX", "#define SIO_T6030_IOVA_LIMIT",
++                                  "#define SIO_T6030_KEY_MAX"))]
++    assert len(consts) == 3
++    defs = "\n".join(consts) + "\n" + "".join(block(source, n) for n in (
++        "struct sio_t6030_window {",
++        "struct sio_table_size {",
++        "static const struct sio_table_size sio_t6030_tables[]",
++        "static const struct sio_table_size sio_v9_tables[]",
++        "static int sio_t6030_check_params(",
++    ))
++    harness = (HARNESS.replace("/* DEFINITIONS */", defs)
++               .replace("/* SELECTION */", block(source, "static const char *sio_dt_params_name(")))
++
++    work = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="sio-params-"))
++    work.mkdir(parents=True, exist_ok=True)
++    (work / "sio-params.c").write_text(harness)
++    build = subprocess.run(["cc", "-std=gnu11", "-O1", "-g", "-Wall", "-Wextra", "-Werror",
++                            "-Wno-unused-function", "-Wno-unused-const-variable",
++                            "-fsanitize=address,undefined",
++                            "-fno-sanitize-recover=all", str(work / "sio-params.c"),
++                            "-o", str(work / "sio-params")], capture_output=True, text=True)
++    if build.returncode:
++        print(build.stdout + build.stderr)
++        return build.returncode
++    run = subprocess.run([str(work / "sio-params")], capture_output=True, text=True)
++    print(run.stdout + run.stderr, end="")
++    return run.returncode
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+-- 
+2.56.1
+

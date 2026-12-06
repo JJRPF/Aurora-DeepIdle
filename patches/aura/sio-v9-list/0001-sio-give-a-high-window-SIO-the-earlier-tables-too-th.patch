@@ -1,0 +1,366 @@
+From 18c612fd1b9e29aadf69043ab8e796c5a13c7d00 Mon Sep 17 00:00:00 2001
+From: Justin Pfister <git@jjrpf.com>
+Date: Sat, 5 Dec 2026 23:16:22 -0500
+Subject: [PATCH] sio: give a high-window SIO the earlier tables too, the OS
+ picks by protocol
+
+The J414s (T6020) on system firmware 27.2 with a 13.5 OS has its SIO
+firmware remapped at 1 TiB, so it gets the high-window tables. But that
+firmware is the M2's: it reports protocol 9 and takes the earlier
+layout. Given 36-byte shim records and nine device types, it crashes at
+its first DMA channel configuration (the HDMI audio channel, data abort
+writing at FAR 0xffffffff00029014), so HDMI audio never plays.
+
+Neither the window nor anything else in the ADT tells which protocol
+the firmware will report: only the OS sees it, in the STARTED message.
+So, as e6d3b082 does for a low-window SIO, build a second list: a
+high-window SIO also gets apple,sio-firmware-params-v9, with the
+earlier tables at the same high address (the response array, key
+0x0b; five 32-byte shim records; eight device types) and the other
+tables shared with the first list. The OS sends it to a firmware that
+reports protocol 9, and the first list to any other.
+
+The first list is unchanged everywhere, and a protocol-10 firmware is
+sent exactly what it is sent now. What a high-window SIO (M4 and later,
+and an M2 on system firmware 27.x) gains is the -v9 property and one
+more 16 KiB SIO mapping holding the three tables (each table rounds up
+to 4 KiB, so they don't fit the page the first list's last tables
+use): five mappings of the six there can be. The kernel ignores the
+loader's 0x0b for protocol 9 and maps its own; the list carries it so
+it is the earlier layout whole. Like the protocol-10 list, it is
+optional: a failure to build it (a key the earlier layout doesn't know,
+no mapping or parameter slot left) undoes it.
+add_v10_list() becomes add_second_list(), given the rules and which
+parameters get their own tables, for both lists.
+
+Stage 1 is unchanged in size (_file_vital_end 0xfce68 before and
+after; sio.o grows by 3304 bytes). test_sio_v9_list checks the list
+from a fake high-window ADT (the first list unchanged, the earlier
+layout in the second, the shared tables the same, every table mapped
+past the segments, one more mapping) and the undo when each of its
+allocations fails.
+
+Signed-off-by: Justin Pfister <git@jjrpf.com>
+---
+ src/kboot.c                               |  11 ++
+ src/sio.c                                 |  61 ++++++---
+ src/sio.h                                 |   3 +
+ tests/python/test_sio_reservation_full.py |   2 +
+ tests/python/test_sio_v9_list.py          | 155 ++++++++++++++++++++++
+ 5 files changed, 216 insertions(+), 16 deletions(-)
+ create mode 100644 tests/python/test_sio_v9_list.py
+
+diff --git a/src/kboot.c b/src/kboot.c
+index f517766a..ec356ba9 100644
+--- a/src/kboot.c
++++ b/src/kboot.c
+@@ -12072,6 +12072,17 @@ static int dt_set_sio_fwdata(const char *adt_path, const char *fdt_alias)
+             bail_cleanup("FDT: couldn't append to SIO parameters\n");
+     }
+ 
++    /* The parameters for a firmware that reports protocol 9, where they differ */
++    for (int i = 0; i < siodata->num_fwparams_v9; i++) {
++        struct sio_fwparam *param = &siodata->fwparams_v9[i];
++
++        if (fdt_appendprop_u32(dt, node, "apple,sio-firmware-params-v9", param->key))
++            bail_cleanup("FDT: couldn't append to SIO parameters\n");
++
++        if (fdt_appendprop_u32(dt, node, "apple,sio-firmware-params-v9", param->value))
++            bail_cleanup("FDT: couldn't append to SIO parameters\n");
++    }
++
+ err:
+     free(siodata);
+     return 0;
+diff --git a/src/sio.c b/src/sio.c
+index 13a75ace..76c95552 100644
+--- a/src/sio.c
++++ b/src/sio.c
+@@ -372,34 +372,37 @@ static int add_rule(struct sio_data *siodata, int node, struct copy_rule *rule,
+ }
+ 
+ /*
+- * Adds the second parameter list for a low-window SIO firmware that reports protocol 10: T6030's
+- * shim records and device types, the other tables shared with the earlier list. The list is
+- * optional, so a failure undoes it and leaves the earlier tables as they were.
++ * Adds a second parameter list, for the other protocol a SIO firmware with these segments may
++ * report: rules' tables for the parameters in own[], the other tables shared with the first list
++ * (they are the same in both layouts). The list is optional, so a failure undoes it and leaves the
++ * first list as it was.
+  */
+-static int add_v10_list(struct sio_data *siodata, int node)
++static int add_second_list(struct sio_data *siodata, int node, struct copy_rule *rules, int nrules,
++                           const int *own, int nown, struct sio_fwparam *params, int *nparams)
+ {
+     int num_fwdata = siodata->num_fwdata;
+     u64 last_size = num_fwdata ? siodata->fwdata[num_fwdata - 1].size : 0;
+ 
+-    for (int i = 0; i < (int)ARRAY_SIZE(copy_rules_v10); i++) {
+-        struct copy_rule *rule = &copy_rules_v10[i];
++    for (int i = 0; i < nrules; i++) {
++        struct copy_rule *rule = &rules[i];
++        bool is_own = false;
+ 
+-        if (rule->fw_param == PARAM_DMASHIM_DATA || rule->fw_param == PARAM_DEVICE_TYPE) {
+-            if (add_rule(siodata, node, rule, siodata->fwparams_v10, &siodata->num_fwparams_v10))
++        for (int k = 0; k < nown; k++)
++            is_own |= rule->fw_param == own[k];
++        if (is_own) {
++            if (add_rule(siodata, node, rule, params, nparams))
+                 goto undo;
+             continue;
+         }
+-        /* The other tables are the same in both layouts. */
+         for (int j = 0; j + 1 < siodata->num_fwparams; j += 2) {
+             if (siodata->fwparams[j].key != (u32)rule->fw_param)
+                 continue;
+-            if (siodata->num_fwparams_v10 + 1 >= MAX_FWPARAMS)
++            if (*nparams + 1 >= MAX_FWPARAMS)
+                 goto undo;
+-            siodata->fwparams_v10[siodata->num_fwparams_v10++] = siodata->fwparams[j];
+-            siodata->fwparams_v10[siodata->num_fwparams_v10++] = siodata->fwparams[j + 1];
++            params[(*nparams)++] = siodata->fwparams[j];
++            params[(*nparams)++] = siodata->fwparams[j + 1];
+         }
+     }
+-    printf("sio: and the T6030 tables for protocol 10\n");
+     return 0;
+ 
+ undo:
+@@ -409,7 +412,7 @@ undo:
+     if (num_fwdata)
+         siodata->fwdata[num_fwdata - 1].size = last_size;
+     siodata->num_fwdata = num_fwdata;
+-    siodata->num_fwparams_v10 = 0;
++    *nparams = 0;
+     return -1;
+ }
+ 
+@@ -462,8 +465,34 @@ struct sio_data *sio_setup_fwdata(const char *adt_path)
+      * earlier tables, and a second parameter list with T6030's shim records and device types in
+      * place of the earlier ones. The OS sends the list for the protocol the firmware reports.
+      */
+-    if (rules == copy_rules && add_v10_list(siodata, node))
+-        printf("sio: no tables for protocol 10; the earlier ones stand\n");
++    if (rules == copy_rules) {
++        static const int own[] = {PARAM_DMASHIM_DATA, PARAM_DEVICE_TYPE};
++
++        if (add_second_list(siodata, node, copy_rules_v10, ARRAY_SIZE(copy_rules_v10), own,
++                            ARRAY_SIZE(own), siodata->fwparams_v10, &siodata->num_fwparams_v10))
++            printf("sio: no tables for protocol 10; the earlier ones stand\n");
++        else
++            printf("sio: and the T6030 tables for protocol 10\n");
++    }
++
++    /*
++     * The segments' window doesn't settle the protocol either: the J414s (T6020) on system
++     * firmware 27.2 with a 13.5 OS has its SIO firmware remapped at 1 TiB, yet that firmware is
++     * the M2's, reports protocol 9 and takes the earlier tables (given the high-window ones, it
++     * crashes at its first DMA channel configuration). So a high-window SIO also gets a list with
++     * the earlier tables, at the same high address: the response array (key 0x0b), the earlier
++     * shim records and device types, the other tables shared. The OS sends it to a firmware that
++     * reports protocol 9, and the first list to any other.
++     */
++    if (rules == copy_rules_t6041) {
++        static const int own[] = {PARAM_UNK_000b, PARAM_DMASHIM_DATA, PARAM_DEVICE_TYPE};
++
++        if (add_second_list(siodata, node, copy_rules, ARRAY_SIZE(copy_rules), own, ARRAY_SIZE(own),
++                            siodata->fwparams_v9, &siodata->num_fwparams_v9))
++            printf("sio: no tables for protocol 9; the high-window ones stand\n");
++        else
++            printf("sio: and the earlier tables for protocol 9\n");
++    }
+ 
+     mapping_fixup(siodata);
+ 
+diff --git a/src/sio.h b/src/sio.h
+index abdd0072..7b306091 100644
+--- a/src/sio.h
++++ b/src/sio.h
+@@ -28,6 +28,9 @@ struct sio_data {
+     /* Low-window SIO: the parameters for a firmware that reports protocol 10, if any */
+     struct sio_fwparam fwparams_v10[MAX_FWPARAMS];
+     int num_fwparams_v10;
++    /* High-window SIO: the parameters for a firmware that reports protocol 9, if any */
++    struct sio_fwparam fwparams_v9[MAX_FWPARAMS];
++    int num_fwparams_v9;
+ };
+ 
+ struct sio_data *sio_setup_fwdata(const char *adt_path);
+diff --git a/tests/python/test_sio_reservation_full.py b/tests/python/test_sio_reservation_full.py
+index 73fa67ea..78263dfd 100644
+--- a/tests/python/test_sio_reservation_full.py
++++ b/tests/python/test_sio_reservation_full.py
+@@ -32,6 +32,8 @@ struct sio_data {
+     int num_fwdata, num_fwparams;
+     struct sio_fwparam fwparams_v10[1];
+     int num_fwparams_v10;
++    struct sio_fwparam fwparams_v9[1];
++    int num_fwparams_v9;
+ };
+ static void *dt;
+ static int enabled, reserve_calls;
+diff --git a/tests/python/test_sio_v9_list.py b/tests/python/test_sio_v9_list.py
+new file mode 100644
+index 00000000..95acc16c
+--- /dev/null
++++ b/tests/python/test_sio_v9_list.py
+@@ -0,0 +1,155 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""A high-window SIO gets the high-window tables plus a protocol-9 list with the earlier tables (an
++M2 firmware remapped at 1 TiB, as on the J414s on system firmware 27.2 with a 13.5 OS); a failed
++protocol-9 list leaves the high-window tables as they were."""
++
++from pathlib import Path
++import re
++import subprocess
++
++import pytest
++
++
++def build(tmp_path, fail_at=0):
++    repo = Path(__file__).resolve().parents[2]
++    header = (repo / "src/sio.h").read_text()
++    header = re.sub(r'#include "[^"]*"\n', "", header)
++    source = (repo / "src/sio.c").read_text()
++    body = source[source.index("// Reuse pages"):]
++    # Fault injection: the fail_at'th allocation fails (0: none).
++    check = "if (siodata->num_fwdata >= MAX_FWDATA)"
++    assert check in body
++    body = body.replace(check, "if (siodata->num_fwdata >= MAX_FWDATA || ++allocs == FAIL_AT)")
++    harness = r'''
++#include <assert.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++typedef uint8_t u8;
++typedef uint32_t u32;
++typedef unsigned long u64;
++#define PACKED __attribute__((packed))
++#define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
++#define ALIGN_UP(x, a) (((x) + ((a) - 1)) & ~((a) - 1))
++#define SZ_4K (1 << 12)
++#define SZ_16K (1 << 14)
++#define SZ_1M (1 << 20)
++#define min(a, b) (((a) < (b)) ? (a) : (b))
++#define max(a, b) (((a) > (b)) ? (a) : (b))
++#define T6030 0x6030
++#define memset64 memset
++#define memcpy8 memcpy
++static int chip_id = 0x6020, allocs;
++static void *adt;
++struct adt_segment_ranges { u64 phys, iova, remap; u32 size, unk; } PACKED;
++static u64 top_of_memory_alloc(size_t size) { return (u64)(uintptr_t)calloc(1, ALIGN_UP(size, SZ_16K)); }
++static int adt_path_offset(void *a, const char *p) { (void)a; return strcmp(p, "/arm-io/sio") ? -1 : 1; }
++#define K(s) (u32)((s)[0] << 24 | (s)[1] << 16 | (s)[2] << 8 | (s)[3])
++static u8 tunables[0x30], maprange[4 * 20], dmashim[5 * 36], devtype[8 * 12];
++static struct adt_segment_ranges seg = {0, 0, 0x10000000000ul, 0x10000, 0};
++static void fill(u8 *p, const char *const *keys, int n, int blob)
++{
++    for (int i = 0; i < n; i++) {
++        u32 k = K(keys[i]);
++        memcpy(p + i * (blob + 4), &k, 4);
++        memset(p + i * (blob + 4) + 4, 0x10 + i, blob);
++    }
++}
++static const void *adt_getprop(void *a, int node, const char *name, u32 *len)
++{
++    (void)a; (void)node;
++#define P(n, v) if (!strcmp(name, n)) { *len = sizeof(v); return &(v); }
++    P("segment-ranges", seg) P("asio-ascwrap-tunables", tunables) P("map-range", maprange)
++    P("dmashim", dmashim) P("device-type", devtype)
++    return NULL;
++}
++''' + header + body + r'''
++static u32 value(struct sio_fwparam *p, int n, u32 key)
++{
++    for (int i = 0; i < n; i++)
++        if (p[i].key == key)
++            return p[i].value;
++    return 0xdeadbeef;
++}
++int main(int argc, char **argv)
++{
++    static const char *const mr[] = {"\xff\xff\xff\xff", "\xff\xff\xff\xff", "\xff\xff\xff\xff", "MISC"};
++    static const char *const ds[] = {"SSPI", "SUAR", "SAUD", "ADMA", "AAUD"};
++    static const char *const dt[] = {"dSPI", "dUAR", "dMCA", "dDPA", "dPDM", "dALE", "dAMC", "dAPD"};
++    fill(maprange, mr, 4, 16);
++    fill(dmashim, ds, 5, 32);
++    fill(devtype, dt, 8, 8);
++    struct sio_data *d = sio_setup_fwdata("/arm-io/sio");
++    assert(d);
++    /* The tables sit past the segments, and the first list is the high-window one either way. */
++    assert(d->iova_base == 0x10000010000ul);
++    assert(d->num_fwparams == 12);
++    assert(value(d->fwparams, 12, 0x0b) == 0xdeadbeef);
++    assert(value(d->fwparams, 12, 0x23) == 6 * 36);
++    assert(value(d->fwparams, 12, 0x1d) == 9 * 8);
++    assert(d->num_fwparams_v10 == 0);
++    if (argv[1][0] == 'f') {
++        /* The protocol-9 list did not fit: undone, the mappings as the first list left them. */
++        assert(d->num_fwparams_v9 == 0);
++        assert(d->num_fwdata == 4);
++        for (int i = d->num_fwdata; i < MAX_FWDATA; i++)
++            assert(!d->fwdata[i].size && !d->fwdata[i].phys);
++        for (int i = 0; i < d->num_fwdata; i++)
++            assert(d->fwdata[i].size == ALIGN_UP(d->fwdata[i].size, SZ_16K));
++        return 0;
++    }
++    /* One more mapping, of the six there can be: each table rounds up to 4K. */
++    assert(d->num_fwdata == 5);
++    /* The earlier layout, as a low-window SIO's first list has it. */
++    assert(d->num_fwparams_v9 == 14);
++    assert(value(d->fwparams_v9, 14, 0x0c) == 0x1b80);
++    assert(value(d->fwparams_v9, 14, 0x23) == 5 * 32);
++    assert(value(d->fwparams_v9, 14, 0x1d) == 8 * 8);
++    assert(value(d->fwparams_v9, 14, 0x22) != value(d->fwparams, 12, 0x22));
++    assert(value(d->fwparams_v9, 14, 0x1c) != value(d->fwparams, 12, 0x1c));
++    for (u32 k = 0x0d; k <= 0x30e; k++)
++        if (k != 0x1c && k != 0x1d && k != 0x22 && k != 0x23)
++            assert(value(d->fwparams_v9, 14, k) == value(d->fwparams, 12, k));
++    /* Every table is in the high window, past the segments, inside a mapping. */
++    for (int p = 0; p < 14; p += 2) {
++        u64 iova = (u64)d->fwparams_v9[p].value << 12;
++        bool mapped = false;
++
++        assert(iova >= d->iova_base);
++        for (int i = 0; i < d->num_fwdata; i++)
++            mapped |= iova >= d->fwdata[i].iova &&
++                      iova + d->fwparams_v9[p + 1].value <= d->fwdata[i].iova + d->fwdata[i].size;
++        assert(mapped);
++    }
++    /* The earlier shim records: 32 bytes each, as the ADT gives them, no interrupt word. */
++    for (int i = 0; i < d->num_fwdata; i++) {
++        struct sio_mapping *m = &d->fwdata[i];
++        u64 iova = (u64)value(d->fwparams_v9, 14, 0x22) << 12;
++        if (iova >= m->iova && iova < m->iova + m->size) {
++            u8 *p = (u8 *)(uintptr_t)(m->phys + iova - m->iova);
++            for (int r = 0; r < 5; r++)
++                for (int b = 0; b < 32; b++)
++                    assert(p[r * 32 + b] == 0x10 + r);
++        }
++    }
++    (void)argc;
++    return 0;
++}
++'''
++    binary = tmp_path / f"sio-v9-{fail_at}"
++    subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
++                    f"-DFAIL_AT={fail_at}", "-x", "c", "-", "-o", str(binary)], input=harness, text=True, check=True)
++    return binary
++
++
++def test_sio_v9_list(tmp_path):
++    subprocess.run([str(build(tmp_path)), "ok"], check=True)
++
++
++# The high-window tables take six allocations in four mappings; the protocol-9 list's response
++# array (allocation 7), shim records (8) and device types (9) each failing undoes the list.
++@pytest.mark.parametrize("fail_at", [7, 8, 9])
++def test_sio_v9_list_rollback(tmp_path, fail_at):
++    subprocess.run([str(build(tmp_path, fail_at)), "fail"], check=True)
+-- 
+2.56.1
+
