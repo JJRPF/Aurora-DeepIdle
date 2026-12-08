@@ -1,3 +1,5 @@
+**Superseded:** upstream took the sleep-driver route; this PSCI-route PR is not to be opened.
+
 # Draft PR: aurora-silicon/linux
 
 **Title:** `soc: apple: suspend-to-RAM on the T6020 (M2 Pro) through PSCI-via-EFI`

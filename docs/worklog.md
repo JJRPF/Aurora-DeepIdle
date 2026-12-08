@@ -7445,3 +7445,5 @@ Later, for the wake (his blockers 4 to 7): write resume state uncached (the SLC)
 - Neon round 2: `docs/neon-review2-sio-prs-2026-12-05.md`. Taken: the above. Not taken: zeroing the undone tail (same as the v10 list; never referenced); M4 run of the loader (none here: ask for one in the PR).
 - Fork branches on JJRPF/linux still hold 7b3d7d1d / 553f5233: updating them needs a force-push (ask the owner).
 - Next, with the monitor: (1) crash test of 5c8db93c at head (current loader, HDMI stream to the HDMI node only), deep + refused, open the crash PR; (2) with the owner's OK to install the loader: aura 18c612fd + kernel with both commits, HDMI audio, then open aura PR first, kernel v9 PR second; (3) the #4411 row with HDMI; (4) Omarchy carry PR (asked, no answer yet).
+
+- 2026-12-07: aura#539 closed (owner OK): superseded by the static apple,wake-enable in t6020-j414s.dts (linux ef527d4ff78c). docs/pr-drafts/aura-wake-sources.md and linux-t6020-s2r.md are superseded; not to be opened.

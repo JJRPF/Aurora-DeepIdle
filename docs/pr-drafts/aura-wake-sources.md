@@ -1,3 +1,5 @@
+**Superseded (2026-12-07):** aura#539 closed; the wake sources are in t6020-j414s.dts upstream.
+
 # Draft PR: aurora-silicon/aura
 
 **Title:** `kboot: publish the PMGR AP wake mask address and the ADT wake sources`
