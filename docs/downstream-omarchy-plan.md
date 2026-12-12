@@ -48,3 +48,11 @@ Nothing flows down automatically. Omarchy builds its packages from its own forks
 ## Not needed downstream
 
 - **The update-m1n1 / limine work on this Mac.** It's local and only keeps this machine's custom default.
+
+## Update 2026-12-11: our carry PRs are not needed
+
+maralcbr opened two draft syncs, both held until "Train 1" hardware qualification:
+- omacom/linux-aurora#660: intake moves to aurora-silicon/linux main `c0f2c875bcdd`, which contains #4228, #4313, #4411 and #4414.
+- omacom/m1n1#54: intake moves to aurora-silicon/aura main `4c41805ab782` (1.0.0b20.r140), which contains aura#639, #659 and #663.
+
+The local drafts (omacom-m1n1 `carry-t6020-s2r-wake` `35b9d296`, and the linux-aurora backport) are dropped. What would still help: run the two sync heads together on the J414s and post the result, and note that they have to ship together (#4228 makes deep sleep the default on the J414s, and without the aura sync the Mac resets on wake, as in C103).
