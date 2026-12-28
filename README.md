@@ -1,22 +1,58 @@
 # Aurora-DeepIdle
 
+> **Archived / superseded for M2 Pro sleep.** M2 Pro (J414s / J416s, T6020) deep
+> sleep is now done upstream in [aurora-silicon/linux](https://github.com/aurora-silicon/linux).
+> This repository is kept as the historical record of the research, measurements,
+> tools, and raw data.
+
+## M2 Pro (T6020) deep sleep status
+
+* **Upstream status:** M2 Pro (J414s 14" and J416s 16", T6020) deep sleep is merged
+  in [aurora-silicon/linux](https://github.com/aurora-silicon/linux) (`sleep-t6020.h`,
+  `apple,sleep-tested` enabled by default).
+* **Where it ships right now:**
+  * Omarchy `stable` (`linux-aurora 7.3.0.aurora11-1`): not there yet.
+  * Omarchy `edge` (`linux-aurora 7.3.0.aurora22-1`): includes T6020 deep sleep by default.
+  * Aurora `testing` (`linux-aurora 7.4.0.aurora26-1`): includes it, with the follow-up
+    PCIe post-wake `D3hot -> D0` fix (`aurora-silicon/linux#8699`) verified and lined up
+    for the next update.
+* **Firmware stub requirement (`27.2`):** T6020 deep sleep requires the macOS 27.2
+  OS/GPU stub (`s2r_v27_only` on `t6020`); machines on a 13.5 stub stay on `s2idle`.
+* **Stub check and upgrade:**
+  * Check the current stub version from Linux:
+    ```sh
+    tr '\0' '\n' < /proc/device-tree/chosen/asahi,os-fw-version
+    ```
+  * If still on 13.5: update macOS to 27.2+ first (for system firmware), then either
+    do a fresh reinstall with the latest Aurora installer (after backing up Linux data)
+    or wait until `aurora-stub upgrade-stub` marks `j414s`/`j416s` qualified for
+    in-place upgrades.
+  * Anyone who wants to help test the in-place stub updater (`aurora-stub upgrade-stub`
+    in [aurora-silicon/apfs](https://github.com/aurora-silicon/apfs)) can try it:
+    back up your data first in case it fails, and report results or issues directly to
+    Aurora Silicon (`aurora-silicon/apfs`), or post in this repo's issues if you would
+    rather have them relayed.
+
+---
+
 CPU deep idle and sleep-drain research for the 14" MacBook Pro M2 Pro
 (T6020, `apple,j414s`) running the [linux-aurora](https://github.com/omacom/linux-aurora)
 kernel, with the measurement tools, the kernel and device tree changes, and
 the raw data behind every number.
 
-Start with [docs/status.md](docs/status.md): where everything stands, in one
-page. The full write-up is [docs/deep-idle-research.md](docs/deep-idle-research.md),
+Start with [docs/status.md](docs/status.md) for the historical one-page
+research summary. The full write-up is [docs/deep-idle-research.md](docs/deep-idle-research.md),
 the plan for real suspend to RAM is [docs/s2r-plan.md](docs/s2r-plan.md), and
 [docs/worklog.md](docs/worklog.md) is the running log of what was run on the
 machine and what it showed.
 
 ## Findings
 
-* **Suspend to RAM: the SoC still resets instead of sleeping.** The sequence matches macOS's, and the working
-  M1 Pro deep sleep by Andreas Fernandez ([Ante042/linux](https://github.com/Ante042/linux), branch
-  `t600x-s2r-reference`), step for step; the S2R timer is accepted and the SoC resets about 80 s later. Current
-  state: [docs/status.md](docs/status.md) and https://jjrpf.com/S2R.
+* **Suspend to RAM: done upstream in `aurora-silicon/linux` (see [M2 Pro (T6020) deep sleep status](#m2-pro-t6020-deep-sleep-status) above).**
+  The earlier S2R investigation in this repo (compared step for step against
+  macOS and Andreas Fernandez's M1 Pro deep sleep reference,
+  [Ante042/linux](https://github.com/Ante042/linux) branch `t600x-s2r-reference`)
+  is archived in [docs/status.md](docs/status.md) and https://jjrpf.com/S2R.
 
 * **Booting the PMP saves 0.9-1.15 W, the largest single win.** The PMP
   is the fabric and memory power controller (Asahi measured about 0.5 W
